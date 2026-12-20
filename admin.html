@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <style>
+  body.admin-page {
+    visibility: hidden;
+  }
+  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>ADM | ALBB REEVENDAS</title>
+
+  <link rel="stylesheet" href="./admin.css?v=4">
+</head>
+
+<body class="admin-page">
+
+<div class="admin-layout">
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <div class="brand-logo">A</div>
+      <div>
+        <strong>ALBB REEVENDAS</strong>
+        <small>PAINEL ADMINISTRATIVO</small>
+      </div>
+    </div>
+
+    <div class="admin-profile">
+      <div class="admin-avatar">ADM</div>
+      <div>
+        <strong>Administrador</strong>
+        <small>Gestão da plataforma</small>
+      </div>
+    </div>
+
+    <nav class="admin-menu">
+
+      <span class="menu-label">PRINCIPAL</span>
+
+      <button class="menu-item active" data-section="dashboard">
+        ▦ Dashboard
+      </button>
+
+      <span class="menu-label">GESTÃO</span>
+
+      <button class="menu-item" data-section="products">
+        ▣ Produtos
+      </button>
+
+      <button class="menu-item" data-section="users">
+        ♙ Utilizadores
+      </button>
+
+      <button class="menu-item" data-section="orders">
+        ▤ Compras e vendas
+      </button>
+
+      <span class="menu-label">FINANÇAS</span>
+
+      <button class="menu-item" data-section="deposits">
+        ↙ Depósitos
+      </button>
+
+      <button class="menu-item" data-section="withdrawals">
+        ↗ Levantamentos
+      </button>
+
+      <button class="menu-item" data-section="commissions">
+        % Comissões
+      </button>
+
+      <span class="menu-label">FERRAMENTAS</span>
+
+      <button class="menu-item" data-section="offers">
+        ◇ Ofertas especiais
+      </button>
+
+      <button class="menu-item" data-section="reports">
+        ▥ Relatórios
+      </button>
+
+      <button class="menu-item" data-section="settings">
+        ⚙ Configurações
+      </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a href="../index.html" class="back-link">← Voltar ao site</a>
+      <button id="logoutButton" class="logout-button">
+        Terminar sessão
+      </button>
+    </div>
+
+  </aside>
+
+  <main class="admin-main">
+
+    <header class="topbar">
+
+      <button id="menuToggle" class="menu-toggle">☰</button>
+
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p>Centro de controlo da ALBB REEVENDAS</p>
+      </div>
+
+      <span class="admin-status">● ADMINISTRAÇÃO</span>
+
+    </header>
+
+    <div class="admin-content">
+
+      <!-- DASHBOARD -->
+
+      <section class="admin-section active" id="dashboard">
+
+        <div class="welcome-heading">
+          <h2>Painel administrativo</h2>
+          <p>Bem-vindo à área de gestão da ALBB REEVENDAS.</p>
+        </div>
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <span>Total de produtos</span>
+            <strong id="statProducts">0</strong>
+            <small>Produtos cadastrados</small>
+          </article>
+
+          <article class="stat-card">
+            <span>Produtos activos</span>
+            <strong id="statActiveProducts">0</strong>
+            <small>Produtos publicados</small>
+          </article>
+
+          <article class="stat-card">
+            <span>Utilizadores</span>
+            <strong id="statUsers">—</strong>
+            <small>Contas registadas</small>
+          </article>
+
+          <article class="stat-card">
+            <span>Depósitos pendentes</span>
+            <strong id="statDeposits">—</strong>
+            <small>Aguardando aprovação</small>
+          </article>
+
+          <article class="stat-card">
+            <span>Levantamentos pendentes</span>
+            <strong id="statWithdrawals">—</strong>
+            <small>Aguardando processamento</small>
+          </article>
+
+          <article class="stat-card">
+            <span>Vendas realizadas</span>
+            <strong id="statSales">—</strong>
+            <small>Operações concluídas</small>
+          </article>
+
+        </div>
+
+        <div class="panel">
+          <h3>Estado da plataforma</h3>
+          <p>O painel administrativo está em modo de demonstração.</p>
+          <div class="notice">
+            A gestão de utilizadores, operações financeiras e saldos
+            será activada após a integração segura com Supabase.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PRODUTOS -->
+
+      <section class="admin-section" id="products">
+
+        <div class="section-heading">
+          <h2>Gestão de produtos</h2>
+          <p>Adicionar, editar, publicar e remover produtos.</p>
+        </div>
+
+        <div class="panel">
+
+          <h3 id="productFormTitle">Adicionar produto</h3>
+
+          <form id="productForm">
+
+            <input type="hidden" id="productId">
+
+            <div class="form-grid">
+
+              <label>
+                Nome do produto
+                <input id="productName" type="text" required>
+              </label>
+
+              <label>
+                Preço em AOA
+                <input id="productPrice" type="number"
+                  min="120" max="200000" required>
+              </label>
+
+              <label class="full-width">
+                Descrição
+                <textarea id="productDescription" rows="4"></textarea>
+              </label>
+
+              <label>
+                Categoria
+                <input id="productCategory" type="text">
+              </label>
+
+              <label>
+                Imagem
+                <input id="productImage" type="file" accept="image/*">
+              </label>
+
+              <label class="checkbox-label">
+                <input id="productActive" type="checkbox" checked>
+                Produto activo
+              </label>
+
+            </div>
+
+            <div id="imagePreview" class="image-preview"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn" id="saveBtn">
+                Guardar produto
+              </button>
+
+              <button type="button" class="secondary-btn" id="cancelEdit">
+                Limpar
+              </button>
+            </div>
+
+            <p id="formMessage" class="form-message"></p>
+
+          </form>
+
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-heading">
+            <h3>Produtos cadastrados</h3>
+            <input id="searchProducts" type="search"
+              class="search-input" placeholder="Pesquisar produto">
+          </div>
+
+          <div id="adminProducts" class="products-grid">
+            <p class="empty-state">Ainda não existem produtos.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- UTILIZADORES -->
+
+      <section class="admin-section" id="users">
+
+        <div class="section-heading">
+          <h2>Utilizadores</h2>
+          <p>Gestão das contas dos clientes.</p>
+        </div>
+
+        <div class="panel">
+          <div class="notice">
+            Esta área permitirá consultar utilizadores, pesquisar
+            contas, verificar saldos e gerir o estado das contas.
+            A ligação à base de dados está pendente.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- COMPRAS E VENDAS -->
+
+      <section class="admin-section" id="orders">
+
+        <div class="section-heading">
+          <h2>Compras e vendas</h2>
+          <p>Acompanhamento das operações dos clientes.</p>
+        </div>
+
+        <div class="panel">
+          <div class="notice">
+            O histórico de compras e revendas será apresentado
+            após a integração com Supabase.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- DEPÓSITOS -->
+
+      <section class="admin-section" id="deposits">
+
+        <div class="section-heading">
+          <h2>Depósitos</h2>
+          <p>Verificação e aprovação dos depósitos.</p>
+        </div>
+
+        <div class="panel">
+          <div class="notice">
+            Os comprovativos e pedidos de depósito serão apresentados
+            nesta área quando a base de dados estiver ligada.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- LEVANTAMENTOS -->
+
+      <section class="admin-section" id="withdrawals">
+
+        <div class="section-heading">
+          <h2>Levantamentos</h2>
+          <p>Gestão dos pedidos de levantamento.</p>
+        </div>
+
+        <div class="panel">
+          <div class="notice">
+            Os pedidos serão apresentados com valores, dados de destino
+            e estado de processamento. Não serão exigidos depósitos
+            adicionais para libertar o saldo dos clientes.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- COMISSÕES -->
+
+      <section class="admin-section" id="commissions">
+
+        <div class="section-heading">
+          <h2>Comissões</h2>
+          <p>Regras de remuneração das operações.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Comissão de revenda pública</h3>
+          <strong class="commission-value">0,50%</strong>
+          <p>Calculada sobre o valor efectivo da revenda concluída.</p>
+        </div>
+
+      </section>
+
+      <!-- OFERTAS -->
+
+      <section class="admin-section" id="offers">
+
+        <div class="section-heading">
+          <h2>Ofertas especiais</h2>
+          <p>Gestão de campanhas e ofertas.</p>
+        </div>
+
+        <div class="panel">
+          <div class="notice">
+            As condições, valores, prazos e riscos de cada oferta
+            deverão ser apresentados de forma transparente.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RELATÓRIOS -->
+
+      <section class="admin-section" id="reports">
+
+        <div class="section-heading">
+          <h2>Relatórios</h2>
+          <p>Indicadores e resultados da plataforma.</p>
+        </div>
+
+        <div class="panel">
+          <div class="notice">
+            Os relatórios serão disponibilizados após a integração
+            com os dados reais da plataforma.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- CONFIGURAÇÕES -->
+
+      <section class="admin-section" id="settings">
+
+        <div class="section-heading">
+          <h2>Configurações</h2>
+          <p>Informações gerais da plataforma.</p>
+        </div>
+
+        <div class="panel">
+
+          <div class="settings-row">
+            <span>Plataforma</span>
+            <strong>ALBB REEVENDAS</strong>
+          </div>
+
+          <div class="settings-row">
+            <span>Moeda</span>
+            <strong>AOA</strong>
+          </div>
+
+          <div class="settings-row">
+            <span>Comissão pública</span>
+            <strong>0,50%</strong>
+          </div>
+
+          <div class="settings-row">
+            <span>Base de dados</span>
+            <strong class="warning-text">Pendente</strong>
+          </div>
+
+          <div class="settings-row">
+            <span>Autenticação ADM</span>
+            <strong class="warning-text">Pendente</strong>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <footer class="admin-footer">
+      ALBB REEVENDAS © 2026 — Administração
+    </footer>
+
+  </main>
+
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin-guard.js?v=1"></script>
+<script src="./admin.js?v=5"></script>
+</body>
+</html>
