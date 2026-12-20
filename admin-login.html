@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f36b21">
+
+    <title>Acesso Administrativo | ALBB REEVENDAS</title>
+
+    <style>
+        :root {
+            --orange: #f36b21;
+            --orange-dark: #df5814;
+            --navy: #172b4d;
+            --ink: #202b3c;
+            --muted: #718096;
+            --bg: #f4f6fa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px 25px;
+            box-shadow: 0 12px 40px rgba(23,43,77,.10);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand-logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+            background: var(--orange);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 900;
+            border-radius: 14px;
+        }
+
+        .brand h1 {
+            color: var(--navy);
+            font-size: 23px;
+            letter-spacing: .5px;
+        }
+
+        .brand h1 span {
+            color: var(--orange);
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .admin-label {
+            background: #fff3eb;
+            color: var(--orange-dark);
+            padding: 11px;
+            text-align: center;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+
+        form label {
+            display: block;
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: bold;
+            margin: 17px 0 8px;
+        }
+
+        form input {
+            width: 100%;
+            height: 48px;
+            padding: 0 13px;
+            border: 1px solid #dce2eb;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        form input:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 3px rgba(243,107,33,.10);
+        }
+
+        #adminLoginButton {
+            width: 100%;
+            height: 49px;
+            margin-top: 25px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--orange);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #adminLoginButton:hover {
+            background: var(--orange-dark);
+        }
+
+        #adminLoginButton:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        #adminLoginMessage {
+            min-height: 20px;
+            margin-top: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            color: var(--navy);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .back-link:hover {
+            color: var(--orange);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #929cac;
+            font-size: 11px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-card">
+
+        <div class="brand">
+            <div class="brand-logo">A</div>
+
+            <h1>ALBB <span>REEVENDAS</span></h1>
+
+            <p>Comprar. Revender. Crescer.</p>
+        </div>
+
+        <div class="admin-label">
+            ACESSO EXCLUSIVO À ADMINISTRAÇÃO
+        </div>
+
+        <form id="adminLoginForm">
+
+            <label for="adminEmail">E-mail administrativo</label>
+
+            <input
+                type="email"
+                id="adminEmail"
+                placeholder="Digite o seu e-mail"
+                autocomplete="username"
+                required
+            >
+
+            <label for="adminPassword">Senha</label>
+
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="Digite a sua senha"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="adminLoginButton">
+                ENTRAR NO PAINEL
+            </button>
+
+            <p id="adminLoginMessage" role="status"></p>
+
+        </form>
+
+        <a href="./index.html" class="back-link">
+            ← Voltar à loja
+        </a>
+
+        <div class="footer">
+            ALBB REEVENDAS © 2026
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin-auth.js?v=5"></script></body>
+</html>
