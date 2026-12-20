@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#172b4d">
+    <meta name="description" content="Consulte e organize os seus produtos seleccionados na ALBB REEVENDAS.">
+
+    <title>Meu carrinho | ALBB REEVENDAS</title>
+
+    <link rel="stylesheet" href="./style.css?v=7">
+</head>
+
+<body>
+
+<!-- CABEÇALHO -->
+<header class="topbar">
+
+    <a href="index.html" class="brand">
+        <span class="brand-mark">A</span>
+
+        <span class="brand-copy">
+            <strong>ALBB</strong>
+            <small>REEVENDAS</small>
+        </span>
+    </a>
+
+    <div class="header-actions">
+
+        <a href="login.html" class="header-login" id="headerLogin">
+            Entrar
+        </a>
+
+        <a href="perfil.html"
+           class="icon-btn"
+           id="profileShortcut"
+           aria-label="Minha conta">
+            ♙
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="page" id="carrinho">
+
+    <!-- TÍTULO DA PÁGINA -->
+    <section class="page-heading">
+
+        <p class="eyebrow">COMPRAS</p>
+
+        <h1>Meu carrinho</h1>
+
+        <p class="muted">
+            Consulte os produtos que seleccionou
+            e acompanhe o valor da sua compra.
+        </p>
+
+    </section>
+
+
+    <!-- CARRINHO -->
+    <section class="panel">
+
+        <div id="cartItems">
+
+            <div class="empty-products">
+
+                <div class="empty-icon">🛒</div>
+
+                <strong>A carregar carrinho...</strong>
+
+                <p>
+                    Aguarde enquanto consultamos
+                    os produtos seleccionados.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- RESUMO DA COMPRA -->
+        <div class="cart-summary">
+
+            <div class="cart-total-row">
+
+                <span>Total da compra</span>
+
+                <strong id="cartTotal">
+                    0,00 AOA
+                </strong>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="checkoutButton">
+
+                Continuar com a compra
+
+            </button>
+
+
+            <a href="produtos.html" class="btn btn-outline">
+
+                Continuar a explorar produtos
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMAÇÃO -->
+    <section class="notice">
+
+        <div class="notice-icon">ⓘ</div>
+
+        <div>
+
+            <strong>Informação sobre as compras</strong>
+
+            <p>
+                Antes de confirmar uma compra, verifique
+                os produtos seleccionados e o valor total
+                apresentado no seu carrinho.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- RODAPÉ -->
+    <footer class="footer">
+
+        <div class="footer-brand">
+
+            <span class="brand-mark">A</span>
+
+            <div>
+                <strong>ALBB REEVENDAS</strong>
+                <p>Comprar. Revender. Crescer.</p>
+            </div>
+
+        </div>
+
+        <div class="footer-links">
+
+            <a href="index.html">Início</a>
+            <a href="produtos.html">Produtos</a>
+            <a href="pedidos.html">Meus pedidos</a>
+            <a href="perfil.html">Minha conta</a>
+
+        </div>
+
+        <small>
+            © 2026 ALBB REEVENDAS.
+            Todos os direitos reservados.
+        </small>
+
+    </footer>
+
+</main>
+
+
+<!-- NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav" aria-label="Navegação principal">
+
+    <a href="index.html" class="nav-item">
+        <span>⌂</span>
+        <small>Início</small>
+    </a>
+
+    <a href="produtos.html" class="nav-item">
+        <span>▦</span>
+        <small>Produtos</small>
+    </a>
+
+    <a href="carrinho.html" class="nav-item active">
+        <span>🛒</span>
+        <small>Carrinho</small>
+    </a>
+
+    <a href="pedidos.html" class="nav-item">
+        <span>▤</span>
+        <small>Pedidos</small>
+    </a>
+
+    <a href="perfil.html" class="nav-item">
+        <span>♙</span>
+        <small>Perfil</small>
+    </a>
+
+</nav>
+
+
+<!-- JAVASCRIPT -->
+<script src="./app.js?v=4"></script>
+
+</body>
+</html>
