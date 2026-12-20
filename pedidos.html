@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#172b4d">
+    <meta name="description" content="Acompanhe as suas compras, depósitos e levantamentos na ALBB REEVENDAS.">
+
+    <title>Meus pedidos | ALBB REEVENDAS</title>
+
+    <link rel="stylesheet" href="./style.css?v=7">
+</head>
+
+<body>
+
+<!-- CABEÇALHO -->
+<header class="topbar">
+
+    <a href="index.html" class="brand">
+        <span class="brand-mark">A</span>
+
+        <span class="brand-copy">
+            <strong>ALBB</strong>
+            <small>REEVENDAS</small>
+        </span>
+    </a>
+
+    <div class="header-actions">
+
+        <a href="login.html" class="header-login" id="headerLogin">
+            Entrar
+        </a>
+
+        <a href="perfil.html"
+           class="icon-btn"
+           id="profileShortcut"
+           aria-label="Minha conta">
+            ♙
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="page" id="pedidos">
+
+    <!-- TÍTULO -->
+    <section class="page-heading">
+
+        <p class="eyebrow">MINHA CONTA</p>
+
+        <h1>Meus pedidos</h1>
+
+        <p class="muted">
+            Acompanhe as suas compras e operações financeiras
+            na ALBB REEVENDAS.
+        </p>
+
+    </section>
+
+
+    <!-- COMPRAS E REVENDAS -->
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">ACTIVIDADE COMERCIAL</p>
+                <h2>Compras e revendas</h2>
+            </div>
+        </div>
+
+        <div id="ordersList">
+
+            <div class="empty-products">
+                <div class="empty-icon">▤</div>
+                <strong>A carregar pedidos...</strong>
+                <p>Aguarde enquanto consultamos as suas operações.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- HISTÓRICO DE DEPÓSITOS -->
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">MOVIMENTOS FINANCEIROS</p>
+                <h2>Histórico de depósitos</h2>
+            </div>
+        </div>
+
+        <div id="depositsList">
+
+            <div class="empty-products">
+                <div class="empty-icon">＋</div>
+                <strong>A carregar depósitos...</strong>
+                <p>Aguarde enquanto consultamos o histórico.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- HISTÓRICO DE LEVANTAMENTOS -->
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">MOVIMENTOS FINANCEIROS</p>
+                <h2>Histórico de levantamentos</h2>
+            </div>
+        </div>
+
+        <div id="withdrawalsList">
+
+            <div class="empty-products">
+                <div class="empty-icon">↗</div>
+                <strong>A carregar levantamentos...</strong>
+                <p>Aguarde enquanto consultamos o histórico.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMAÇÃO -->
+    <section class="notice">
+
+        <div class="notice-icon">ⓘ</div>
+
+        <div>
+
+            <strong>Informação sobre as operações</strong>
+
+            <p>
+                Consulte regularmente esta área para acompanhar
+                o estado das suas compras, depósitos e levantamentos.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- RODAPÉ -->
+    <footer class="footer">
+
+        <div class="footer-brand">
+
+            <span class="brand-mark">A</span>
+
+            <div>
+                <strong>ALBB REEVENDAS</strong>
+                <p>Comprar. Revender. Crescer.</p>
+            </div>
+
+        </div>
+
+        <div class="footer-links">
+
+            <a href="index.html">Início</a>
+            <a href="produtos.html">Produtos</a>
+            <a href="carrinho.html">Carrinho</a>
+            <a href="perfil.html">Minha conta</a>
+
+        </div>
+
+        <small>
+            © 2026 ALBB REEVENDAS.
+            Todos os direitos reservados.
+        </small>
+
+    </footer>
+
+</main>
+
+
+<!-- NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav" aria-label="Navegação principal">
+
+    <a href="index.html" class="nav-item">
+        <span>⌂</span>
+        <small>Início</small>
+    </a>
+
+    <a href="produtos.html" class="nav-item">
+        <span>▦</span>
+        <small>Produtos</small>
+    </a>
+
+    <a href="carrinho.html" class="nav-item">
+        <span>🛒</span>
+        <small>Carrinho</small>
+    </a>
+
+    <a href="pedidos.html" class="nav-item active">
+        <span>▤</span>
+        <small>Pedidos</small>
+    </a>
+
+    <a href="perfil.html" class="nav-item">
+        <span>♙</span>
+        <small>Perfil</small>
+    </a>
+
+</nav>
+
+
+<!-- JAVASCRIPT PRINCIPAL -->
+<script src="./app.js?v=4"></script>
+
+
+<!-- CARREGAMENTO DO HISTÓRICO -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    if (!ALBB.requireLogin()) return;
+
+    function showList(id, items, type) {
+
+        const container = document.getElementById(id);
+
+        if (!container) return;
+
+        if (!items || !items.length) {
+
+            container.innerHTML = `
+                <div class="empty-products">
+                    <div class="empty-icon">▤</div>
+                    <strong>Nenhuma operação encontrada</strong>
+                    <p>Ainda não existem operações registadas nesta área.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = items.map(item => {
+
+            const date = new Date(item.date).toLocaleString("pt-AO");
+
+            let description = "";
+
+            if (type === "order") {
+
+                description = `
+                    <p>Pedido: ${escapeHTML(item.id)}</p>
+                    <p>Valor: ${ALBB.money(item.total)}</p>
+                `;
+
+            }
+
+            if (type === "deposit") {
+
+                description = `
+                    <p>Depósito: ${ALBB.money(item.amount)}</p>
+                    <p>Referência: ${escapeHTML(item.id)}</p>
+                `;
+
+            }
+
+            if (type === "withdrawal") {
+
+                description = `
+                    <p>Levantamento: ${ALBB.money(item.amount)}</p>
+                    <p>Destino: ${escapeHTML(item.iban)}</p>
+                `;
+
+            }
+
+            return `
+                <article class="order-card">
+
+                    ${description}
+
+                    <p>Data: ${escapeHTML(date)}</p>
+
+                    <span class="order-status">
+                        ${escapeHTML(item.status)}
+                    </span>
+
+                </article>
+            `;
+
+        }).join("");
+
+    }
+
+
+    showList(
+        "ordersList",
+        ALBB.orders(),
+        "order"
+    );
+
+
+    showList(
+        "depositsList",
+        ALBB.get(ALBB.keys.deposits, []),
+        "deposit"
+    );
+
+
+    showList(
+        "withdrawalsList",
+        ALBB.get(ALBB.keys.withdrawals, []),
+        "withdrawal"
+    );
+
+});
+</script>
+
+</body>
+</html>
