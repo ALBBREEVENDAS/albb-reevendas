@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Relatórios | ALBB REEVENDAS</title>
+
+  <style>
+    :root {
+      --bg:#f3f5f9;
+      --white:#fff;
+      --dark:#101827;
+      --dark2:#192438;
+      --blue:#2463eb;
+      --blue-light:#eaf0ff;
+      --yellow:#f5b51b;
+      --text:#202b3c;
+      --muted:#7b8798;
+      --border:#e5e9f0;
+      --green:#159b65;
+      --red:#d94343;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      font-family:Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    body.admin-page { visibility:hidden; }
+
+    .header {
+      background:var(--dark);
+      color:white;
+      padding:16px 5%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:bold;
+    }
+
+    .brand-icon {
+      background:var(--yellow);
+      color:var(--dark);
+      padding:10px;
+      border-radius:9px;
+    }
+
+    .admin-tag {
+      background:var(--dark2);
+      padding:8px 12px;
+      border-radius:20px;
+      font-size:12px;
+    }
+
+    .container {
+      width:90%;
+      max-width:1200px;
+      margin:28px auto;
+    }
+
+    .back {
+      display:inline-block;
+      background:white;
+      color:var(--text);
+      text-decoration:none;
+      padding:11px 15px;
+      border:1px solid var(--border);
+      border-radius:9px;
+      font-size:14px;
+      margin-bottom:22px;
+    }
+
+    h1 {
+      font-size:25px;
+      margin:0 0 7px;
+    }
+
+    .subtitle {
+      color:var(--muted);
+      font-size:14px;
+      margin:0;
+    }
+
+    .notice {
+      background:#fff8e5;
+      border:1px solid #f4dda0;
+      color:#76530b;
+      padding:14px;
+      border-radius:10px;
+      font-size:13px;
+      line-height:1.6;
+      margin:22px 0;
+    }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:15px;
+      margin:22px 0;
+    }
+
+    .stat-card {
+      background:white;
+      padding:20px;
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+
+    .stat-card span {
+      display:block;
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:10px;
+    }
+
+    .stat-card strong {
+      font-size:24px;
+    }
+
+    .panel {
+      background:white;
+      border:1px solid var(--border);
+      border-radius:13px;
+      padding:20px;
+      margin-bottom:22px;
+    }
+
+    .panel h2 {
+      margin:0 0 17px;
+      font-size:18px;
+    }
+</style>
+</head>
+
+<body class="admin-page">
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-icon">A</div>
+    <span>ALBB REEVENDAS</span>
+  </div>
+  <span class="admin-tag">ADMINISTRADOR</span>
+</header>
+
+<main class="container">
+
+  <a class="back" href="./admin-painel.html">
+    ← Voltar ao painel
+  </a>
+
+  <h1>Relatórios da plataforma</h1>
+  <p class="subtitle">
+    Consulta os indicadores e acompanha o desempenho da ALBB REEVENDAS.
+  </p>
+
+  <div class="notice">
+    <strong>INTEGRAÇÃO PENDENTE:</strong>
+    Os indicadores ainda não estão ligados aos dados reais do Supabase.
+    Os valores serão apresentados após a integração da base de dados.
+  </div>
+
+  <section class="stats">
+
+    <div class="stat-card">
+      <span>Total de vendas</span>
+      <strong id="totalSales">0 Kz</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Total de compras</span>
+      <strong id="totalPurchases">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Total de depósitos</span>
+      <strong id="totalDeposits">0 Kz</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Total de levantamentos</span>
+      <strong id="totalWithdrawals">0 Kz</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Comissões da plataforma</span>
+      <strong id="totalCommissions">0 Kz</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Utilizadores registados</span>
+      <strong id="totalUsers">0</strong>
+    </div>
+
+  </section>
+</main>
+
+<section class="panel">
+
+  <h2>Filtrar relatórios</h2>
+
+  <div class="filters">
+
+    <div class="field">
+      <label for="reportType">Tipo de relatório</label>
+      <select id="reportType">
+        <option value="all">Todos os relatórios</option>
+        <option value="sales">Vendas</option>
+        <option value="purchases">Compras</option>
+        <option value="deposits">Depósitos</option>
+        <option value="withdrawals">Levantamentos</option>
+        <option value="commissions">Comissões</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="startDate">Data inicial</label>
+      <input type="date" id="startDate">
+    </div>
+
+    <div class="field">
+      <label for="endDate">Data final</label>
+      <input type="date" id="endDate">
+    </div>
+
+    <div class="field">
+      <label for="reportStatus">Estado</label>
+      <select id="reportStatus">
+        <option value="all">Todos os estados</option>
+        <option value="pending">Pendente</option>
+        <option value="approved">Aprovado</option>
+        <option value="rejected">Rejeitado</option>
+        <option value="completed">Concluído</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn" id="filterReports">
+      Aplicar filtros
+    </button>
+
+    <button type="button" class="btn secondary" id="resetFilters">
+      Limpar filtros
+    </button>
+  </div>
+
+</section>
+
+<section class="panel">
+
+  <h2>Histórico de operações</h2>
+
+  <div class="table-wrap">
+
+    <table>
+      <thead>
+        <tr>
+          <th>REFERÊNCIA</th>
+          <th>TIPO</th>
+          <th>UTILIZADOR</th>
+          <th>VALOR</th>
+          <th>DATA</th>
+          <th>ESTADO</th>
+        </tr>
+      </thead>
+
+      <tbody id="reportsTable">
+        <tr>
+          <td colspan="6" class="empty">
+            Nenhum registo disponível.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</section>
+
+<div class="footer">
+  ALBB REEVENDAS — Relatórios administrativos
+</div>
+
+<style>
+  .filters {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+  }
+
+  .field {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+
+  .field label {
+    font-size:13px;
+    font-weight:bold;
+  }
+
+  input, select {
+    width:100%;
+    padding:13px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:white;
+    color:var(--text);
+    font-size:14px;
+  }
+
+  .actions {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:18px;
+  }
+
+  .btn {
+    border:0;
+    background:var(--blue);
+    color:white;
+    padding:12px 17px;
+    border-radius:9px;
+    font-weight:bold;
+    cursor:pointer;
+  }
+
+  .secondary {
+    background:#eef1f6;
+    color:var(--text);
+  }
+
+  .table-wrap {
+    width:100%;
+    overflow-x:auto;
+  }
+
+  table {
+    width:100%;
+    min-width:700px;
+    border-collapse:collapse;
+  }
+
+  th, td {
+    text-align:left;
+    padding:14px 12px;
+    border-bottom:1px solid var(--border);
+    font-size:13px;
+  }
+
+  th {
+    background:#f8f9fc;
+    color:var(--muted);
+  }
+
+  .empty {
+    text-align:center;
+    padding:28px;
+    color:var(--muted);
+  }
+
+  .footer {
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:25px 10px;
+  }
+
+  @media(max-width:750px) {
+    .container { width:92%; }
+    .stats { grid-template-columns:1fr 1fr; }
+    .filters { grid-template-columns:1fr; }
+    .panel { padding:15px; }
+  }
+
+  @media(max-width:380px) {
+    .stats { grid-template-columns:1fr; }
+  }
+</style>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin-guard.js?v=1"></script>
+
+<script>
+"use strict";
+
+// Dados temporários.
+// A integração com o Supabase será feita posteriormente.
+
+const reports = [];
+
+const reportType = document.getElementById("reportType");
+const reportStatus = document.getElementById("reportStatus");
+const startDate = document.getElementById("startDate");
+const endDate = document.getElementById("endDate");
+const reportsTable = document.getElementById("reportsTable");
+
+function money(value) {
+  return Number(value || 0).toLocaleString("pt-AO") + " Kz";
+}
+
+// ACTUALIZAR INDICADORES
+
+function updateStatistics() {
+  document.getElementById("totalSales").textContent = money(0);
+
+  document.getElementById("totalPurchases").textContent = "0";
+
+  document.getElementById("totalDeposits").textContent = money(0);
+
+  document.getElementById("totalWithdrawals").textContent = money(0);
+
+  document.getElementById("totalCommissions").textContent = money(0);
+
+  document.getElementById("totalUsers").textContent = "0";
+}
+
+// MOSTRAR RELATÓRIOS
+
+function renderReports() {
+  const type = reportType.value;
+  const status = reportStatus.value;
+
+  const start = startDate.value;
+  const end = endDate.value;
+
+  const filtered = reports.filter(item => {
+    const matchesType =
+      type === "all" || item.type === type;
+
+    const matchesStatus =
+      status === "all" || item.status === status;
+
+    const matchesStart =
+      !start || item.date >= start;
+
+    const matchesEnd =
+      !end || item.date <= end;
+
+    return (
+      matchesType &&
+      matchesStatus &&
+      matchesStart &&
+      matchesEnd
+    );
+  });
+
+  reportsTable.innerHTML = "";
+
+  if (filtered.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 6;
+    cell.className = "empty";
+    cell.textContent = reports.length === 0
+      ? "Ainda não existem dados reais para apresentar."
+      : "Nenhuma operação encontrada com estes filtros.";
+
+    row.appendChild(cell);
+    reportsTable.appendChild(row);
+
+    return;
+  }
+
+  filtered.forEach(item => {
+    const row = document.createElement("tr");
+
+    const values = [
+      item.reference,
+      item.type,
+      item.user,
+      money(item.amount),
+      item.date,
+      item.status
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    reportsTable.appendChild(row);
+  });
+}
+
+// VALIDAR PERÍODO
+
+function validateDates() {
+  if (
+    startDate.value &&
+    endDate.value &&
+    endDate.value < startDate.value
+  ) {
+    alert("A data final não pode ser anterior à data inicial.");
+    return false;
+  }
+
+  return true;
+}
+
+// APLICAR FILTROS
+
+document.getElementById("filterReports")
+  .addEventListener("click", () => {
+    if (!validateDates()) return;
+    renderReports();
+  });
+
+// LIMPAR FILTROS
+
+document.getElementById("resetFilters")
+  .addEventListener("click", () => {
+    reportType.value = "all";
+    reportStatus.value = "all";
+    startDate.value = "";
+    endDate.value = "";
+
+    renderReports();
+  });
+
+// INICIALIZAÇÃO
+
+updateStatistics();
+renderReports();
+
+</script>
+</body>
+</html>
