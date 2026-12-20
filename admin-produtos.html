@@ -2,299 +2,637 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101827">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
 
-    <title>Produtos | ALBB REEVENDAS</title>
+  <title>Gestão de Produtos | ALBB REEVENDAS</title>
 
-    <style>
-        body.admin-page {
-            visibility: hidden;
-        }
-    </style>
+  <link rel="stylesheet" href="./admin.css?v=5">
 
-    <link rel="stylesheet" href="./admin.css?v=4">
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --white: #fff;
+      --dark: #101827;
+      --blue: #2463eb;
+      --blue-light: #eaf0ff;
+      --yellow: #f5b51b;
+      --text: #202b3c;
+      --muted: #7b8798;
+      --border: #e5e9f0;
+      --green: #159b65;
+      --red: #d94343;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body.admin-page {
+      visibility: hidden;
+    }
+
+    .page-header {
+      background: var(--dark);
+      color: white;
+      padding: 17px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 43px;
+      height: 43px;
+      background: var(--yellow);
+      color: var(--dark);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .brand strong {
+      font-size: 14px;
+      display: block;
+    }
+
+    .brand small {
+      display: block;
+      color: #a9b5c8;
+      font-size: 9px;
+      margin-top: 5px;
+    }
+
+    .admin-tag {
+      color: var(--yellow);
+      background: #253957;
+      padding: 9px 12px;
+      border-radius: 20px;
+      font-size: 10px;
+    }
+
+    .page-content {
+      max-width: 1250px;
+      margin: auto;
+      padding: 25px;
+    }
+
+    .page-navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .back-button {
+      text-decoration: none;
+      color: var(--blue);
+      background: var(--blue-light);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .page-heading {
+      margin-bottom: 23px;
+    }
+
+    .page-heading h1 {
+      color: var(--dark);
+      font-size: 23px;
+      margin-bottom: 8px;
+    }
+
+    .page-heading p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .panel h2 {
+      color: var(--dark);
+      font-size: 16px;
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .form-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .form-grid input,
+    .form-grid textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: white;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .form-grid input:focus,
+    .form-grid textarea:focus {
+      border-color: var(--blue);
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .checkbox-label {
+      flex-direction: row !important;
+      align-items: center;
+      font-weight: normal !important;
+    }
+
+    .checkbox-label input {
+      width: auto;
+    }
+
+    .image-preview {
+      margin-top: 15px;
+      display: none;
+    }
+
+    .image-preview img {
+      max-width: 180px;
+      max-height: 160px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      background: var(--blue);
+      color: white;
+    }
+
+    .primary-btn:hover {
+      background: #174fc9;
+    }
+
+    .secondary-btn {
+      background: #edf0f5;
+      color: var(--text);
+    }
+
+    .form-message {
+      margin-top: 12px;
+      font-size: 12px;
+    }
+
+    .form-message.success {
+      color: var(--green);
+    }
+
+    .form-message.error {
+      color: var(--red);
+    }
+
+    .notice {
+      background: #fff8e8;
+      color: #785b17;
+      border-left: 4px solid var(--yellow);
+      border-radius: 7px;
+      padding: 13px;
+      font-size: 11px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .products-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 280px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .admin-product-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .admin-product-card > img,
+    .product-placeholder {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      background: #edf0f5;
+    }
+
+    .product-placeholder {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .product-info {
+      padding: 13px;
+    }
+
+    .product-info h3 {
+      font-size: 13px;
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .product-price {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .product-description {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 15px;
+      font-size: 10px;
+      margin-bottom: 12px;
+    }
+
+    .status.active {
+      background: #e7f8ef;
+      color: var(--green);
+    }
+
+    .status.inactive {
+      background: #fff0f0;
+      color: var(--red);
+    }
+
+    .product-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .product-actions button {
+      border: 0;
+      padding: 8px;
+      border-radius: 6px;
+      background: #edf2ff;
+      color: var(--blue);
+      font-size: 10px;
+    }
+
+    .product-actions .delete-btn {
+      background: #fff0f0;
+      color: var(--red);
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 12px;
+      padding: 25px;
+      text-align: center;
+      grid-column: 1 / -1;
+    }
+
+    .page-footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 11px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 800px) {
+      .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page-header {
+        padding: 14px;
+      }
+
+      .page-content {
+        padding: 15px 12px;
+      }
+
+      .page-heading h1 {
+        font-size: 19px;
+      }
+
+      .panel {
+        padding: 15px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: auto;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .admin-product-card > img,
+      .product-placeholder {
+        height: 115px;
+      }
+
+      .product-info {
+        padding: 10px;
+      }
+
+      .search-input {
+        max-width: none;
+      }
+
+      .form-actions {
+        flex-direction: column;
+      }
+
+      .primary-btn,
+      .secondary-btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 
-<body class="admin-page" data-page="products">
+<body class="admin-page">
 
-<div class="admin-layout">
+  <header class="page-header">
 
-    <!-- MENU LATERAL -->
-    <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">A</div>
 
-        <div class="brand">
-            <div class="brand-logo">A</div>
-            <div>
-                <strong>ALBB REEVENDAS</strong>
-                <small>PAINEL ADMINISTRATIVO</small>
-            </div>
-        </div>
+      <div>
+        <strong>ALBB REEVENDAS</strong>
+        <small>GESTÃO DE PRODUTOS</small>
+      </div>
+    </div>
 
-        <div class="admin-profile">
-            <div class="admin-avatar">ADM</div>
-            <div>
-                <strong>Administrador</strong>
-                <small>Gestão da plataforma</small>
-            </div>
-        </div>
+    <span class="admin-tag">● ADMINISTRADOR</span>
 
-        <nav class="admin-menu">
+  </header>
 
-            <span class="menu-label">PRINCIPAL</span>
+  <main class="page-content">
 
-            <a href="./admin.html" class="menu-item"
-               data-page-link="dashboard">
-                ▦ Dashboard
-            </a>
+    <div class="page-navigation">
+      <a href="./admin-painel.html" class="back-button">
+        ← Voltar ao painel
+      </a>
+    </div>
 
-            <span class="menu-label">GESTÃO</span>
+    <div class="page-heading">
+      <h1>Gestão de produtos</h1>
+      <p>
+        Adicione, edite, pesquise e controle os produtos
+        disponibilizados na ALBB REEVENDAS.
+      </p>
+    </div>
 
-            <a href="./admin-produtos.html" class="menu-item"
-               data-page-link="products">
-                ▣ Produtos
-            </a>
+    <div class="notice">
+      Atenção: nesta primeira fase, o sistema de produtos utiliza
+      o armazenamento local do navegador. Os dados ainda não estão
+      sincronizados entre diferentes utilizadores. A integração
+      definitiva com Supabase será feita na próxima fase.
+    </div>
 
-            <a href="./admin-utilizadores.html" class="menu-item"
-               data-page-link="users">
-                ♙ Utilizadores
-            </a>
+    <!-- FORMULÁRIO -->
 
-            <a href="./admin-vendas.html" class="menu-item"
-               data-page-link="orders">
-                ▤ Compras e vendas
-            </a>
+    <section class="panel">
 
-            <span class="menu-label">FINANÇAS</span>
+      <h2 id="productFormTitle">Adicionar novo produto</h2>
 
-            <a href="./admin-depositos.html" class="menu-item"
-               data-page-link="deposits">
-                ↙ Depósitos
-            </a>
+      <form id="productForm">
 
-            <a href="./admin-levantamentos.html" class="menu-item"
-               data-page-link="withdrawals">
-                ↗ Levantamentos
-            </a>
+        <input type="hidden" id="productId">
 
-            <a href="./admin-comissoes.html" class="menu-item"
-               data-page-link="commissions">
-                % Comissões
-            </a>
+        <div class="form-grid">
 
-            <span class="menu-label">FERRAMENTAS</span>
+          <label>
+            Nome do produto
+            <input
+              type="text"
+              id="productName"
+              placeholder="Ex.: Telefone Samsung"
+              required
+            >
+          </label>
 
-            <a href="./admin-ofertas.html" class="menu-item"
-               data-page-link="offers">
-                ◇ Ofertas especiais
-            </a>
+          <label>
+            Preço em AOA
+            <input
+              type="number"
+              id="productPrice"
+              placeholder="Ex.: 25000"
+              min="120"
+              max="200000"
+              step="1"
+              required
+            >
+          </label>
 
-            <a href="./admin-relatorios.html" class="menu-item"
-               data-page-link="reports">
-                ▥ Relatórios
-            </a>
+          <label class="full-width">
+            Descrição do produto
+            <textarea
+              id="productDescription"
+              rows="4"
+              placeholder="Descreva as características do produto..."
+            ></textarea>
+          </label>
 
-            <a href="./admin-configuracoes.html" class="menu-item"
-               data-page-link="settings">
-                ⚙ Configurações
-            </a>
+          <label>
+            Categoria
+            <input
+              type="text"
+              id="productCategory"
+              placeholder="Ex.: Electrónicos"
+            >
+          </label>
 
-        </nav>
+          <label>
+            Fotografia do produto
+            <input
+              type="file"
+              id="productImage"
+              accept="image/*"
+            >
+          </label>
 
-        <div class="sidebar-bottom">
-            <a href="./index.html" class="back-link">
-                ← Voltar ao site
-            </a>
-
-            <button id="logoutButton" class="logout-button">
-                Terminar sessão
-            </button>
-        </div>
-
-    </aside>
-
-    <!-- ÁREA PRINCIPAL -->
-    <main class="admin-main">
-
-        <header class="topbar">
-
-            <button id="menuToggle" class="menu-toggle">
-                ☰
-            </button>
-
-            <div>
-                <h1 id="pageTitle">Gestão de produtos</h1>
-                <p>Centro de controlo da ALBB REEVENDAS</p>
-            </div>
-
-            <span class="admin-status">
-                ● ADMINISTRAÇÃO
-            </span>
-
-        </header>
-
-        <div class="admin-content">
-
-            <!-- CABEÇALHO DA SECÇÃO -->
-            <div class="section-heading">
-                <h2>Gestão de produtos</h2>
-                <p>
-                    Adicionar, editar, publicar e remover produtos
-                    da plataforma.
-                </p>
-            </div>
-
-            <!-- FORMULÁRIO -->
-            <div class="panel">
-
-                <h3 id="productFormTitle">
-                    Adicionar produto
-                </h3>
-
-                <form id="productForm">
-
-                    <input type="hidden" id="productId">
-
-                    <div class="form-grid">
-
-                        <label>
-                            Nome do produto
-                            <input
-                                id="productName"
-                                type="text"
-                                required
-                            >
-                        </label>
-
-                        <label>
-                            Preço em AOA
-                            <input
-                                id="productPrice"
-                                type="number"
-                                min="120"
-                                max="200000"
-                                required
-                            >
-                        </label>
-
-                        <label class="full-width">
-                            Descrição
-                            <textarea
-                                id="productDescription"
-                                rows="4"
-                            ></textarea>
-                        </label>
-
-                        <label>
-                            Categoria
-                            <input
-                                id="productCategory"
-                                type="text"
-                            >
-                        </label>
-
-                        <label>
-                            Imagem
-                            <input
-                                id="productImage"
-                                type="file"
-                                accept="image/*"
-                            >
-                        </label>
-
-                        <label class="checkbox-label">
-                            <input
-                                id="productActive"
-                                type="checkbox"
-                                checked
-                            >
-                            Produto activo
-                        </label>
-
-                    </div>
-
-                    <div
-                        id="imagePreview"
-                        class="image-preview"
-                    ></div>
-
-                    <div class="form-actions">
-
-                        <button
-                            type="submit"
-                            class="primary-btn"
-                            id="saveBtn"
-                        >
-                            Guardar produto
-                        </button>
-
-                        <button
-                            type="button"
-                            class="secondary-btn"
-                            id="cancelEdit"
-                        >
-                            Limpar
-                        </button>
-
-                    </div>
-
-                    <p id="formMessage" class="form-message"></p>
-
-                </form>
-
-            </div>
-
-            <!-- LISTA DE PRODUTOS -->
-            <div class="panel">
-
-                <div class="panel-heading">
-
-                    <h3>Produtos cadastrados</h3>
-
-                    <input
-                        id="searchProducts"
-                        type="search"
-                        class="search-input"
-                        placeholder="Pesquisar produto"
-                    >
-
-                </div>
-
-                <div
-                    id="adminProducts"
-                    class="products-grid"
-                >
-                    <p class="empty-state">
-                        Ainda não existem produtos.
-                    </p>
-                </div>
-
-            </div>
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              id="productActive"
+              checked
+            >
+            Produto activo e publicado
+          </label>
 
         </div>
 
-        <footer class="admin-footer">
-            ALBB REEVENDAS © 2026 — Administração
-        </footer>
+        <div id="imagePreview" class="image-preview"></div>
 
-    </main>
+        <div class="form-actions">
 
-</div>
+          <button
+            type="submit"
+            class="primary-btn"
+            id="saveBtn"
+          >
+            Guardar produto
+          </button>
 
-<div
-    class="sidebar-overlay"
-    id="sidebarOverlay"
-></div>
+          <button
+            type="button"
+            class="secondary-btn"
+            id="cancelEdit"
+          >
+            Limpar formulário
+          </button>
 
-<!-- SCRIPTS -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        </div>
 
-<script src="./admin-guard.js?v=1"></script>
+        <p id="formMessage" class="form-message"></p>
 
-<script src="./admin-common.js?v=1"></script>
+      </form>
 
-<script src="./admin.js?v=5"></script>
+    </section>
+
+    <!-- LISTA DE PRODUTOS -->
+
+    <section class="panel">
+
+      <div class="products-toolbar">
+
+        <div>
+          <h2>Produtos cadastrados</h2>
+          <p style="font-size:11px;color:#7b8798;margin-top:5px">
+            Consulte e administre os produtos registados.
+          </p>
+        </div>
+
+        <input
+          type="search"
+          id="searchProducts"
+          class="search-input"
+          placeholder="Pesquisar produto..."
+        >
+
+      </div>
+
+      <div id="adminProducts" class="products-grid">
+
+        <p class="empty-state">
+          A carregar produtos...
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    ALBB REEVENDAS © 2026 — Administração de Produtos
+  </footer>
+
+  <!-- AUTENTICAÇÃO E GESTÃO DE PRODUTOS -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./admin-guard.js?v=1"></script>
+  <script src="./admin.js?v=8"></script>
 
 </body>
 </html>
