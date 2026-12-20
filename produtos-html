@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#172b4d">
+    <meta name="description" content="Explore os produtos disponíveis para compra e revenda na ALBB REEVENDAS.">
+
+    <title>Produtos | ALBB REEVENDAS</title>
+
+    <link rel="stylesheet" href="./style.css?v=7">
+</head>
+
+<body>
+
+<!-- CABEÇALHO -->
+<header class="topbar">
+
+    <a href="index.html" class="brand">
+        <span class="brand-mark">A</span>
+
+        <span class="brand-copy">
+            <strong>ALBB</strong>
+            <small>REEVENDAS</small>
+        </span>
+    </a>
+
+    <div class="header-actions">
+
+        <a href="login.html" class="header-login" id="headerLogin">
+            Entrar
+        </a>
+
+        <a href="perfil.html"
+           class="icon-btn"
+           id="profileShortcut"
+           aria-label="Minha conta">
+            ♙
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="page" id="produtos">
+
+    <!-- TÍTULO DA PÁGINA -->
+    <section class="page-heading">
+
+        <p class="eyebrow">CATÁLOGO</p>
+
+        <h1>Explorar produtos</h1>
+
+        <p class="muted">
+            Descubra os produtos disponíveis para compra
+            e revenda na ALBB REEVENDAS.
+        </p>
+
+    </section>
+
+
+    <!-- PESQUISA E FILTROS -->
+    <section class="catalog-tools">
+
+        <input
+            type="search"
+            id="productSearch"
+            placeholder="Pesquisar produtos..."
+            aria-label="Pesquisar produtos">
+
+        <select id="categoryFilter">
+            <option value="">Todas as categorias</option>
+        </select>
+
+    </section>
+
+
+    <!-- LISTA DE PRODUTOS -->
+    <section class="catalog-section">
+
+        <div class="product-grid products-grid" id="productsGrid">
+
+            <div class="empty-products">
+                <div class="empty-icon">▦</div>
+
+                <strong>A carregar produtos...</strong>
+
+                <p>
+                    Aguarde enquanto consultamos
+                    os produtos disponíveis.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMAÇÃO -->
+    <section class="notice">
+
+        <div class="notice-icon">ⓘ</div>
+
+        <div>
+
+            <strong>Sobre o catálogo</strong>
+
+            <p>
+                Os produtos apresentados nesta área são
+                publicados e geridos pelo administrador
+                da ALBB REEVENDAS.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- RODAPÉ -->
+    <footer class="footer">
+
+        <div class="footer-brand">
+
+            <span class="brand-mark">A</span>
+
+            <div>
+                <strong>ALBB REEVENDAS</strong>
+                <p>Comprar. Revender. Crescer.</p>
+            </div>
+
+        </div>
+
+        <div class="footer-links">
+
+            <a href="index.html">Início</a>
+            <a href="login.html">Entrar</a>
+            <a href="registo.html">Criar conta</a>
+            <a href="perfil.html">Minha conta</a>
+
+        </div>
+
+        <small>
+            © 2026 ALBB REEVENDAS.
+            Todos os direitos reservados.
+        </small>
+
+    </footer>
+
+</main>
+
+
+<!-- NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav" aria-label="Navegação principal">
+
+    <a href="index.html" class="nav-item">
+        <span>⌂</span>
+        <small>Início</small>
+    </a>
+
+    <a href="produtos.html" class="nav-item active">
+        <span>▦</span>
+        <small>Produtos</small>
+    </a>
+
+    <a href="carrinho.html" class="nav-item">
+        <span>🛒</span>
+        <small>Carrinho</small>
+    </a>
+
+    <a href="pedidos.html" class="nav-item">
+        <span>▤</span>
+        <small>Pedidos</small>
+    </a>
+
+    <a href="perfil.html" class="nav-item">
+        <span>♙</span>
+        <small>Perfil</small>
+    </a>
+
+</nav>
+
+
+<!-- JAVASCRIPT PRINCIPAL -->
+<script src="./app.js?v=4"></script>
+
+
+<!-- FUNCIONALIDADE DE PESQUISA E FILTROS -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const search = document.getElementById("productSearch");
+    const category = document.getElementById("categoryFilter");
+    const grid = document.getElementById("productsGrid");
+
+    if (!search || !category || !grid) return;
+
+    if (typeof ALBB === "undefined" ||
+        typeof ALBB.products !== "function") {
+
+        grid.innerHTML = `
+            <div class="empty-products">
+                <strong>Não foi possível carregar os produtos.</strong>
+                <p>Actualize a página e tente novamente.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    const products = ALBB.products() || [];
+
+    const categories = [
+        ...new Set(
+            products
+                .map(product => product.category)
+                .filter(Boolean)
+        )
+    ];
+
+    categories.forEach(name => {
+
+        const option = document.createElement("option");
+
+        option.value = name;
+        option.textContent = name;
+
+        category.appendChild(option);
+
+    });
+
+    function filterProducts() {
+
+        const term = search.value.trim().toLowerCase();
+        const selected = category.value;
+
+        const filtered = products.filter(product => {
+
+            const name = String(product.name || "").toLowerCase();
+
+            return name.includes(term) &&
+                (!selected || product.category === selected);
+
+        });
+
+        const original = ALBB.products;
+
+        try {
+
+            ALBB.products = () => filtered;
+
+            renderProducts("productsGrid");
+
+        } finally {
+
+            ALBB.products = original;
+
+        }
+
+    }
+
+    search.addEventListener("input", filterProducts);
+
+    category.addEventListener("change", filterProducts);
+
+    filterProducts();
+
+});
+</script>
+
+</body>
+</html>
