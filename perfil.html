@@ -1,0 +1,623 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#172b4d">
+    <meta name="description" content="Gira os seus dados pessoais, saldo e operações na ALBB REEVENDAS.">
+
+    <title>Meu perfil | ALBB REEVENDAS</title>
+
+    <link rel="stylesheet" href="./style.css?v=7">
+</head>
+
+<body>
+
+<!-- CABEÇALHO -->
+<header class="topbar">
+
+    <a href="index.html" class="brand">
+        <span class="brand-mark">A</span>
+
+        <span class="brand-copy">
+            <strong>ALBB</strong>
+            <small>REEVENDAS</small>
+        </span>
+    </a>
+
+    <div class="header-actions">
+
+        <a href="login.html" class="header-login" id="headerLogin">
+            Entrar
+        </a>
+
+        <a href="perfil.html"
+           class="icon-btn"
+           id="profileShortcut"
+           aria-label="Minha conta">
+            ♙
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="page" id="perfil">
+
+    <!-- TÍTULO -->
+    <section class="page-heading">
+
+        <p class="eyebrow">ÁREA DO CLIENTE</p>
+
+        <h1>Meu perfil</h1>
+
+        <p class="muted">
+            Consulte e actualize os dados da sua conta
+            e acompanhe as suas operações.
+        </p>
+
+    </section>
+
+
+    <!-- SALDO -->
+    <section class="balance-card">
+
+        <div class="balance-heading">
+            <span>Saldo disponível</span>
+
+            <span class="demo-tag">
+                CONTA EM CONFIGURAÇÃO
+            </span>
+        </div>
+
+        <div class="balance-value" id="profileBalance">
+            0,00 AOA
+        </div>
+
+        <p class="balance-note">
+            Saldo demonstrativo da sua conta.
+        </p>
+
+        <div class="balance-actions">
+
+            <a href="#depositSection" class="btn btn-light">
+                ＋ Depositar
+            </a>
+
+            <a href="#withdrawSection" class="btn btn-outline">
+                ↗ Levantar
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- DADOS PESSOAIS -->
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">INFORMAÇÕES PESSOAIS</p>
+                <h2>Dados da conta</h2>
+            </div>
+        </div>
+
+        <div class="settings-row">
+            <span>Nome completo</span>
+            <strong id="profileName">—</strong>
+        </div>
+
+        <div class="settings-row">
+            <span>Telefone</span>
+            <strong id="profilePhone">—</strong>
+        </div>
+
+        <div class="settings-row">
+            <span>IBAN registado</span>
+            <strong id="profileIBAN">Não registado</strong>
+        </div>
+
+    </section>
+
+
+    <!-- DADOS BANCÁRIOS -->
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">CONTA BANCÁRIA</p>
+                <h2>Dados bancários</h2>
+            </div>
+        </div>
+
+        <p class="muted">
+            Registe o IBAN para indicar a conta de destino
+            dos levantamentos.
+        </p>
+
+        <form id="ibanForm">
+
+            <label for="ibanInput">
+                IBAN
+            </label>
+
+            <input
+                type="text"
+                id="ibanInput"
+                placeholder="Introduza o seu IBAN"
+                maxlength="29"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Guardar dados bancários
+            </button>
+
+            <p id="ibanMessage" class="form-message"></p>
+
+        </form>
+
+    </section>
+
+
+    <!-- DEPÓSITO -->
+    <section class="panel" id="depositSection">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">MOVIMENTOS FINANCEIROS</p>
+                <h2>Solicitar depósito</h2>
+            </div>
+        </div>
+
+        <p class="muted">
+            Valor mínimo: 3.000 AOA.
+            O saldo só será actualizado após validação administrativa.
+        </p>
+
+        <form id="depositForm">
+
+            <label for="depositAmount">
+                Valor do depósito (AOA)
+            </label>
+
+            <input
+                id="depositAmount"
+                type="number"
+                min="3000"
+                max="2500000"
+                step="1"
+                placeholder="Ex.: 5000"
+                required
+            >
+
+            <label for="depositProof">
+                Comprovativo
+            </label>
+
+            <input
+                id="depositProof"
+                type="file"
+                accept="image/*,.pdf"
+                required
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Enviar pedido de depósito
+            </button>
+
+            <p id="depositMessage" class="form-message"></p>
+
+        </form>
+
+    </section>
+
+
+    <!-- LEVANTAMENTO -->
+    <section class="panel" id="withdrawSection">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">MOVIMENTOS FINANCEIROS</p>
+                <h2>Solicitar levantamento</h2>
+            </div>
+        </div>
+
+        <p class="muted">
+            Valor mínimo: 2.000 AOA.
+            O pedido ficará pendente até à análise administrativa.
+        </p>
+
+        <form id="withdrawForm">
+
+            <label for="withdrawAmount">
+                Valor (AOA)
+            </label>
+
+            <input
+                id="withdrawAmount"
+                type="number"
+                min="2000"
+                max="20000000"
+                step="1"
+                placeholder="Ex.: 5000"
+                required
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Solicitar levantamento
+            </button>
+
+            <p id="withdrawMessage" class="form-message"></p>
+
+        </form>
+
+    </section>
+
+
+    <!-- REFERÊNCIAS -->
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">PARTILHE E GANHE</p>
+                <h2>Programa de referências</h2>
+            </div>
+        </div>
+
+        <p class="muted">
+            Partilhe o seu link de convite com novos utilizadores.
+        </p>
+
+        <label for="referralLink">
+            O meu link de referência
+        </label>
+
+        <div class="referral-box">
+
+            <input
+                id="referralLink"
+                type="text"
+                readonly
+                placeholder="O seu link aparecerá aqui"
+            >
+
+            <button
+                type="button"
+                id="copyReferral"
+                class="btn btn-outline">
+                Copiar
+            </button>
+
+        </div>
+
+        <p class="muted">
+            Comissão de indicação: 10% do primeiro depósito
+            validado do convidado, de acordo com as regras
+            da plataforma.
+        </p>
+
+        <p id="referralMessage" class="form-message"></p>
+
+    </section>
+
+
+    <!-- HISTÓRICO -->
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">ACTIVIDADE DA CONTA</p>
+                <h2>Histórico</h2>
+            </div>
+        </div>
+
+        <p class="muted">
+            Consulte os seus pedidos, depósitos e levantamentos.
+        </p>
+
+        <a href="pedidos.html" class="btn btn-primary">
+            Consultar os meus pedidos
+        </a>
+
+    </section>
+
+
+    <!-- TERMINAR SESSÃO -->
+    <section class="panel">
+
+        <h2>Terminar sessão</h2>
+
+        <p class="muted">
+            Saia da sua conta quando terminar de utilizar a plataforma.
+        </p>
+
+        <button type="button" id="logoutButton" class="btn btn-outline">
+            Sair da minha conta
+        </button>
+
+    </section>
+
+
+    <!-- RODAPÉ -->
+    <footer class="footer">
+
+        <div class="footer-brand">
+
+            <span class="brand-mark">A</span>
+
+            <div>
+                <strong>ALBB REEVENDAS</strong>
+                <p>Comprar. Revender. Crescer.</p>
+            </div>
+
+        </div>
+
+        <div class="footer-links">
+
+            <a href="index.html">Início</a>
+            <a href="produtos.html">Produtos</a>
+            <a href="carrinho.html">Carrinho</a>
+            <a href="pedidos.html">Meus pedidos</a>
+
+        </div>
+
+        <small>
+            © 2026 ALBB REEVENDAS.
+            Todos os direitos reservados.
+        </small>
+
+    </footer>
+
+</main>
+
+
+<!-- NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav" aria-label="Navegação principal">
+
+    <a href="index.html" class="nav-item">
+        <span>⌂</span>
+        <small>Início</small>
+    </a>
+
+    <a href="produtos.html" class="nav-item">
+        <span>▦</span>
+        <small>Produtos</small>
+    </a>
+
+    <a href="carrinho.html" class="nav-item">
+        <span>🛒</span>
+        <small>Carrinho</small>
+    </a>
+
+    <a href="pedidos.html" class="nav-item">
+        <span>▤</span>
+        <small>Pedidos</small>
+    </a>
+
+    <a href="perfil.html" class="nav-item active">
+        <span>♙</span>
+        <small>Perfil</small>
+    </a>
+
+</nav>
+
+
+<!-- APLICAÇÃO PRINCIPAL -->
+<script src="./app.js?v=4"></script>
+
+
+<!-- FUNÇÕES DO PERFIL -->
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    if (!ALBB.requireLogin()) return;
+
+    renderProfile();
+
+
+    // =====================================
+    // GUARDAR IBAN
+    // =====================================
+
+    document.getElementById("ibanForm")
+        .addEventListener("submit", event => {
+
+            event.preventDefault();
+
+            const iban = document
+                .getElementById("ibanInput")
+                .value
+                .replace(/\s/g, "")
+                .toUpperCase();
+
+            const message = document.getElementById("ibanMessage");
+
+            if (!/^[A-Z0-9]{21}$/.test(iban)) {
+
+                message.textContent =
+                    "Introduza um IBAN com 21 caracteres.";
+
+                message.className = "form-message error";
+
+                return;
+            }
+
+            updateCurrentUser({ iban });
+
+            message.textContent =
+                "IBAN guardado nesta demonstração.";
+
+            message.className = "form-message success";
+
+            renderProfile();
+
+        });
+
+
+    // =====================================
+    // SOLICITAR DEPÓSITO
+    // =====================================
+
+    document.getElementById("depositForm")
+        .addEventListener("submit", event => {
+
+            event.preventDefault();
+
+            const amount = document
+                .getElementById("depositAmount")
+                .value;
+
+            const file = document
+                .getElementById("depositProof")
+                .files[0];
+
+            const message = document
+                .getElementById("depositMessage");
+
+            if (!file) {
+
+                message.textContent =
+                    "Seleccione o comprovativo.";
+
+                message.className = "form-message error";
+
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+
+                message.textContent =
+                    "O ficheiro deve ter no máximo 2 MB.";
+
+                message.className = "form-message error";
+
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+
+                const error = submitDeposit(
+                    amount,
+                    reader.result
+                );
+
+                message.textContent = error ||
+                    "Pedido registado em modo de demonstração.";
+
+                message.className = error
+                    ? "form-message error"
+                    : "form-message success";
+
+                if (!error) {
+                    event.target.reset();
+                }
+
+            };
+
+            reader.onerror = () => {
+
+                message.textContent =
+                    "Não foi possível ler o comprovativo.";
+
+                message.className = "form-message error";
+
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+
+    // =====================================
+    // SOLICITAR LEVANTAMENTO
+    // =====================================
+
+    document.getElementById("withdrawForm")
+        .addEventListener("submit", event => {
+
+            event.preventDefault();
+
+            const amount = document
+                .getElementById("withdrawAmount")
+                .value;
+
+            const message = document
+                .getElementById("withdrawMessage");
+
+            const error = submitWithdrawal(amount);
+
+            message.textContent = error ||
+                "Pedido registado e aguardando análise.";
+
+            message.className = error
+                ? "form-message error"
+                : "form-message success";
+
+            if (!error) {
+                event.target.reset();
+            }
+
+        });
+
+
+    // =====================================
+    // COPIAR LINK DE REFERÊNCIA
+    // =====================================
+
+    document.getElementById("copyReferral")
+        .addEventListener("click", async () => {
+
+            const input = document
+                .getElementById("referralLink");
+
+            const message = document
+                .getElementById("referralMessage");
+
+            if (!input.value) {
+
+                message.textContent =
+                    "O link de referência ainda não está disponível.";
+
+                message.className = "form-message error";
+
+                return;
+            }
+
+            try {
+
+                await navigator.clipboard.writeText(input.value);
+
+                message.textContent = "Link copiado.";
+
+                message.className = "form-message success";
+
+            } catch {
+
+                input.focus();
+                input.select();
+
+                message.textContent =
+                    "Seleccione e copie o link manualmente.";
+
+                message.className = "form-message error";
+
+            }
+
+        });
+
+});
+
+</script>
+
+</body>
+</html>
