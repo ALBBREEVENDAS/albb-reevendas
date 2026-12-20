@@ -8,29 +8,62 @@
 
   <title>Painel ADM | ALBB REEVENDAS</title>
 
-  <link rel="stylesheet" href="./admin.css?v=5">
-
   <style>
-    body {
+    :root {
+      --bg: #f3f5f9;
+      --white: #ffffff;
+      --dark: #101827;
+      --dark2: #192438;
+      --blue: #2463eb;
+      --blue-light: #eaf0ff;
+      --yellow: #f5b51b;
+      --text: #202b3c;
+      --muted: #7b8798;
+      --border: #e5e9f0;
+      --green: #159b65;
+      --red: #d94343;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      background: #101827;
-      color: #fff;
-      font-family: Arial, sans-serif;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body.admin-page {
+      visibility: hidden;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
     }
 
     .control-panel {
+      width: 100%;
       min-height: 100vh;
-      padding: 20px;
-      box-sizing: border-box;
     }
 
+    /* CABEÇALHO */
+
     .panel-header {
+      background: var(--dark);
+      color: white;
+      min-height: 85px;
+      padding: 16px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 15px;
-      margin-bottom: 30px;
     }
 
     .panel-brand {
@@ -40,298 +73,575 @@
     }
 
     .panel-logo {
-      width: 48px;
-      height: 48px;
-      background: #f28c00;
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 45px;
+      height: 45px;
+      background: var(--yellow);
+      color: var(--dark);
+      display: grid;
+      place-items: center;
       border-radius: 10px;
       font-size: 25px;
-      font-weight: bold;
+      font-weight: 900;
     }
 
     .panel-brand strong {
       display: block;
-      font-size: 17px;
+      font-size: 15px;
     }
 
     .panel-brand small {
-      color: #aab5c5;
-      font-size: 11px;
+      display: block;
+      color: #a9b5c8;
+      font-size: 10px;
+      margin-top: 5px;
+      letter-spacing: 1px;
     }
 
     .admin-tag {
-      background: #1c2a3e;
-      color: #f5a623;
+      background: #253957;
+      color: var(--yellow);
       padding: 9px 13px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* CONTEÚDO */
+
+    .panel-content {
+      max-width: 1450px;
+      width: 100%;
+      margin: auto;
+      padding: 28px;
     }
 
     .welcome-panel {
-      background: linear-gradient(120deg, #1c2b40, #24364e);
-      border: 1px solid #344761;
-      border-radius: 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--blue);
+      border-radius: 12px;
       padding: 25px;
-      margin-bottom: 28px;
+      margin-bottom: 30px;
     }
 
     .welcome-panel h1 {
-      margin: 0 0 10px;
-      font-size: 25px;
+      color: var(--dark);
+      font-size: 23px;
+      margin-bottom: 9px;
     }
 
     .welcome-panel p {
-      color: #c2ccda;
+      color: var(--muted);
+      font-size: 13px;
       line-height: 1.6;
-      margin: 0;
     }
 
+    /* TÍTULOS */
+
     .section-title {
+      color: var(--dark);
+      font-size: 15px;
+      font-weight: bold;
       margin: 30px 0 15px;
-      font-size: 18px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: .5px;
     }
+
+    /* GRELHA DOS CARTÕES */
 
     .admin-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 15px;
+      gap: 17px;
+      width: 100%;
     }
 
     .admin-card {
+      min-width: 0;
+      min-height: 165px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-height: 135px;
-      box-sizing: border-box;
-      padding: 18px;
-      background: #192538;
-      border: 1px solid #2b3b51;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 19px;
+      background: var(--white);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      color: white;
+      color: var(--text);
       text-decoration: none;
-      transition: 0.2s;
+      transition: .2s ease;
+      box-shadow: 0 2px 7px #10182708;
     }
 
     .admin-card:hover {
-      border-color: #f28c00;
-      background: #223249;
+      border-color: var(--blue);
+      box-shadow: 0 5px 18px #2463eb16;
       transform: translateY(-3px);
     }
 
+    .admin-card:active {
+      transform: scale(.98);
+    }
+
     .card-icon {
-      font-size: 25px;
-      color: #f5a623;
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      background: var(--blue-light);
+      color: var(--blue);
+      border-radius: 10px;
+      font-size: 24px;
+      font-weight: bold;
     }
 
     .admin-card strong {
-      font-size: 15px;
+      font-size: 14px;
+      color: var(--dark);
+      line-height: 1.4;
     }
 
     .admin-card small {
-      color: #aab5c5;
-      font-size: 12px;
+      color: var(--muted);
+      font-size: 11px;
       line-height: 1.5;
     }
 
     .card-arrow {
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: bold;
       margin-top: auto;
-      color: #f5a623;
-      font-size: 12px;
     }
 
-    .panel-footer {
-      text-align: center;
-      color: #8996a8;
-      font-size: 12px;
-      padding: 30px 10px 15px;
+    /* ÁREA DE ACESSO */
+
+    .access-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 165px;
+    }
+
+    .access-card .card-icon {
+      background: #fff0f0;
+      color: var(--red);
+    }
+
+    .access-card strong {
+      font-size: 14px;
+      color: var(--dark);
+    }
+
+    .access-card small {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
     }
 
     .logout-button {
-      background: #922d32;
-      color: white;
-      border: none;
-      padding: 11px 16px;
+      width: 100%;
+      border: 0;
       border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
+      padding: 11px;
+      background: var(--red);
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: auto;
     }
 
     .logout-button:hover {
-      background: #b9363c;
+      background: #b92e2e;
     }
 
-    @media (max-width: 750px) {
+    .logout-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    /* RODAPÉ */
+
+    .panel-footer {
+      margin-top: 35px;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* TABLETS */
+
+    @media (max-width: 800px) {
+      .panel-content {
+        padding: 20px;
+      }
+
       .admin-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-
-      .welcome-panel h1 {
-        font-size: 21px;
-      }
     }
 
-    @media (max-width: 420px) {
-      .control-panel {
+    /* TELEMÓVEIS */
+
+    @media (max-width: 480px) {
+      .panel-header {
         padding: 14px;
+        min-height: 75px;
+      }
+
+      .panel-logo {
+        width: 40px;
+        height: 40px;
+      }
+
+      .panel-brand strong {
+        font-size: 12px;
+      }
+
+      .panel-brand small {
+        font-size: 8px;
+      }
+
+      .admin-tag {
+        font-size: 9px;
+        padding: 8px;
+      }
+
+      .panel-content {
+        padding: 15px 12px;
+      }
+
+      .welcome-panel {
+        padding: 17px;
+        margin-bottom: 23px;
+      }
+
+      .welcome-panel h1 {
+        font-size: 19px;
+      }
+
+      .welcome-panel p {
+        font-size: 12px;
+      }
+
+      .section-title {
+        font-size: 13px;
+        margin-top: 25px;
       }
 
       .admin-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
       }
 
-      .admin-card {
-        min-height: 115px;
+      .admin-card,
+      .access-card {
+        min-height: 155px;
+        padding: 12px;
+        gap: 9px;
+      }
+
+      .card-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 20px;
+      }
+
+      .admin-card strong,
+      .access-card strong {
+        font-size: 12px;
+      }
+
+      .admin-card small,
+      .access-card small {
+        font-size: 10px;
+      }
+
+      .card-arrow {
+        font-size: 10px;
+      }
+
+      .logout-button {
+        font-size: 10px;
+        padding: 9px 5px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .panel-header {
+        flex-wrap: wrap;
+      }
+
+      .admin-card,
+      .access-card {
+        padding: 9px;
       }
     }
   </style>
 </head>
 
-<body>
+<body class="admin-page">
 
 <div class="control-panel">
+
+  <!-- CABEÇALHO -->
 
   <header class="panel-header">
 
     <div class="panel-brand">
+
       <div class="panel-logo">A</div>
 
       <div>
         <strong>ALBB REEVENDAS</strong>
         <small>CENTRO DE ADMINISTRAÇÃO</small>
       </div>
+
     </div>
 
-    <div class="admin-tag">● ADMINISTRADOR</div>
+    <div class="admin-tag">
+      ● ADMINISTRADOR
+    </div>
 
   </header>
 
-  <section class="welcome-panel">
-    <h1>Painel de controlo</h1>
+  <main class="panel-content" id="inicio">
 
-    <p>
-      Bem-vindo à administração da ALBB REEVENDAS.
-      Seleccione uma das áreas abaixo para gerir a plataforma.
-    </p>
-  </section>
+    <!-- BOAS-VINDAS -->
 
-  <h2 class="section-title">PRINCIPAL</h2>
+    <section class="welcome-panel">
 
-  <div class="admin-grid">
+      <h1>Painel de controlo</h1>
 
-    <a href="./admin-painel.html" class="admin-card">
-      <span class="card-icon">▦</span>
-      <strong>Dashboard</strong>
-      <small>Centro principal de administração.</small>
-      <span class="card-arrow">Abrir página →</span>
-    </a>
+      <p>
+        Bem-vindo à administração da ALBB REEVENDAS.
+        Seleccione uma das áreas abaixo para gerir a plataforma.
+      </p>
 
-  </div>
+    </section>
 
-  <h2 class="section-title">GESTÃO DA PLATAFORMA</h2>
+    <!-- PRINCIPAL -->
 
-  <div class="admin-grid">
+    <h2 class="section-title">PRINCIPAL</h2>
 
-    <a href="./admin-produtos.html" class="admin-card">
-      <span class="card-icon">▣</span>
-      <strong>Produtos</strong>
-      <small>Adicionar, editar, publicar e remover produtos.</small>
-      <span class="card-arrow">Gerir produtos →</span>
-    </a>
+    <div class="admin-grid">
 
-    <a href="./admin-utilizadores.html" class="admin-card">
-      <span class="card-icon">♙</span>
-      <strong>Utilizadores</strong>
-      <small>Consultar e gerir as contas dos clientes.</small>
-      <span class="card-arrow">Gerir utilizadores →</span>
-    </a>
+      <a href="./admin.html" class="admin-card">
 
-    <a href="./admin-pedidos.html" class="admin-card">
-      <span class="card-icon">▤</span>
-      <strong>Compras e vendas</strong>
-      <small>Consultar pedidos e acompanhar operações.</small>
-      <span class="card-arrow">Ver operações →</span>
-    </a>
+        <span class="card-icon">▦</span>
 
-  </div>
+        <strong>Dashboard</strong>
 
-  <h2 class="section-title">GESTÃO FINANCEIRA</h2>
+        <small>
+          Consultar o painel geral e os indicadores administrativos.
+        </small>
 
-  <div class="admin-grid">
+        <span class="card-arrow">Abrir dashboard →</span>
 
-    <a href="./admin-depositos.html" class="admin-card">
-      <span class="card-icon">↙</span>
-      <strong>Depósitos</strong>
-      <small>Consultar comprovativos e verificar pagamentos.</small>
-      <span class="card-arrow">Gerir depósitos →</span>
-    </a>
+      </a>
 
-    <a href="./admin-levantamentos.html" class="admin-card">
-      <span class="card-icon">↗</span>
-      <strong>Levantamentos</strong>
-      <small>Consultar e processar pedidos de levantamento.</small>
-      <span class="card-arrow">Gerir levantamentos →</span>
-    </a>
-
-    <a href="./admin-comissoes.html" class="admin-card">
-      <span class="card-icon">%</span>
-      <strong>Comissões</strong>
-      <small>Consultar e gerir as regras de comissões.</small>
-      <span class="card-arrow">Gerir comissões →</span>
-    </a>
-
-  </div>
-
-  <h2 class="section-title">FERRAMENTAS E CONTROLO</h2>
-
-  <div class="admin-grid">
-
-    <a href="./admin-ofertas.html" class="admin-card">
-      <span class="card-icon">◇</span>
-      <strong>Ofertas especiais</strong>
-      <small>Criar e gerir campanhas promocionais.</small>
-      <span class="card-arrow">Gerir ofertas →</span>
-    </a>
-
-    <a href="./admin-relatorios.html" class="admin-card">
-      <span class="card-icon">▥</span>
-      <strong>Relatórios</strong>
-      <small>Consultar indicadores e resultados.</small>
-      <span class="card-arrow">Ver relatórios →</span>
-    </a>
-
-    <a href="./admin-configuracoes.html" class="admin-card">
-      <span class="card-icon">⚙</span>
-      <strong>Configurações</strong>
-      <small>Gerir parâmetros gerais da plataforma.</small>
-      <span class="card-arrow">Configurar →</span>
-    </a>
-
-  </div>
-
-  <h2 class="section-title">ACESSO</h2>
-
-  <div class="admin-grid">
-
-    <a href="./index.html" class="admin-card">
-      <span class="card-icon">⌂</span>
-      <strong>Voltar ao site</strong>
-      <small>Regressar à página principal da ALBB REEVENDAS.</small>
-      <span class="card-arrow">Abrir site →</span>
-    </a>
-
-    <div class="admin-card">
-      <span class="card-icon">🔒</span>
-      <strong>Terminar sessão</strong>
-      <small>Encerrar a sessão administrativa.</small>
-      <button type="button" class="logout-button" id="logoutButton">
-        Sair da administração
-      </button>
     </div>
 
-  </div>
+    <!-- GESTÃO -->
+
+    <h2 class="section-title">GESTÃO DA PLATAFORMA</h2>
+
+    <div class="admin-grid">
+
+      <a href="./admin-produtos.html" class="admin-card">
+
+        <span class="card-icon">▣</span>
+
+        <strong>Produtos</strong>
+
+        <small>
+          Adicionar, editar, publicar e remover produtos.
+        </small>
+
+        <span class="card-arrow">Gerir produtos →</span>
+
+      </a>
+
+      <a href="./admin-utilizadores.html" class="admin-card">
+
+        <span class="card-icon">♙</span>
+
+        <strong>Utilizadores</strong>
+
+        <small>
+          Consultar e gerir as contas dos clientes.
+        </small>
+
+        <span class="card-arrow">Gerir utilizadores →</span>
+
+      </a>
+
+      <a href="./admin-pedidos.html" class="admin-card">
+
+        <span class="card-icon">▤</span>
+
+        <strong>Compras e vendas</strong>
+
+        <small>
+          Consultar pedidos e acompanhar operações.
+        </small>
+
+        <span class="card-arrow">Ver operações →</span>
+
+      </a>
+
+    </div>
+
+    <!-- FINANÇAS -->
+
+    <h2 class="section-title">GESTÃO FINANCEIRA</h2>
+
+    <div class="admin-grid">
+
+      <a href="./admin-depositos.html" class="admin-card">
+
+        <span class="card-icon">↙</span>
+
+        <strong>Depósitos</strong>
+
+        <small>
+          Consultar comprovativos e verificar pagamentos.
+        </small>
+
+        <span class="card-arrow">Gerir depósitos →</span>
+
+      </a>
+
+      <a href="./admin-levantamentos.html" class="admin-card">
+
+        <span class="card-icon">↗</span>
+
+        <strong>Levantamentos</strong>
+
+        <small>
+          Consultar e processar pedidos de levantamento.
+        </small>
+
+        <span class="card-arrow">Gerir levantamentos →</span>
+
+      </a>
+
+      <a href="./admin-comissoes.html" class="admin-card">
+
+        <span class="card-icon">%</span>
+
+        <strong>Comissões</strong>
+
+        <small>
+          Consultar e gerir as regras de comissões.
+        </small>
+
+        <span class="card-arrow">Gerir comissões →</span>
+
+      </a>
+
+    </div>
+
+    <!-- FERRAMENTAS -->
+
+    <h2 class="section-title">FERRAMENTAS E CONTROLO</h2>
+
+    <div class="admin-grid">
+
+      <a href="./admin-ofertas.html" class="admin-card">
+
+        <span class="card-icon">◇</span>
+
+        <strong>Ofertas especiais</strong>
+
+        <small>
+          Criar e gerir campanhas promocionais.
+        </small>
+
+        <span class="card-arrow">Gerir ofertas →</span>
+
+      </a>
+
+      <a href="./admin-relatorios.html" class="admin-card">
+
+        <span class="card-icon">▥</span>
+
+        <strong>Relatórios</strong>
+
+        <small>
+          Consultar indicadores e resultados da plataforma.
+        </small>
+
+        <span class="card-arrow">Ver relatórios →</span>
+
+      </a>
+
+      <a href="./admin-configuracoes.html" class="admin-card">
+
+        <span class="card-icon">⚙</span>
+
+        <strong>Configurações</strong>
+
+        <small>
+          Gerir parâmetros gerais da plataforma.
+        </small>
+
+        <span class="card-arrow">Configurar →</span>
+
+      </a>
+
+    </div>
+
+    <!-- ACESSO -->
+
+    <h2 class="section-title">ACESSO</h2>
+
+    <div class="admin-grid">
+
+      <a href="./index.html" class="admin-card">
+
+        <span class="card-icon">⌂</span>
+
+        <strong>Voltar ao site</strong>
+
+        <small>
+          Regressar à página principal da ALBB REEVENDAS.
+        </small>
+
+        <span class="card-arrow">Abrir site →</span>
+
+      </a>
+
+      <div class="access-card">
+
+        <span class="card-icon">🔒</span>
+
+        <strong>Terminar sessão</strong>
+
+        <small>
+          Encerrar a sessão administrativa com segurança.
+        </small>
+
+        <button
+          type="button"
+          class="logout-button"
+          id="logoutButton"
+        >
+          Sair da administração
+        </button>
+
+      </div>
+
+    </div>
+
+  </main>
 
   <footer class="panel-footer">
     ALBB REEVENDAS © 2026 — Painel Administrativo
@@ -339,39 +649,62 @@
 
 </div>
 
+<!-- SUPABASE E PROTECÇÃO -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./admin-guard.js?v=1"></script>
 
 <script>
+
 document.addEventListener("DOMContentLoaded", function () {
+
+  "use strict";
 
   const logoutButton = document.getElementById("logoutButton");
 
-  if (logoutButton) {
-    logoutButton.addEventListener("click", async function () {
+  if (!logoutButton) return;
 
-      if (!window.albbSupabase) {
-        alert("Não foi possível aceder à sessão. Actualize a página.");
-        return;
-      }
+  logoutButton.addEventListener("click", async function () {
 
-      logoutButton.disabled = true;
-      logoutButton.textContent = "A terminar...";
+    if (!window.albbSupabase) {
+      alert("Não foi possível aceder à sessão administrativa. Actualize a página.");
+      return;
+    }
+
+    const confirmation = confirm(
+      "Tem a certeza de que pretende terminar a sessão?"
+    );
+
+    if (!confirmation) return;
+
+    logoutButton.disabled = true;
+    logoutButton.textContent = "A terminar sessão...";
+
+    try {
 
       const { error } = await window.albbSupabase.auth.signOut();
 
       if (error) {
-        alert("Não foi possível terminar a sessão.");
-        logoutButton.disabled = false;
-        logoutButton.textContent = "Sair da administração";
-        return;
+        throw error;
       }
 
-      window.location.href = "./admin-login.html";
-    });
-  }
+      window.location.replace("./admin-login.html");
+
+    } catch (error) {
+
+      console.error("Erro ao terminar sessão:", error);
+
+      alert("Não foi possível terminar a sessão. Tente novamente.");
+
+      logoutButton.disabled = false;
+      logoutButton.textContent = "Sair da administração";
+
+    }
+
+  });
 
 });
+
 </script>
 
 </body>
