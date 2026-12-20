@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+
+    <title>Produtos | ALBB REEVENDAS</title>
+
+    <style>
+        body.admin-page {
+            visibility: hidden;
+        }
+    </style>
+
+    <link rel="stylesheet" href="./admin.css?v=4">
+</head>
+
+<body class="admin-page" data-page="products">
+
+<div class="admin-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">A</div>
+            <div>
+                <strong>ALBB REEVENDAS</strong>
+                <small>PAINEL ADMINISTRATIVO</small>
+            </div>
+        </div>
+
+        <div class="admin-profile">
+            <div class="admin-avatar">ADM</div>
+            <div>
+                <strong>Administrador</strong>
+                <small>Gestão da plataforma</small>
+            </div>
+        </div>
+
+        <nav class="admin-menu">
+
+            <span class="menu-label">PRINCIPAL</span>
+
+            <a href="./admin.html" class="menu-item"
+               data-page-link="dashboard">
+                ▦ Dashboard
+            </a>
+
+            <span class="menu-label">GESTÃO</span>
+
+            <a href="./admin-produtos.html" class="menu-item"
+               data-page-link="products">
+                ▣ Produtos
+            </a>
+
+            <a href="./admin-utilizadores.html" class="menu-item"
+               data-page-link="users">
+                ♙ Utilizadores
+            </a>
+
+            <a href="./admin-vendas.html" class="menu-item"
+               data-page-link="orders">
+                ▤ Compras e vendas
+            </a>
+
+            <span class="menu-label">FINANÇAS</span>
+
+            <a href="./admin-depositos.html" class="menu-item"
+               data-page-link="deposits">
+                ↙ Depósitos
+            </a>
+
+            <a href="./admin-levantamentos.html" class="menu-item"
+               data-page-link="withdrawals">
+                ↗ Levantamentos
+            </a>
+
+            <a href="./admin-comissoes.html" class="menu-item"
+               data-page-link="commissions">
+                % Comissões
+            </a>
+
+            <span class="menu-label">FERRAMENTAS</span>
+
+            <a href="./admin-ofertas.html" class="menu-item"
+               data-page-link="offers">
+                ◇ Ofertas especiais
+            </a>
+
+            <a href="./admin-relatorios.html" class="menu-item"
+               data-page-link="reports">
+                ▥ Relatórios
+            </a>
+
+            <a href="./admin-configuracoes.html" class="menu-item"
+               data-page-link="settings">
+                ⚙ Configurações
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="./index.html" class="back-link">
+                ← Voltar ao site
+            </a>
+
+            <button id="logoutButton" class="logout-button">
+                Terminar sessão
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="admin-main">
+
+        <header class="topbar">
+
+            <button id="menuToggle" class="menu-toggle">
+                ☰
+            </button>
+
+            <div>
+                <h1 id="pageTitle">Gestão de produtos</h1>
+                <p>Centro de controlo da ALBB REEVENDAS</p>
+            </div>
+
+            <span class="admin-status">
+                ● ADMINISTRAÇÃO
+            </span>
+
+        </header>
+
+        <div class="admin-content">
+
+            <!-- CABEÇALHO DA SECÇÃO -->
+            <div class="section-heading">
+                <h2>Gestão de produtos</h2>
+                <p>
+                    Adicionar, editar, publicar e remover produtos
+                    da plataforma.
+                </p>
+            </div>
+
+            <!-- FORMULÁRIO -->
+            <div class="panel">
+
+                <h3 id="productFormTitle">
+                    Adicionar produto
+                </h3>
+
+                <form id="productForm">
+
+                    <input type="hidden" id="productId">
+
+                    <div class="form-grid">
+
+                        <label>
+                            Nome do produto
+                            <input
+                                id="productName"
+                                type="text"
+                                required
+                            >
+                        </label>
+
+                        <label>
+                            Preço em AOA
+                            <input
+                                id="productPrice"
+                                type="number"
+                                min="120"
+                                max="200000"
+                                required
+                            >
+                        </label>
+
+                        <label class="full-width">
+                            Descrição
+                            <textarea
+                                id="productDescription"
+                                rows="4"
+                            ></textarea>
+                        </label>
+
+                        <label>
+                            Categoria
+                            <input
+                                id="productCategory"
+                                type="text"
+                            >
+                        </label>
+
+                        <label>
+                            Imagem
+                            <input
+                                id="productImage"
+                                type="file"
+                                accept="image/*"
+                            >
+                        </label>
+
+                        <label class="checkbox-label">
+                            <input
+                                id="productActive"
+                                type="checkbox"
+                                checked
+                            >
+                            Produto activo
+                        </label>
+
+                    </div>
+
+                    <div
+                        id="imagePreview"
+                        class="image-preview"
+                    ></div>
+
+                    <div class="form-actions">
+
+                        <button
+                            type="submit"
+                            class="primary-btn"
+                            id="saveBtn"
+                        >
+                            Guardar produto
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-btn"
+                            id="cancelEdit"
+                        >
+                            Limpar
+                        </button>
+
+                    </div>
+
+                    <p id="formMessage" class="form-message"></p>
+
+                </form>
+
+            </div>
+
+            <!-- LISTA DE PRODUTOS -->
+            <div class="panel">
+
+                <div class="panel-heading">
+
+                    <h3>Produtos cadastrados</h3>
+
+                    <input
+                        id="searchProducts"
+                        type="search"
+                        class="search-input"
+                        placeholder="Pesquisar produto"
+                    >
+
+                </div>
+
+                <div
+                    id="adminProducts"
+                    class="products-grid"
+                >
+                    <p class="empty-state">
+                        Ainda não existem produtos.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer class="admin-footer">
+            ALBB REEVENDAS © 2026 — Administração
+        </footer>
+
+    </main>
+
+</div>
+
+<div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+></div>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="./admin-guard.js?v=1"></script>
+
+<script src="./admin-common.js?v=1"></script>
+
+<script src="./admin.js?v=5"></script>
+
+</body>
+</html>
