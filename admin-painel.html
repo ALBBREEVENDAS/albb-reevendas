@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+
+  <title>Painel ADM | ALBB REEVENDAS</title>
+
+  <link rel="stylesheet" href="./admin.css?v=5">
+
+  <style>
+    body {
+      margin: 0;
+      background: #101827;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .control-panel {
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .panel-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-logo {
+      width: 48px;
+      height: 48px;
+      background: #f28c00;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .panel-brand strong {
+      display: block;
+      font-size: 17px;
+    }
+
+    .panel-brand small {
+      color: #aab5c5;
+      font-size: 11px;
+    }
+
+    .admin-tag {
+      background: #1c2a3e;
+      color: #f5a623;
+      padding: 9px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .welcome-panel {
+      background: linear-gradient(120deg, #1c2b40, #24364e);
+      border: 1px solid #344761;
+      border-radius: 14px;
+      padding: 25px;
+      margin-bottom: 28px;
+    }
+
+    .welcome-panel h1 {
+      margin: 0 0 10px;
+      font-size: 25px;
+    }
+
+    .welcome-panel p {
+      color: #c2ccda;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .section-title {
+      margin: 30px 0 15px;
+      font-size: 18px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .admin-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 135px;
+      box-sizing: border-box;
+      padding: 18px;
+      background: #192538;
+      border: 1px solid #2b3b51;
+      border-radius: 12px;
+      color: white;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .admin-card:hover {
+      border-color: #f28c00;
+      background: #223249;
+      transform: translateY(-3px);
+    }
+
+    .card-icon {
+      font-size: 25px;
+      color: #f5a623;
+    }
+
+    .admin-card strong {
+      font-size: 15px;
+    }
+
+    .admin-card small {
+      color: #aab5c5;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .card-arrow {
+      margin-top: auto;
+      color: #f5a623;
+      font-size: 12px;
+    }
+
+    .panel-footer {
+      text-align: center;
+      color: #8996a8;
+      font-size: 12px;
+      padding: 30px 10px 15px;
+    }
+
+    .logout-button {
+      background: #922d32;
+      color: white;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .logout-button:hover {
+      background: #b9363c;
+    }
+
+    @media (max-width: 750px) {
+      .admin-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .welcome-panel h1 {
+        font-size: 21px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .control-panel {
+        padding: 14px;
+      }
+
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-card {
+        min-height: 115px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="control-panel">
+
+  <header class="panel-header">
+
+    <div class="panel-brand">
+      <div class="panel-logo">A</div>
+
+      <div>
+        <strong>ALBB REEVENDAS</strong>
+        <small>CENTRO DE ADMINISTRAÇÃO</small>
+      </div>
+    </div>
+
+    <div class="admin-tag">● ADMINISTRADOR</div>
+
+  </header>
+
+  <section class="welcome-panel">
+    <h1>Painel de controlo</h1>
+
+    <p>
+      Bem-vindo à administração da ALBB REEVENDAS.
+      Seleccione uma das áreas abaixo para gerir a plataforma.
+    </p>
+  </section>
+
+  <h2 class="section-title">PRINCIPAL</h2>
+
+  <div class="admin-grid">
+
+    <a href="./admin-painel.html" class="admin-card">
+      <span class="card-icon">▦</span>
+      <strong>Dashboard</strong>
+      <small>Centro principal de administração.</small>
+      <span class="card-arrow">Abrir página →</span>
+    </a>
+
+  </div>
+
+  <h2 class="section-title">GESTÃO DA PLATAFORMA</h2>
+
+  <div class="admin-grid">
+
+    <a href="./admin-produtos.html" class="admin-card">
+      <span class="card-icon">▣</span>
+      <strong>Produtos</strong>
+      <small>Adicionar, editar, publicar e remover produtos.</small>
+      <span class="card-arrow">Gerir produtos →</span>
+    </a>
+
+    <a href="./admin-utilizadores.html" class="admin-card">
+      <span class="card-icon">♙</span>
+      <strong>Utilizadores</strong>
+      <small>Consultar e gerir as contas dos clientes.</small>
+      <span class="card-arrow">Gerir utilizadores →</span>
+    </a>
+
+    <a href="./admin-pedidos.html" class="admin-card">
+      <span class="card-icon">▤</span>
+      <strong>Compras e vendas</strong>
+      <small>Consultar pedidos e acompanhar operações.</small>
+      <span class="card-arrow">Ver operações →</span>
+    </a>
+
+  </div>
+
+  <h2 class="section-title">GESTÃO FINANCEIRA</h2>
+
+  <div class="admin-grid">
+
+    <a href="./admin-depositos.html" class="admin-card">
+      <span class="card-icon">↙</span>
+      <strong>Depósitos</strong>
+      <small>Consultar comprovativos e verificar pagamentos.</small>
+      <span class="card-arrow">Gerir depósitos →</span>
+    </a>
+
+    <a href="./admin-levantamentos.html" class="admin-card">
+      <span class="card-icon">↗</span>
+      <strong>Levantamentos</strong>
+      <small>Consultar e processar pedidos de levantamento.</small>
+      <span class="card-arrow">Gerir levantamentos →</span>
+    </a>
+
+    <a href="./admin-comissoes.html" class="admin-card">
+      <span class="card-icon">%</span>
+      <strong>Comissões</strong>
+      <small>Consultar e gerir as regras de comissões.</small>
+      <span class="card-arrow">Gerir comissões →</span>
+    </a>
+
+  </div>
+
+  <h2 class="section-title">FERRAMENTAS E CONTROLO</h2>
+
+  <div class="admin-grid">
+
+    <a href="./admin-ofertas.html" class="admin-card">
+      <span class="card-icon">◇</span>
+      <strong>Ofertas especiais</strong>
+      <small>Criar e gerir campanhas promocionais.</small>
+      <span class="card-arrow">Gerir ofertas →</span>
+    </a>
+
+    <a href="./admin-relatorios.html" class="admin-card">
+      <span class="card-icon">▥</span>
+      <strong>Relatórios</strong>
+      <small>Consultar indicadores e resultados.</small>
+      <span class="card-arrow">Ver relatórios →</span>
+    </a>
+
+    <a href="./admin-configuracoes.html" class="admin-card">
+      <span class="card-icon">⚙</span>
+      <strong>Configurações</strong>
+      <small>Gerir parâmetros gerais da plataforma.</small>
+      <span class="card-arrow">Configurar →</span>
+    </a>
+
+  </div>
+
+  <h2 class="section-title">ACESSO</h2>
+
+  <div class="admin-grid">
+
+    <a href="./index.html" class="admin-card">
+      <span class="card-icon">⌂</span>
+      <strong>Voltar ao site</strong>
+      <small>Regressar à página principal da ALBB REEVENDAS.</small>
+      <span class="card-arrow">Abrir site →</span>
+    </a>
+
+    <div class="admin-card">
+      <span class="card-icon">🔒</span>
+      <strong>Terminar sessão</strong>
+      <small>Encerrar a sessão administrativa.</small>
+      <button type="button" class="logout-button" id="logoutButton">
+        Sair da administração
+      </button>
+    </div>
+
+  </div>
+
+  <footer class="panel-footer">
+    ALBB REEVENDAS © 2026 — Painel Administrativo
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin-guard.js?v=1"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const logoutButton = document.getElementById("logoutButton");
+
+  if (logoutButton) {
+    logoutButton.addEventListener("click", async function () {
+
+      if (!window.albbSupabase) {
+        alert("Não foi possível aceder à sessão. Actualize a página.");
+        return;
+      }
+
+      logoutButton.disabled = true;
+      logoutButton.textContent = "A terminar...";
+
+      const { error } = await window.albbSupabase.auth.signOut();
+
+      if (error) {
+        alert("Não foi possível terminar a sessão.");
+        logoutButton.disabled = false;
+        logoutButton.textContent = "Sair da administração";
+        return;
+      }
+
+      window.location.href = "./admin-login.html";
+    });
+  }
+
+});
+</script>
+
+</body>
+</html>
