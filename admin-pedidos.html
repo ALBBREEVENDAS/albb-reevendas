@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Pedidos | ALBB REEVENDAS</title>
+
+  <style>
+    :root {
+      --bg:#f3f5f9;
+      --white:#fff;
+      --dark:#101827;
+      --dark2:#192438;
+      --blue:#2463eb;
+      --blue-light:#eaf0ff;
+      --yellow:#f5b51b;
+      --text:#202b3c;
+      --muted:#7b8798;
+      --border:#e5e9f0;
+      --green:#159b65;
+      --red:#d94343;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      font-family:Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    body.admin-page { visibility:hidden; }
+
+    .header {
+      background:var(--dark);
+      color:white;
+      padding:16px 5%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:bold;
+    }
+
+    .brand-icon {
+      background:var(--yellow);
+      color:var(--dark);
+      padding:10px;
+      border-radius:9px;
+    }
+
+    .admin-tag {
+      background:var(--dark2);
+      padding:8px 12px;
+      border-radius:20px;
+      font-size:12px;
+    }
+
+    .container {
+      width:90%;
+      max-width:1200px;
+      margin:28px auto;
+    }
+
+    .top-actions {
+      margin-bottom:22px;
+    }
+
+    .back {
+      display:inline-block;
+      background:white;
+      color:var(--text);
+      text-decoration:none;
+      padding:11px 15px;
+      border:1px solid var(--border);
+      border-radius:9px;
+      font-size:14px;
+    }
+
+    h1 {
+      font-size:25px;
+      margin:0 0 7px;
+    }
+
+    .subtitle {
+      color:var(--muted);
+      font-size:14px;
+      margin:0;
+    }
+
+    .notice {
+      background:#fff8e5;
+      border:1px solid #f4dda0;
+      color:#76530b;
+      padding:14px;
+      border-radius:10px;
+      font-size:13px;
+      line-height:1.6;
+      margin:22px 0;
+    }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:15px;
+      margin-bottom:22px;
+    }
+
+    .stat-card {
+      background:white;
+      padding:19px;
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+
+    .stat-card span {
+      display:block;
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:9px;
+    }
+
+    .stat-card strong {
+      font-size:25px;
+    }
+
+    .panel {
+      background:white;
+      border:1px solid var(--border);
+      border-radius:13px;
+      padding:20px;
+    }
+
+    .panel h2 {
+      margin:0 0 17px;
+      font-size:18px;
+    }
+
+    .filters {
+      display:grid;
+      grid-template-columns:1fr 190px;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    input, select {
+      width:100%;
+      padding:13px;
+      border:1px solid var(--border);
+      border-radius:9px;
+      background:white;
+      color:var(--text);
+      font-size:14px;
+      outline:none;
+    }
+
+    input:focus, select:focus {
+      border-color:var(--blue);
+    }
+
+    .table-wrap {
+      width:100%;
+      overflow-x:auto;
+    }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      min-width:850px;
+    }
+
+    th, td {
+      text-align:left;
+      padding:14px 12px;
+      border-bottom:1px solid var(--border);
+      font-size:13px;
+    }
+
+    th {
+      color:var(--muted);
+      background:#f8f9fc;
+      font-weight:bold;
+    }
+
+    .status {
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:20px;
+      font-size:11px;
+      font-weight:bold;
+      white-space:nowrap;
+    }
+
+    .pending {
+      background:#fff4d8;
+      color:#946500;
+    }
+
+    .paid {
+      background:#e5f7ef;
+      color:var(--green);
+    }
+
+    .cancelled {
+      background:#ffebeb;
+      color:var(--red);
+    }
+
+    .empty {
+      text-align:center;
+      padding:30px 12px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .footer {
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      padding:25px 10px;
+    }
+
+    @media(max-width:700px) {
+      .container { width:92%; }
+      .stats { grid-template-columns:1fr 1fr; }
+      .filters { grid-template-columns:1fr; }
+      h1 { font-size:22px; }
+      .panel { padding:14px; }
+    }
+
+    @media(max-width:380px) {
+      .stats { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+
+<body class="admin-page">
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">A</div>
+      <span>ALBB REEVENDAS</span>
+    </div>
+    <span class="admin-tag">ADMINISTRADOR</span>
+  </header>
+
+  <main class="container">
+
+    <div class="top-actions">
+      <a class="back" href="./admin-painel.html">← Voltar ao painel</a>
+    </div>
+
+    <div>
+      <h1>Compras e vendas</h1>
+      <p class="subtitle">
+        Acompanha os pedidos e as operações comerciais da plataforma.
+      </p>
+    </div>
+
+    <div class="notice">
+      <strong>INTEGRAÇÃO PENDENTE:</strong>
+      Os pedidos ainda não estão ligados à base de dados.
+      A consulta e a gestão de pedidos reais serão implementadas
+      após a configuração das tabelas e das regras de segurança do Supabase.
+    </div>
+
+    <section class="stats">
+
+      <div class="stat-card">
+        <span>Total de pedidos</span>
+        <strong id="totalOrders">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Pedidos pendentes</span>
+        <strong id="pendingOrders">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Pedidos concluídos</span>
+        <strong id="completedOrders">0</strong>
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>Lista de pedidos</h2>
+
+      <div class="filters">
+
+        <input
+          type="search"
+          id="searchOrders"
+          placeholder="Pesquisar número do pedido ou cliente..."
+        >
+
+        <select id="filterStatus">
+          <option value="all">Todos os estados</option>
+          <option value="pending">Pendentes</option>
+          <option value="paid">Pagos / concluídos</option>
+          <option value="cancelled">Cancelados</option>
+        </select>
+
+      </div>
+
+      <div class="table-wrap">
+
+        <table>
+          <thead>
+            <tr>
+              <th>N.º PEDIDO</th>
+              <th>CLIENTE</th>
+              <th>PRODUTO</th>
+              <th>VALOR</th>
+              <th>PAGAMENTO</th>
+              <th>DATA</th>
+            </tr>
+          </thead>
+
+          <tbody id="ordersTable">
+            <tr>
+              <td colspan="6" class="empty">
+                Aguardando integração com o Supabase.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+    </section>
+
+    <div class="footer">
+      ALBB REEVENDAS — Painel de gestão administrativa
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./admin-guard.js?v=1"></script>
+
+  <script>
+    "use strict";
+
+    // Preparado para receber pedidos reais do Supabase.
+    // Nenhum pedido fictício é apresentado.
+
+    const orders = [];
+
+    const searchInput = document.getElementById("searchOrders");
+    const filterStatus = document.getElementById("filterStatus");
+    const ordersTable = document.getElementById("ordersTable");
+
+    function updateStatistics() {
+
+      document.getElementById("totalOrders").textContent =
+        orders.length;
+
+      document.getElementById("pendingOrders").textContent =
+        orders.filter(order => order.status === "pending").length;
+
+      document.getElementById("completedOrders").textContent =
+        orders.filter(order => order.status === "paid").length;
+    }
+
+    function renderOrders() {
+
+      const search = searchInput.value.toLowerCase().trim();
+      const selectedStatus = filterStatus.value;
+
+      const filteredOrders = orders.filter(order => {
+
+        const matchesSearch =
+          String(order.id || "").toLowerCase().includes(search) ||
+          String(order.customer || "").toLowerCase().includes(search);
+
+        const matchesStatus =
+          selectedStatus === "all" ||
+          order.status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+      });
+
+      ordersTable.innerHTML = "";
+
+      if (filteredOrders.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.className = "empty";
+
+        cell.textContent = orders.length === 0
+          ? "Ainda não existem pedidos ligados à plataforma."
+          : "Nenhum pedido encontrado.";
+
+        row.appendChild(cell);
+        ordersTable.appendChild(row);
+
+        return;
+      }
+
+      filteredOrders.forEach(order => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+          order.id || "—",
+          order.customer || "—",
+          order.product || "—",
+          Number(order.amount || 0).toLocaleString("pt-AO") + " Kz"
+        ];
+
+        values.forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+
+        status.className = "status";
+
+        if (order.status === "paid") {
+          status.classList.add("paid");
+          status.textContent = "Pago / concluído";
+        } else if (order.status === "cancelled") {
+          status.classList.add("cancelled");
+          status.textContent = "Cancelado";
+        } else {
+          status.classList.add("pending");
+          status.textContent = "Pendente";
+        }
+
+        statusCell.appendChild(status);
+        row.appendChild(statusCell);
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = order.date || "—";
+        row.appendChild(dateCell);
+
+        ordersTable.appendChild(row);
+      });
+    }
+
+    searchInput.addEventListener("input", renderOrders);
+    filterStatus.addEventListener("change", renderOrders);
+
+    updateStatistics();
+    renderOrders();
+
+  </script>
+
+</body>
+</html>
