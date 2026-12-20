@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="pt-AO">
+< lang="pt-AO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -207,7 +207,7 @@
   </style>
 </head>
 
-<body class="admin-page">
+< class="admin-page">
 
 <header class="header">
   <div class="brand">
@@ -275,7 +275,6 @@
       <textarea id="siteDescription" placeholder="Descrição da ALBB REEVENDAS..."></textarea>
     </div>
   </section>
-</main>
   
   <!-- CONFIGURAÇÕES COMERCIAIS -->
   <section class="panel">
@@ -421,6 +420,8 @@
 </style>
 </main>
 
+</main>
+
 <!-- SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./admin-guard.js?v=1"></script>
@@ -429,8 +430,7 @@
 document.addEventListener("DOMContentLoaded", async function () {
   "use strict";
 
-  const db = window.albbSupabase;
-
+const db = await window.albbAdminReady;
   const saveButton = document.getElementById("saveSettings");
   const resetButton = document.getElementById("resetSettings");
   const message = document.getElementById("settingsMessage");
