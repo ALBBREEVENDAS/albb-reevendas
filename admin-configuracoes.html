@@ -1,355 +1,380 @@
 
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-AO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
+  <meta name="description" content="Configurações administrativas da ALBB REEVENDAS.">
   <title>Configurações | ALBB REEVENDAS</title>
 
   <style>
     :root {
-      --bg:#f3f5f9;
-      --white:#fff;
-      --dark:#101827;
-      --dark2:#192438;
-      --blue:#2463eb;
-      --blue-light:#eaf0ff;
-      --yellow:#f5b51b;
-      --text:#202b3c;
-      --muted:#7b8798;
-      --border:#e5e9f0;
-      --green:#159b65;
-      --red:#d94343;
+      --bg: #f3f5f9;
+      --white: #fff;
+      --dark: #101827;
+      --dark2: #192438;
+      --blue: #2463eb;
+      --blue-light: #eaf0ff;
+      --yellow: #f5b51b;
+      --text: #202b3c;
+      --muted: #7b8798;
+      --border: #e5e9f0;
+      --green: #159b65;
+      --red: #d94343;
     }
 
-    * { box-sizing:border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      margin:0;
-      font-family:Arial,sans-serif;
-      background:var(--bg);
-      color:var(--text);
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
     }
 
-    body.admin-page { visibility:hidden; }
-
     .header {
-      background:var(--dark);
-      color:white;
-      padding:16px 5%;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      flex-wrap:wrap;
-      gap:12px;
+      background: var(--dark);
+      color: white;
+      padding: 18px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
     }
 
     .brand {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      font-weight:bold;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    .brand-icon {
-      background:var(--yellow);
-      color:var(--dark);
-      padding:10px;
-      border-radius:9px;
+    .brand-logo {
+      width: 43px;
+      height: 43px;
+      background: var(--yellow);
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 19px;
     }
 
-    .admin-tag {
-      background:var(--dark2);
-      padding:8px 12px;
-      border-radius:20px;
-      font-size:12px;
+    .brand h1 {
+      font-size: 17px;
+    }
+
+    .brand small {
+      color: #aebbd0;
+      font-size: 11px;
+    }
+
+    .header-tag {
+      background: #24344d;
+      padding: 8px 13px;
+      border-radius: 20px;
+      font-size: 12px;
     }
 
     .container {
-      width:90%;
-      max-width:1100px;
-      margin:28px auto;
+      width: 92%;
+      max-width: 1100px;
+      margin: 28px auto;
     }
 
-    .back {
-      display:inline-block;
-      background:white;
-      color:var(--text);
-      text-decoration:none;
-      padding:11px 15px;
-      border:1px solid var(--border);
-      border-radius:9px;
-      font-size:14px;
-      margin-bottom:22px;
+    .back-link {
+      display: inline-block;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 20px;
     }
 
-    h1 {
-      font-size:25px;
-      margin:0 0 7px;
+    .page-heading {
+      margin-bottom: 22px;
     }
 
-    .subtitle {
-      color:var(--muted);
-      font-size:14px;
-      margin:0;
+    .page-heading h2 {
+      font-size: 25px;
+      margin-bottom: 7px;
+    }
+
+    .page-heading p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
     }
 
     .notice {
-      background:#fff8e5;
-      border:1px solid #f4dda0;
-      color:#76530b;
-      padding:14px;
-      border-radius:10px;
-      font-size:13px;
-      line-height:1.6;
-      margin:22px 0;
+      background: #fff8e5;
+      color: #795900;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #f1dfaa;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.5;
     }
 
     .panel {
-      background:white;
-      border:1px solid var(--border);
-      border-radius:13px;
-      padding:20px;
-      margin-bottom:22px;
+      background: var(--white);
+      padding: 23px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(16, 24, 39, 0.03);
     }
 
-    .panel h2 {
-      font-size:18px;
-      margin:0 0 18px;
+    .panel h3 {
+      font-size: 17px;
+      margin-bottom: 7px;
+    }
+
+    .panel > p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 20px;
     }
 
     .form-grid {
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:15px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
     }
 
-    .field {
-      display:flex;
-      flex-direction:column;
-      gap:7px;
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      margin-bottom: 16px;
     }
 
-    .field.full {
-      grid-column:1 / -1;
+    .form-group label {
+      font-size: 13px;
+      font-weight: bold;
     }
 
-    label {
-      font-size:13px;
-      font-weight:bold;
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: white;
+      outline: none;
     }
 
-    input, select, textarea {
-      width:100%;
-      padding:13px;
-      border:1px solid var(--border);
-      border-radius:9px;
-      background:white;
-      color:var(--text);
-      font-size:14px;
-      font-family:Arial,sans-serif;
-      outline:none;
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(36, 99, 235, 0.09);
     }
 
-    textarea {
-      resize:vertical;
-      min-height:85px;
+    .form-group textarea {
+      resize: vertical;
+      min-height: 90px;
     }
 
-    input:focus, select:focus, textarea:focus {
-      border-color:var(--blue);
+    @media (max-width: 650px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .panel {
+        padding: 17px;
+      }
+
+      .page-heading h2 {
+        font-size: 22px;
+      }
     }
-</style>
+  </style>
 </head>
 
 <body class="admin-page">
 
 <header class="header">
   <div class="brand">
-    <div class="brand-icon">A</div>
-    <span>ALBB REEVENDAS</span>
+    <div class="brand-logo">A</div>
+    <div>
+      <h1>ALBB REEVENDAS</h1>
+      <small>PAINEL ADMINISTRATIVO</small>
+    </div>
   </div>
 
-  <span class="admin-tag">ADMINISTRADOR</span>
+  <div class="header-tag">CONFIGURAÇÕES</div>
 </header>
 
 <main class="container">
 
-  <a class="back" href="./admin-painel.html">
-    ← Voltar ao painel
+  <a href="./admin-painel.html" class="back-link">
+    ← Voltar ao painel administrativo
   </a>
 
-  <h1>Configurações da plataforma</h1>
-
-  <p class="subtitle">
-    Gere as informações gerais e os parâmetros da ALBB REEVENDAS.
-  </p>
+  <div class="page-heading">
+    <h2>Configurações da plataforma</h2>
+    <p>Gere as informações gerais, comerciais e operacionais da ALBB REEVENDAS.</p>
+  </div>
 
   <div class="notice">
-    <strong>ATENÇÃO:</strong>
-    Esta página está em fase de preparação.
-    As configurações ainda não são gravadas no Supabase
-    nem alteram o funcionamento da plataforma.
+    As configurações serão carregadas e guardadas no Supabase.
+    Algumas alterações só terão efeito nas áreas do site depois de
+    integrarmos os respectivos módulos.
   </div>
 
   <section class="panel">
-    <h2>Identidade da plataforma</h2>
+    <h3>Informações gerais</h3>
+    <p>Informações principais da plataforma.</p>
 
     <div class="form-grid">
 
-      <div class="field">
+      <div class="form-group">
         <label for="siteName">Nome da plataforma</label>
-        <input type="text" id="siteName"
-          value="ALBB REEVENDAS">
+        <input type="text" id="siteName" value="ALBB REEVENDAS">
       </div>
 
-      <div class="field">
+      <div class="form-group">
         <label for="siteStatus">Estado da plataforma</label>
         <select id="siteStatus">
           <option value="active">Activa</option>
           <option value="maintenance">Em manutenção</option>
-          <option value="closed">Temporariamente fechada</option>
+          <option value="closed">Encerrada</option>
         </select>
       </div>
 
-      <div class="field full">
-        <label for="siteDescription">Descrição da plataforma</label>
-        <textarea id="siteDescription"
-          placeholder="Descreve a ALBB REEVENDAS..."></textarea>
+      <div class="form-group">
+        <label for="supportEmail">E-mail de suporte</label>
+        <input type="email" id="supportEmail" placeholder="suporte@exemplo.com">
       </div>
 
-      <div class="field">
-        <label for="supportEmail">Email de suporte</label>
-        <input type="email" id="supportEmail"
-          placeholder="suporte@exemplo.com">
-      </div>
-
-      <div class="field">
+      <div class="form-group">
         <label for="supportPhone">Telefone de suporte</label>
-        <input type="tel" id="supportPhone"
-          placeholder="Ex.: 9XXXXXXXX">
+        <input type="tel" id="supportPhone" placeholder="Contacto telefónico">
       </div>
 
     </div>
+
+    <div class="form-group">
+      <label for="siteDescription">Descrição da plataforma</label>
+      <textarea id="siteDescription" placeholder="Descrição da ALBB REEVENDAS..."></textarea>
+    </div>
   </section>
 </main>
-
-<main class="container">
-
+  
+  <!-- CONFIGURAÇÕES COMERCIAIS -->
   <section class="panel">
-    <h2>Configurações comerciais</h2>
-    <p>Defina os valores comerciais da plataforma.</p>
+    <h3>Configurações comerciais e financeiras</h3>
+    <p>Define os valores utilizados nas operações comerciais da plataforma.</p>
 
     <div class="form-grid">
+
       <div class="form-group">
         <label for="commissionRate">Comissão da plataforma (%)</label>
-        <input type="number" id="commissionRate" min="0" max="100" value="10">
+        <input type="number" id="commissionRate" min="0" max="100" step="0.01" value="10">
+      </div>
+
+      <div class="form-group">
+        <label for="currency">Moeda</label>
+        <select id="currency">
+          <option value="Kz">Kwanza (Kz)</option>
+        </select>
       </div>
 
       <div class="form-group">
         <label for="minimumDeposit">Depósito mínimo (Kz)</label>
-        <input type="number" id="minimumDeposit" min="0" value="1000">
+        <input type="number" id="minimumDeposit" min="0" step="0.01" value="1000">
       </div>
 
       <div class="form-group">
         <label for="minimumWithdrawal">Levantamento mínimo (Kz)</label>
-        <input type="number" id="minimumWithdrawal" min="0" value="2000">
+        <input type="number" id="minimumWithdrawal" min="0" step="0.01" value="2000">
       </div>
 
-      <div class="form-group">
-        <label for="currency">Moeda da plataforma</label>
-        <select id="currency">
-          <option value="Kz" selected>Kwanza (Kz)</option>
-        </select>
-      </div>
     </div>
   </section>
 
+  <!-- CONFIGURAÇÕES DE PAGAMENTO -->
   <section class="panel">
-    <h2>Meios de pagamento</h2>
-    <p>Indique os meios de pagamento que pretende disponibilizar.</p>
+    <h3>Meios de pagamento</h3>
+    <p>Configura as informações e instruções para os pagamentos dos clientes.</p>
 
     <div class="form-group">
-      <label for="paymentMethods">Meios de pagamento</label>
-      <textarea id="paymentMethods" rows="4" placeholder="Ex.: Transferência bancária, Multicaixa Express, outros..."></textarea>
+      <label for="paymentMethods">Meios de pagamento aceites</label>
+      <textarea id="paymentMethods" placeholder="Ex.: Transferência bancária, Multicaixa Express..."></textarea>
     </div>
 
     <div class="form-group">
       <label for="paymentInstructions">Instruções de pagamento</label>
-      <textarea id="paymentInstructions" rows="4" placeholder="Escreva as instruções que os clientes deverão seguir..."></textarea>
+      <textarea id="paymentInstructions" placeholder="Escreve as instruções para os clientes..."></textarea>
     </div>
-
-    <p class="notice">
-      Estas opções são apenas demonstrativas nesta fase. Ainda não processam pagamentos nem alteram saldos.
-    </p>
   </section>
 
+  <!-- CONTROLO DA PLATAFORMA -->
   <section class="panel">
-    <h2>Preferências da plataforma</h2>
+    <h3>Controlo da plataforma</h3>
+    <p>Define as permissões gerais de funcionamento.</p>
 
     <div class="form-group">
       <label for="maintenanceMessage">Mensagem de manutenção</label>
-      <textarea id="maintenanceMessage" rows="3" placeholder="Mensagem apresentada durante uma manutenção..."></textarea>
+      <textarea id="maintenanceMessage" placeholder="Mensagem apresentada durante a manutenção..."></textarea>
     </div>
 
-    <div class="form-group">
-      <label class="check-line">
-        <input type="checkbox" id="allowRegistration" checked>
-        Permitir novos registos
-      </label>
-    </div>
+    <div class="form-grid">
 
-    <div class="form-group">
-      <label class="check-line">
-        <input type="checkbox" id="allowPurchases" checked>
-        Permitir compras na plataforma
-      </label>
+      <div class="form-group">
+        <label for="allowRegistration">Novos registos</label>
+        <select id="allowRegistration">
+          <option value="true">Permitidos</option>
+          <option value="false">Bloqueados</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="allowPurchases">Compras</label>
+        <select id="allowPurchases">
+          <option value="true">Permitidas</option>
+          <option value="false">Bloqueadas</option>
+        </select>
+      </div>
+
     </div>
   </section>
 
+  <!-- ACÇÕES -->
   <section class="panel">
-    <h2>Guardar configurações</h2>
-    <p>As alterações ainda não serão guardadas na base de dados.</p>
+    <h3>Guardar configurações</h3>
+    <p>As alterações serão enviadas para a tabela platform_settings no Supabase.</p>
 
     <div class="actions">
       <button type="button" class="btn" id="saveSettings">
         Guardar configurações
       </button>
+
       <button type="button" class="btn btn-secondary" id="resetSettings">
-        Restaurar valores
+        Restaurar valores carregados
       </button>
     </div>
 
     <div id="settingsMessage" class="message"></div>
   </section>
 
-</main>
-
 <style>
-  .notice {
-    background: #fff8e5;
-    color: #795900;
-    padding: 13px;
-    border-radius: 9px;
-    font-size: 13px;
-    margin-top: 15px;
-  }
-
-  .check-line {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .check-line input {
-    width: 18px;
-    height: 18px;
-    accent-color: #2463eb;
-  }
-
   .actions {
     display: flex;
     gap: 12px;
@@ -358,24 +383,30 @@
   }
 
   .btn {
-    background: #2463eb;
+    background: var(--blue);
     color: white;
     border: none;
     padding: 12px 20px;
     border-radius: 8px;
-    font-weight: 600;
+    font-weight: bold;
     cursor: pointer;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   .btn-secondary {
     background: #e9edf5;
-    color: #202b3c;
+    color: var(--text);
   }
 
   .message {
-    margin-top: 14px;
-    font-size: 14px;
-    color: #159b65;
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 600;
   }
 
   @media (max-width: 600px) {
@@ -388,15 +419,23 @@
     }
   }
 </style>
+</main>
 
+<!-- SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./admin-guard.js?v=1"></script>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
   "use strict";
 
-  const settingsForm = {
+  const db = window.albbSupabase;
+
+  const saveButton = document.getElementById("saveSettings");
+  const resetButton = document.getElementById("resetSettings");
+  const message = document.getElementById("settingsMessage");
+
+  const fields = {
     siteName: document.getElementById("siteName"),
     siteStatus: document.getElementById("siteStatus"),
     siteDescription: document.getElementById("siteDescription"),
@@ -413,81 +452,196 @@ document.addEventListener("DOMContentLoaded", function () {
     allowPurchases: document.getElementById("allowPurchases")
   };
 
-  const saveButton = document.getElementById("saveSettings");
-  const resetButton = document.getElementById("resetSettings");
-  const message = document.getElementById("settingsMessage");
+  let originalSettings = null;
 
-  function showMessage(text, color) {
+  function showMessage(text, color = "#159b65") {
     message.textContent = text;
-    message.style.color = color || "#159b65";
+    message.style.color = color;
+  }
+
+  function setLoading(loading) {
+    saveButton.disabled = loading;
+    resetButton.disabled = loading;
   }
 
   function validateSettings() {
-    const commission = Number(settingsForm.commissionRate.value);
-    const deposit = Number(settingsForm.minimumDeposit.value);
-    const withdrawal = Number(settingsForm.minimumWithdrawal.value);
+    const commission = Number(fields.commissionRate.value);
+    const deposit = Number(fields.minimumDeposit.value);
+    const withdrawal = Number(fields.minimumWithdrawal.value);
 
-    if (!settingsForm.siteName.value.trim()) {
-      showMessage("Introduza o nome da plataforma.", "#d94343");
+    if (!fields.siteName.value.trim()) {
+      showMessage("O nome da plataforma é obrigatório.", "#d94343");
       return false;
     }
 
-    if (
-      !Number.isFinite(commission) ||
-      commission < 0 ||
-      commission > 100
-    ) {
+    if (!Number.isFinite(commission) || commission < 0 || commission > 100) {
       showMessage("A comissão deve estar entre 0 e 100%.", "#d94343");
       return false;
     }
 
     if (!Number.isFinite(deposit) || deposit < 0) {
-      showMessage("O depósito mínimo não é válido.", "#d94343");
+      showMessage("O depósito mínimo é inválido.", "#d94343");
       return false;
     }
 
     if (!Number.isFinite(withdrawal) || withdrawal < 0) {
-      showMessage("O levantamento mínimo não é válido.", "#d94343");
+      showMessage("O levantamento mínimo é inválido.", "#d94343");
+      return false;
+    }
+
+    if (
+      fields.supportEmail.value.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.supportEmail.value.trim())
+    ) {
+      showMessage("O e-mail de suporte não é válido.", "#d94343");
       return false;
     }
 
     return true;
   }
 
-  saveButton.addEventListener("click", function () {
+  function getPayload() {
+    return {
+      site_name: fields.siteName.value.trim(),
+      site_status: fields.siteStatus.value,
+      site_description: fields.siteDescription.value.trim(),
+      support_email: fields.supportEmail.value.trim(),
+      support_phone: fields.supportPhone.value.trim(),
+
+      commission_rate: Number(fields.commissionRate.value),
+      minimum_deposit: Number(fields.minimumDeposit.value),
+      minimum_withdrawal: Number(fields.minimumWithdrawal.value),
+      currency: fields.currency.value,
+
+      payment_methods: fields.paymentMethods.value.trim(),
+      payment_instructions: fields.paymentInstructions.value.trim(),
+      maintenance_message: fields.maintenanceMessage.value.trim(),
+
+      allow_registration: fields.allowRegistration.value === "true",
+      allow_purchases: fields.allowPurchases.value === "true",
+
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function fillFields(data) {
+    fields.siteName.value = data.site_name ?? "";
+    fields.siteStatus.value = data.site_status ?? "active";
+    fields.siteDescription.value = data.site_description ?? "";
+
+    fields.supportEmail.value = data.support_email ?? "";
+    fields.supportPhone.value = data.support_phone ?? "";
+
+    fields.commissionRate.value = data.commission_rate ?? 10;
+    fields.minimumDeposit.value = data.minimum_deposit ?? 1000;
+    fields.minimumWithdrawal.value = data.minimum_withdrawal ?? 2000;
+    fields.currency.value = data.currency ?? "Kz";
+
+    fields.paymentMethods.value = data.payment_methods ?? "";
+    fields.paymentInstructions.value = data.payment_instructions ?? "";
+    fields.maintenanceMessage.value = data.maintenance_message ?? "";
+
+    fields.allowRegistration.value = String(data.allow_registration ?? true);
+    fields.allowPurchases.value = String(data.allow_purchases ?? true);
+  }
+
+  async function loadSettings() {
+    showMessage("A carregar configurações...");
+    setLoading(true);
+
+    try {
+      const { data, error } = await db
+        .from("platform_settings")
+        .select("*")
+        .eq("id", 1)
+        .single();
+
+      if (error) throw error;
+
+      fillFields(data);
+
+      originalSettings = { ...data };
+
+      showMessage("Configurações carregadas do Supabase.");
+    } catch (error) {
+      console.error("Erro ao carregar:", error);
+
+      showMessage(
+        "Não foi possível carregar: " + error.message,
+        "#d94343"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function saveSettings() {
     if (!validateSettings()) return;
 
-    showMessage(
-      "Configurações verificadas nesta sessão. Ainda não foram guardadas na base de dados nem aplicadas ao site.",
-      "#159b65"
-    );
-  });
-
-  resetButton.addEventListener("click", function () {
-    if (!confirm("Pretende restaurar os valores iniciais desta página?")) {
+    if (!confirm("Confirmas a gravação destas configurações?")) {
       return;
     }
 
-    settingsForm.siteName.value = "ALBB REEVENDAS";
-    settingsForm.siteStatus.value = "active";
-    settingsForm.siteDescription.value = "";
-    settingsForm.supportEmail.value = "";
-    settingsForm.supportPhone.value = "";
+    setLoading(true);
+    showMessage("A guardar alterações no Supabase...");
 
-    settingsForm.commissionRate.value = "10";
-    settingsForm.minimumDeposit.value = "1000";
-    settingsForm.minimumWithdrawal.value = "2000";
-    settingsForm.currency.value = "Kz";
+    try {
+      const payload = getPayload();
 
-    settingsForm.paymentMethods.value = "";
-    settingsForm.paymentInstructions.value = "";
-    settingsForm.maintenanceMessage.value = "";
+      const { data, error } = await db
+        .from("platform_settings")
+        .update(payload)
+        .eq("id", 1)
+        .select()
+        .single();
 
-    settingsForm.allowRegistration.checked = true;
-    settingsForm.allowPurchases.checked = true;
+      if (error) throw error;
 
-    showMessage("Valores iniciais restaurados nesta página.");
-  });
+      originalSettings = { ...data };
+
+      showMessage("Configurações guardadas com sucesso no Supabase!");
+    } catch (error) {
+      console.error("Erro ao guardar:", error);
+
+      showMessage(
+        "Erro ao guardar configurações: " + error.message,
+        "#d94343"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function resetSettings() {
+    if (!originalSettings) {
+      showMessage("Ainda não existem configurações carregadas.", "#d94343");
+      return;
+    }
+
+    if (!confirm("Restaurar os últimos valores carregados do Supabase?")) {
+      return;
+    }
+
+    fillFields(originalSettings);
+
+    showMessage(
+      "Valores restaurados. Nenhuma alteração foi enviada ao Supabase."
+    );
+  }
+
+  if (!db) {
+    showMessage(
+      "Ligação administrativa não encontrada. Verifica o admin-guard.js.",
+      "#d94343"
+    );
+    setLoading(true);
+    return;
+  }
+
+  saveButton.addEventListener("click", saveSettings);
+  resetButton.addEventListener("click", resetSettings);
+
+  await loadSettings();
 });
 </script>
 
