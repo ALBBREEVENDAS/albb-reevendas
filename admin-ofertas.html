@@ -500,5 +500,351 @@
     .stats { grid-template-columns:1fr; }
   }
 </style>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin-guard.js?v=1"></script>
+
+<script>
+"use strict";
+
+// Dados temporários desta sessão.
+// Ainda não existe gravação permanente no Supabase.
+
+let offers = [];
+let editingId = null;
+
+const offerForm = document.getElementById("offerForm");
+const offerName = document.getElementById("offerName");
+const offerProduct = document.getElementById("offerProduct");
+const originalPrice = document.getElementById("originalPrice");
+const discountType = document.getElementById("discountType");
+const discountValue = document.getElementById("discountValue");
+const offerPrice = document.getElementById("offerPrice");
+const startDate = document.getElementById("startDate");
+const endDate = document.getElementById("endDate");
+const offerDescription = document.getElementById("offerDescription");
+const offerEnabled = document.getElementById("offerEnabled");
+const offersTable = document.getElementById("offersTable");
+const searchOffers = document.getElementById("searchOffers");
+const filterStatus = document.getElementById("filterStatus");
+const formMessage = document.getElementById("formMessage");
+
+function money(value) {
+  return Number(value || 0).toLocaleString("pt-AO") + " Kz";
+}
+
+// CALCULAR PREÇO PROMOCIONAL
+
+function calculateOfferPrice() {
+  const price = Number(originalPrice.value);
+  const discount = Number(discountValue.value);
+
+  if (!price || !discount || price <= 0 || discount <= 0) {
+    offerPrice.value = "";
+    return;
+  }
+
+  let finalPrice;
+
+  if (discountType.value === "percent") {
+    if (discount >= 100) {
+      offerPrice.value = "Desconto inválido";
+      return;
+    }
+
+    finalPrice = price - (price * discount / 100);
+  } else {
+    finalPrice = price - discount;
+  }
+
+  if (finalPrice <= 0) {
+    offerPrice.value = "Desconto superior ao preço";
+    return;
+  }
+
+  offerPrice.value = money(Math.round(finalPrice));
+}
+
+// IDENTIFICAR ESTADO DA OFERTA
+
+function getOfferStatus(offer) {
+  if (!offer.enabled) return "inactive";
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const start = new Date(offer.startDate + "T00:00:00");
+  const end = new Date(offer.endDate + "T23:59:59");
+
+  if (today < start) return "scheduled";
+  if (today > end) return "inactive";
+
+  return "active";
+}
+
+// ACTUALIZAR ESTATÍSTICAS
+
+function updateStatistics() {
+  const active = offers.filter(
+    offer => getOfferStatus(offer) === "active"
+  ).length;
+
+  const scheduled = offers.filter(
+    offer => getOfferStatus(offer) === "scheduled"
+  ).length;
+
+  document.getElementById("totalOffers").textContent = offers.length;
+  document.getElementById("activeOffers").textContent = active;
+  document.getElementById("scheduledOffers").textContent = scheduled;
+}
+
+// CRIAR CÉLULAS DA TABELA
+
+function createCell(row, value) {
+  const cell = document.createElement("td");
+  cell.textContent = value;
+  row.appendChild(cell);
+  return cell;
+}
+
+// MOSTRAR OFERTAS
+
+function renderOffers() {
+  const search = searchOffers.value.toLowerCase().trim();
+  const selectedStatus = filterStatus.value;
+
+  const filtered = offers.filter(offer => {
+    const matchesSearch =
+      offer.name.toLowerCase().includes(search) ||
+      offer.product.toLowerCase().includes(search);
+
+    const matchesStatus =
+      selectedStatus === "all" ||
+      getOfferStatus(offer) === selectedStatus;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  offersTable.innerHTML = "";
+
+  if (filtered.length === 0) {
+    const row = document.createElement("tr");
+
+    const cell = createCell(
+      row,
+      offers.length === 0
+        ? "Ainda não existem ofertas nesta sessão."
+        : "Nenhuma oferta encontrada."
+    );
+
+    cell.colSpan = 8;
+    cell.className = "empty";
+
+    offersTable.appendChild(row);
+    return;
+  }
+
+  filtered.forEach(offer => {
+    const row = document.createElement("tr");
+    const statusValue = getOfferStatus(offer);
+
+    createCell(row, offer.name);
+    createCell(row, offer.product);
+    createCell(row, money(offer.originalPrice));
+    createCell(row, money(offer.finalPrice));
+
+    const discountText = offer.discountType === "percent"
+      ? offer.discountValue + "%"
+      : money(offer.discountValue);
+
+    createCell(row, discountText);
+    createCell(row, offer.startDate + " até " + offer.endDate);
+
+    const statusCell = createCell(row, "");
+    const badge = document.createElement("span");
+
+    badge.className = "status";
+
+    if (statusValue === "active") {
+      badge.classList.add("active");
+      badge.textContent = "Activa";
+    } else if (statusValue === "scheduled") {
+      badge.classList.add("scheduled");
+      badge.textContent = "Agendada";
+    } else {
+      badge.classList.add("inactive");
+      badge.textContent = "Inactiva";
+    }
+
+    statusCell.appendChild(badge);
+
+    const actionCell = document.createElement("td");
+    const editButton = document.createElement("button");
+
+    editButton.type = "button";
+    editButton.className = "btn btn-secondary";
+    editButton.textContent = "Editar";
+    editButton.style.padding = "8px 12px";
+
+    editButton.addEventListener("click", () => {
+      editOffer(offer.id);
+    });
+
+    actionCell.appendChild(editButton);
+    row.appendChild(actionCell);
+
+    offersTable.appendChild(row);
+  });
+}
+
+// LIMPAR FORMULÁRIO
+
+function resetForm() {
+  offerForm.reset();
+
+  document.getElementById("offerId").value = "";
+  editingId = null;
+
+  document.getElementById("formTitle").textContent =
+    "Criar nova oferta";
+
+  document.getElementById("saveOffer").textContent =
+    "Guardar oferta";
+
+  document.getElementById("cancelEdit").hidden = true;
+
+  formMessage.textContent = "";
+  offerPrice.value = "";
+}
+
+// EDITAR OFERTA
+
+function editOffer(id) {
+  const offer = offers.find(item => item.id === id);
+
+  if (!offer) return;
+
+  editingId = id;
+
+  offerName.value = offer.name;
+  offerProduct.value = offer.product;
+  originalPrice.value = offer.originalPrice;
+  discountType.value = offer.discountType;
+  discountValue.value = offer.discountValue;
+  startDate.value = offer.startDate;
+  endDate.value = offer.endDate;
+  offerDescription.value = offer.description;
+  offerEnabled.checked = offer.enabled;
+
+  document.getElementById("formTitle").textContent =
+    "Editar oferta";
+
+  document.getElementById("saveOffer").textContent =
+    "Actualizar oferta";
+
+  document.getElementById("cancelEdit").hidden = false;
+
+  calculateOfferPrice();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+// GUARDAR OFERTA NA SESSÃO
+
+offerForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!offerForm.reportValidity()) return;
+
+  const price = Number(originalPrice.value);
+  const discount = Number(discountValue.value);
+
+  if (price <= 0 || discount <= 0) {
+    formMessage.textContent =
+      "Introduz valores superiores a zero.";
+    return;
+  }
+
+  if (endDate.value < startDate.value) {
+    formMessage.textContent =
+      "A data de término não pode ser anterior à data de início.";
+    return;
+  }
+
+  let finalPrice;
+
+  if (discountType.value === "percent") {
+    if (discount >= 100) {
+      formMessage.textContent =
+        "A percentagem deve ser inferior a 100%.";
+      return;
+    }
+
+    finalPrice = Math.round(price - price * discount / 100);
+  } else {
+    finalPrice = price - discount;
+  }
+
+  if (finalPrice <= 0) {
+    formMessage.textContent =
+      "O desconto não pode ser igual ou superior ao preço original.";
+    return;
+  }
+
+  const offerData = {
+    id: editingId || (
+      Date.now().toString() +
+      Math.random().toString(16).slice(2)
+    ),
+
+    name: offerName.value.trim(),
+    product: offerProduct.value.trim(),
+    originalPrice: price,
+    discountType: discountType.value,
+    discountValue: discount,
+    finalPrice: finalPrice,
+    startDate: startDate.value,
+    endDate: endDate.value,
+    description: offerDescription.value.trim(),
+    enabled: offerEnabled.checked
+  };
+
+  if (editingId) {
+    offers = offers.map(item =>
+      item.id === editingId ? offerData : item
+    );
+  } else {
+    offers.push(offerData);
+  }
+
+  resetForm();
+  updateStatistics();
+  renderOffers();
+
+  formMessage.textContent =
+    "Oferta preparada nesta sessão. Ainda não foi publicada aos clientes.";
+});
+
+// BOTÕES E FILTROS
+
+document.getElementById("cancelEdit")
+  .addEventListener("click", resetForm);
+
+originalPrice.addEventListener("input", calculateOfferPrice);
+discountType.addEventListener("change", calculateOfferPrice);
+discountValue.addEventListener("input", calculateOfferPrice);
+
+searchOffers.addEventListener("input", renderOffers);
+filterStatus.addEventListener("change", renderOffers);
+
+// INICIALIZAÇÃO
+
+updateStatistics();
+renderOffers();
+
+</script>
 </body>
 </html>
