@@ -2,7 +2,7 @@
 /* =========================================
    ALBB REEVENDAS
    PAINEL ADMINISTRATIVO
-   VERSÃO 8 — RECONSTRUÇÃO CORRIGIDA
+   VERSÃO 9 — SUPABASE INTEGRADO
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -11,15 +11,6 @@ document.addEventListener("DOMContentLoaded", function () {
     /* =====================================
        1. CONFIGURAÇÕES
     ===================================== */
-
-    const STORAGE_KEYS = {
-        products: "albb_admin_products_v3",
-        oldProducts: "albb_admin_products",
-        users: "albb_users",
-        orders: "albb_user_orders",
-        deposits: "albb_user_deposits",
-        withdrawals: "albb_user_withdrawals"
-    };
 
     const $ = id => document.getElementById(id);
 
@@ -31,112 +22,29 @@ document.addEventListener("DOMContentLoaded", function () {
     const productImage = $("productImage");
     const productActive = $("productActive");
 
-    // IDs corrigidos de acordo com admin.html
     const productSearch = $("searchProducts");
     const cancelEditButton = $("cancelEdit");
     const logoutButton = $("logoutButton");
 
     let editingProductId = null;
-    let selectedImage = "";
+    let selectedImageFile = null;
+    let currentImageUrl = "";
+    let productsCache = [];
 
     /* =====================================
-       2. ARMAZENAMENTO
+       2. CLIENTE SUPABASE
     ===================================== */
 
-    function readStorage(key, fallback = []) {
-        try {
-            const value = localStorage.getItem(key);
+    async function getAdminClient() {
+        const client = await window.albbAdminReady;
 
-            if (!value) return fallback;
-
-            const parsed = JSON.parse(value);
-
-            return parsed ?? fallback;
-
-        } catch (error) {
-            console.error("Erro ao ler armazenamento:", error);
-            return fallback;
-        }
-    }
-
-    function saveStorage(key, data) {
-        try {
-            localStorage.setItem(key, JSON.stringify(data));
-            return true;
-
-        } catch (error) {
-            console.error("Erro ao guardar armazenamento:", error);
-
-            showMessage(
-                "Não foi possível guardar. Verifica o espaço disponível.",
-                "error"
+        if (!client) {
+            throw new Error(
+                "Acesso administrativo não autorizado."
             );
-
-            return false;
-        }
-    }
-
-    function loadProducts() {
-        let products = readStorage(
-            STORAGE_KEYS.products,
-            null
-        );
-
-        if (!Array.isArray(products)) {
-            products = readStorage(
-                STORAGE_KEYS.oldProducts,
-                []
-            );
-
-            if (!Array.isArray(products)) {
-                products = [];
-            }
-
-            saveStorage(STORAGE_KEYS.products, products);
         }
 
-        return products;
-    }
-
-    function getProducts() {
-        return loadProducts().map((product, index) => ({
-            ...product,
-
-            id: product.id ||
-                `product_${Date.now()}_${index}`,
-
-            name: product.name ||
-                product.nome ||
-                "Produto sem nome",
-
-            price: Number(
-                product.price ??
-                product.preco ??
-                0
-            ),
-
-            description: product.description ||
-                product.descricao ||
-                "",
-
-            category: product.category ||
-                product.categoria ||
-                "Geral",
-
-            image: product.image ||
-                product.imagem ||
-                "",
-
-            active: product.active !== false &&
-                    product.active !== "false"
-        }));
-    }
-
-    function saveProducts(products) {
-        return saveStorage(
-            STORAGE_KEYS.products,
-            products
-        );
+        return client;
     }
 
     /* =====================================
@@ -163,13 +71,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             }
-        ) + " Kz";
-    }
-
-    function generateId() {
-        return "prod_" +
-            Date.now() + "_" +
-            Math.random().toString(36).substring(2, 9);
+        ) + " AOA";
     }
 
     function formatDate(value) {
@@ -226,6 +128,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 3500);
     }
 
+    function setElementText(id, value) {
+        const element = $(id);
+
+        if (element) {
+            element.textContent = value;
+        }
+    }
+
     /* =====================================
        4. NAVEGAÇÃO DO PAINEL
     ===================================== */
@@ -269,8 +179,10 @@ document.addEventListener("DOMContentLoaded", function () {
         function activateSection(target) {
             const targetSection = $(target);
 
-            if (!targetSection ||
-                !targetSection.classList.contains("admin-section")) {
+            if (
+                !targetSection ||
+                !targetSection.classList.contains("admin-section")
+            ) {
                 return;
             }
 
@@ -300,7 +212,15 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             if (target === "products") {
-                renderProducts();
+                loadProducts();
+            }
+
+            if (target === "users") {
+                renderUsersSummary();
+            }
+
+            if (target === "orders") {
+                renderOrdersSummary();
             }
         }
 
@@ -346,35 +266,70 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =====================================
-       5. FORMULÁRIO DE PRODUTOS
+       5. CARREGAR PRODUTOS DO SUPABASE
     ===================================== */
 
-    function resetProductForm() {
-        if (productForm) {
-            productForm.reset();
+    async function loadProducts() {
+        const container = $("adminProducts");
+
+        if (container) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <p>A carregar produtos...</p>
+                </div>
+            `;
         }
 
-        editingProductId = null;
-        selectedImage = "";
+        try {
+            const client = await getAdminClient();
 
-        const submitButton = productForm
-            ? productForm.querySelector('[type="submit"]')
-            : null;
+            const { data, error } = await client
+                .from("products")
+                .select("*")
+                .order("created_at", { ascending: false });
 
-        if (submitButton) {
-            submitButton.textContent = "Adicionar produto";
-        }
+            if (error) throw error;
 
-        if (cancelEditButton) {
-            cancelEditButton.style.display = "none";
-        }
+            productsCache = (data || []).map(product => ({
+                ...product,
+                image: product.image_url || "",
+                active: product.active === true
+            }));
 
-        const preview = $("imagePreview");
+            renderProducts();
 
-        if (preview) {
-            preview.innerHTML = "";
+            return productsCache;
+
+        } catch (error) {
+            console.error(
+                "Erro ao carregar produtos:",
+                error
+            );
+
+            if (container) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>Não foi possível carregar os produtos.</p>
+                    </div>
+                `;
+            }
+
+            showMessage(
+                "Erro ao carregar produtos do Supabase.",
+                "error"
+            );
+
+            return [];
         }
     }
+
+    function getProducts() {
+        return productsCache;
+    }
+
+    /* =====================================
+       6. PRÉ-VISUALIZAÇÃO DE IMAGEM
+    ===================================== */
 
     function previewProductImage(source) {
         const preview = $("imagePreview");
@@ -406,8 +361,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const file = this.files && this.files[0];
 
             if (!file) {
-                selectedImage = "";
-                previewProductImage("");
+                selectedImageFile = null;
+                previewProductImage(currentImageUrl);
                 return;
             }
 
@@ -431,11 +386,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            selectedImageFile = file;
+
             const reader = new FileReader();
 
             reader.onload = function (event) {
-                selectedImage = event.target.result;
-                previewProductImage(selectedImage);
+                previewProductImage(event.target.result);
             };
 
             reader.onerror = function () {
@@ -450,10 +406,78 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =====================================
-       6. GUARDAR PRODUTOS
+       7. ENVIAR IMAGEM PARA O STORAGE
     ===================================== */
 
-    function saveProduct(event) {
+    async function uploadProductImage(client, file) {
+        if (!file) return currentImageUrl;
+
+        const extension = file.name
+            .split(".")
+            .pop()
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "");
+
+        const fileName =
+            crypto.randomUUID() +
+            "." +
+            (extension || "jpg");
+
+        const filePath = fileName;
+
+        const { error } = await client
+            .storage
+            .from("products")
+            .upload(filePath, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
+
+        if (error) throw error;
+
+        const { data } = client
+            .storage
+            .from("products")
+            .getPublicUrl(filePath);
+
+        return data.publicUrl;
+    }
+
+    /* =====================================
+       8. LIMPAR FORMULÁRIO
+    ===================================== */
+
+    function resetProductForm() {
+        if (productForm) {
+            productForm.reset();
+        }
+
+        editingProductId = null;
+        selectedImageFile = null;
+        currentImageUrl = "";
+
+        const submitButton = productForm
+            ? productForm.querySelector('[type="submit"]')
+            : null;
+
+        if (submitButton) {
+            submitButton.textContent = "Adicionar produto";
+            submitButton.disabled = false;
+        }
+
+        if (cancelEditButton) {
+            cancelEditButton.style.display = "none";
+        }
+
+        previewProductImage("");
+    }
+
+    /* =====================================
+       9. GUARDAR PRODUTO NO SUPABASE
+    ===================================== */
+
+    async function saveProduct(event) {
         event.preventDefault();
 
         if (!productName || !productPrice) {
@@ -486,62 +510,89 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const products = getProducts();
-
-        const existing = editingProductId
-            ? products.find(
-                item => item.id === editingProductId
-            )
+        const submitButton = productForm
+            ? productForm.querySelector('[type="submit"]')
             : null;
 
-        const product = {
-            id: editingProductId || generateId(),
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "A guardar...";
+        }
 
-            name: name,
+        try {
+            const client = await getAdminClient();
 
-            price: price,
+            const imageUrl = await uploadProductImage(
+                client,
+                selectedImageFile
+            );
 
-            description: productDescription
-                ? productDescription.value.trim()
-                : "",
+            const productData = {
+                name,
+                price,
+                description: productDescription
+                    ? productDescription.value.trim()
+                    : "",
+                category: productCategory
+                    ? productCategory.value
+                    : "Geral",
+                image_url: imageUrl || null,
+                active: productActive
+                    ? productActive.checked
+                    : true,
+                updated_at: new Date().toISOString()
+            };
 
-            category: productCategory
-                ? productCategory.value
-                : "Geral",
+            let result;
 
-            image: selectedImage ||
-                (existing ? existing.image : ""),
+            if (editingProductId) {
+                result = await client
+                    .from("products")
+                    .update(productData)
+                    .eq("id", editingProductId);
 
-            active: productActive
-                ? productActive.checked
-                : true,
+            } else {
+                result = await client
+                    .from("products")
+                    .insert(productData);
+            }
 
-            createdAt: existing
-                ? existing.createdAt
-                : new Date().toISOString(),
+            if (result.error) {
+                throw result.error;
+            }
 
-            updatedAt: new Date().toISOString()
-        };
+            showMessage(
+                editingProductId
+                    ? "Produto actualizado com sucesso!"
+                    : "Produto adicionado com sucesso!"
+            );
 
-        const updated = editingProductId
-            ? products.map(item =>
-                item.id === editingProductId
-                    ? product
-                    : item
-            )
-            : [product, ...products];
+            resetProductForm();
 
-        if (!saveProducts(updated)) return;
+            await loadProducts();
+            await updateDashboard();
 
-        showMessage(
-            editingProductId
-                ? "Produto actualizado com sucesso!"
-                : "Produto adicionado com sucesso!"
-        );
+        } catch (error) {
+            console.error(
+                "Erro ao guardar produto:",
+                error
+            );
 
-        resetProductForm();
-        renderProducts();
-        updateDashboard();
+            showMessage(
+                error.message ||
+                "Não foi possível guardar o produto.",
+                "error"
+            );
+
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+
+                submitButton.textContent = editingProductId
+                    ? "Guardar alterações"
+                    : "Adicionar produto";
+            }
+        }
     }
 
     if (productForm) {
@@ -557,9 +608,9 @@ document.addEventListener("DOMContentLoaded", function () {
             resetProductForm
         );
     }
-    
+
     /* =====================================
-       7. EDITAR PRODUTOS
+       10. EDITAR PRODUTOS
     ===================================== */
 
     function editProduct(id) {
@@ -568,29 +619,46 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (!product) {
-            showMessage("Produto não encontrado.", "error");
+            showMessage(
+                "Produto não encontrado.",
+                "error"
+            );
+
             return;
         }
 
         editingProductId = id;
+        selectedImageFile = null;
+        currentImageUrl = product.image_url || "";
 
-        if (productName) productName.value = product.name;
-        if (productPrice) productPrice.value = product.price;
+        if (productName) {
+            productName.value = product.name || "";
+        }
+
+        if (productPrice) {
+            productPrice.value = product.price || "";
+        }
 
         if (productDescription) {
-            productDescription.value = product.description;
+            productDescription.value =
+                product.description || "";
         }
 
         if (productCategory) {
-            productCategory.value = product.category;
+            productCategory.value =
+                product.category || "Geral";
         }
 
         if (productActive) {
-            productActive.checked = product.active;
+            productActive.checked =
+                product.active === true;
         }
 
-        selectedImage = product.image || "";
-        previewProductImage(selectedImage);
+        if (productImage) {
+            productImage.value = "";
+        }
+
+        previewProductImage(currentImageUrl);
 
         const submitButton = productForm
             ? productForm.querySelector('[type="submit"]')
@@ -611,79 +679,130 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
 
-        showMessage("A editar produto.", "warning");
+        showMessage(
+            "A editar produto.",
+            "warning"
+        );
     }
-
+    
     /* =====================================
-       8. ELIMINAR PRODUTOS
+       11. ELIMINAR PRODUTOS
     ===================================== */
 
-    function deleteProduct(id) {
+    async function deleteProduct(id) {
         const confirmed = confirm(
             "Tens a certeza de que pretendes eliminar este produto?"
         );
 
         if (!confirmed) return;
 
-        const updated = getProducts().filter(
-            item => item.id !== id
-        );
+        try {
+            const client = await getAdminClient();
 
-        if (!saveProducts(updated)) return;
+            const { error } = await client
+                .from("products")
+                .delete()
+                .eq("id", id);
 
-        showMessage("Produto eliminado com sucesso!");
+            if (error) throw error;
 
-        renderProducts();
-        updateDashboard();
+            showMessage(
+                "Produto eliminado com sucesso!"
+            );
+
+            await loadProducts();
+            await updateDashboard();
+
+        } catch (error) {
+            console.error(
+                "Erro ao eliminar produto:",
+                error
+            );
+
+            showMessage(
+                error.message ||
+                "Não foi possível eliminar o produto.",
+                "error"
+            );
+        }
     }
 
     /* =====================================
-       9. ACTIVAR / DESACTIVAR PRODUTOS
+       12. ACTIVAR / DESACTIVAR PRODUTOS
     ===================================== */
 
-    function toggleProduct(id) {
-        const updated = getProducts().map(item => {
-            if (item.id !== id) return item;
+    async function toggleProduct(id) {
+        const product = getProducts().find(
+            item => item.id === id
+        );
 
-            return {
-                ...item,
-                active: !item.active,
-                updatedAt: new Date().toISOString()
-            };
-        });
+        if (!product) {
+            showMessage(
+                "Produto não encontrado.",
+                "error"
+            );
 
-        if (!saveProducts(updated)) return;
+            return;
+        }
 
-        showMessage("Estado do produto actualizado.");
+        try {
+            const client = await getAdminClient();
 
-        renderProducts();
-        updateDashboard();
+            const { error } = await client
+                .from("products")
+                .update({
+                    active: !product.active,
+                    updated_at: new Date().toISOString()
+                })
+                .eq("id", id);
+
+            if (error) throw error;
+
+            showMessage(
+                "Estado do produto actualizado."
+            );
+
+            await loadProducts();
+            await updateDashboard();
+
+        } catch (error) {
+            console.error(
+                "Erro ao alterar estado:",
+                error
+            );
+
+            showMessage(
+                "Não foi possível actualizar o produto.",
+                "error"
+            );
+        }
     }
 
     /* =====================================
-       10. LISTAGEM DE PRODUTOS
+       13. LISTAGEM DE PRODUTOS
     ===================================== */
 
     function renderProducts() {
         const container = $("adminProducts");
 
-        if (!container) {
-            console.warn(
-                "O elemento adminProducts não foi encontrado."
-            );
-            return;
-        }
-
-        const products = getProducts();
+        if (!container) return;
 
         const searchTerm = productSearch
             ? productSearch.value.trim().toLowerCase()
             : "";
 
-        const filtered = products.filter(product => {
-            const name = String(product.name || "").toLowerCase();
-            const category = String(product.category || "").toLowerCase();
-            const description = String(product.description || "").toLowerCase();
+        const filtered = getProducts().filter(product => {
+            const name = String(
+                product.name || ""
+            ).toLowerCase();
+
+            const category = String(
+                product.category || ""
+            ).toLowerCase();
+
+            const description = String(
+                product.description || ""
+            ).toLowerCase();
 
             return (
                 name.includes(searchTerm) ||
@@ -698,6 +817,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <p>Nenhum produto encontrado.</p>
                 </div>
             `;
+
             return;
         }
 
@@ -706,10 +826,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 <div class="admin-product-image">
                     ${
-                        product.image
+                        product.image_url
                             ? `
                                 <img
-                                    src="${escapeHTML(product.image)}"
+                                    src="${escapeHTML(product.image_url)}"
                                     alt="${escapeHTML(product.name)}"
                                 >
                             `
@@ -731,11 +851,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     <p>
                         Categoria:
-                        ${escapeHTML(product.category)}
+                        ${escapeHTML(product.category || "Geral")}
                     </p>
 
                     <p>
-                        ${escapeHTML(product.description)}
+                        ${escapeHTML(product.description || "")}
                     </p>
 
                     <span class="status-badge ${
@@ -779,7 +899,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =====================================
-       11. PESQUISA DE PRODUTOS
+       14. PESQUISA DE PRODUTOS
     ===================================== */
 
     if (productSearch) {
@@ -790,19 +910,23 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =====================================
-       12. ACÇÕES DOS PRODUTOS
+       15. ACÇÕES DOS PRODUTOS
     ===================================== */
 
     document.addEventListener("click", function (event) {
-        const editButton = event.target.closest(
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        const editButton = target.closest(
             ".edit-product-btn"
         );
 
-        const deleteButton = event.target.closest(
+        const deleteButton = target.closest(
             ".delete-product-btn"
         );
 
-        const toggleButton = event.target.closest(
+        const toggleButton = target.closest(
             ".toggle-product-btn"
         );
 
@@ -820,214 +944,113 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     /* =====================================
-       13. DADOS DA PLATAFORMA
-    ===================================== */
-
-    function getUsers() {
-        const users = readStorage(
-            STORAGE_KEYS.users,
-            []
-        );
-
-        return Array.isArray(users) ? users : [];
-    }
-
-    function getOrders() {
-        const orders = readStorage(
-            STORAGE_KEYS.orders,
-            []
-        );
-
-        return Array.isArray(orders) ? orders : [];
-    }
-
-    function getDeposits() {
-        const deposits = readStorage(
-            STORAGE_KEYS.deposits,
-            []
-        );
-
-        return Array.isArray(deposits) ? deposits : [];
-    }
-
-    function getWithdrawals() {
-        const withdrawals = readStorage(
-            STORAGE_KEYS.withdrawals,
-            []
-        );
-
-        return Array.isArray(withdrawals) ? withdrawals : [];
-    }
-
-    /* =====================================
-       14. ESTATÍSTICAS DO DASHBOARD
+       16. DASHBOARD — MÓDULO EXTERNO
     ===================================== */
 
     function updateDashboard() {
-        const products = getProducts();
-        const users = getUsers();
-        const orders = getOrders();
-        const deposits = getDeposits();
-        const withdrawals = getWithdrawals();
+        if (
+            typeof window.updateALBBDashboard !== "function"
+        ) {
+            console.error(
+                "O módulo admin-dashboard.js não foi carregado."
+            );
 
-        const activeProducts = products.filter(
-            item => item.active === true
-        );
+            return Promise.resolve();
+        }
 
-        const pendingDeposits = deposits.filter(
-            item => String(item.status || "").toLowerCase() === "pending"
-        );
-
-        const pendingWithdrawals = withdrawals.filter(
-            item => String(item.status || "").toLowerCase() === "pending"
-        );
-
-        const totalSales = orders.reduce((total, order) => {
-            const status = String(
-                order.status || ""
-            ).toLowerCase();
-
-            if (
-                status === "completed" ||
-                status === "concluido" ||
-                status === "concluído" ||
-                status === "paid" ||
-                status === "pago"
-            ) {
-                return total + Number(
-                    order.total ||
-                    order.amount ||
-                    order.price ||
-                    0
-                );
-            }
-
-            return total;
-        }, 0);
-
-        const totalDeposits = deposits.reduce((total, item) => {
-            const status = String(
-                item.status || ""
-            ).toLowerCase();
-
-            if (
-                status === "approved" ||
-                status === "completed" ||
-                status === "concluido" ||
-                status === "concluído"
-            ) {
-                return total + Number(
-                    item.amount || item.value || 0
-                );
-            }
-
-            return total;
-        }, 0);
-
-        const totalWithdrawals = withdrawals.reduce((total, item) => {
-            const status = String(
-                item.status || ""
-            ).toLowerCase();
-
-            if (
-                status === "approved" ||
-                status === "completed" ||
-                status === "concluido" ||
-                status === "concluído"
-            ) {
-                return total + Number(
-                    item.amount || item.value || 0
-                );
-            }
-
-            return total;
-        }, 0);
-
-        const statistics = {
-            statProducts: products.length,
-            statActiveProducts: activeProducts.length,
-            statUsers: users.length,
-            statDeposits: pendingDeposits.length,
-            statWithdrawals: pendingWithdrawals.length,
-            statSales: formatMoney(totalSales),
-            statTotalDeposits: formatMoney(totalDeposits),
-            statTotalWithdrawals: formatMoney(totalWithdrawals)
-        };
-
-        Object.entries(statistics).forEach(([id, value]) => {
-            const element = $(id);
-
-            if (element) {
-                element.textContent = value;
-            }
-        });
-
-        // Cartões alternativos, caso existam no HTML.
-        const alternativeStatistics = {
-            totalProducts: products.length,
-            totalUsers: users.length,
-            totalOrders: orders.length,
-            totalDeposits: formatMoney(totalDeposits),
-            totalWithdrawals: formatMoney(totalWithdrawals)
-        };
-
-        Object.entries(alternativeStatistics).forEach(([id, value]) => {
-            const element = $(id);
-
-            if (element) {
-                element.textContent = value;
-            }
-        });
+        return window.updateALBBDashboard();
     }
-    
+
     /* =====================================
-       15. RESUMO DE UTILIZADORES
+       17. RESUMO DE UTILIZADORES
     ===================================== */
 
-    function renderUsersSummary() {
+    async function renderUsersSummary() {
         const container = $("adminUsers");
 
         if (!container) return;
 
-        const users = getUsers();
-
-        if (!users.length) {
-            container.innerHTML = `
-                <p>Nenhum utilizador encontrado.</p>
-            `;
-            return;
-        }
-
         container.innerHTML = `
-            <p>Total de utilizadores: <strong>${users.length}</strong></p>
+            <p>A carregar utilizadores...</p>
         `;
+
+        try {
+            const client = await getAdminClient();
+
+            const { count, error } = await client
+                .from("profiles")
+                .select("id", {
+                    count: "exact",
+                    head: true
+                });
+
+            if (error) throw error;
+
+            container.innerHTML = `
+                <p>
+                    Total de utilizadores:
+                    <strong>${count ?? 0}</strong>
+                </p>
+            `;
+
+        } catch (error) {
+            console.error(
+                "Erro ao consultar utilizadores:",
+                error
+            );
+
+            container.innerHTML = `
+                <p>Não foi possível carregar os utilizadores.</p>
+            `;
+        }
     }
 
     /* =====================================
-       16. RESUMO DE COMPRAS E VENDAS
+       18. RESUMO DE COMPRAS E VENDAS
     ===================================== */
 
-    function renderOrdersSummary() {
+    async function renderOrdersSummary() {
         const container = $("adminOrders");
 
         if (!container) return;
 
-        const orders = getOrders();
-
-        if (!orders.length) {
-            container.innerHTML = `
-                <p>Nenhuma compra registada.</p>
-            `;
-            return;
-        }
-
         container.innerHTML = `
-            <p>Total de operações registadas: <strong>${orders.length}</strong></p>
+            <p>A consultar operações...</p>
         `;
+
+        try {
+            const client = await getAdminClient();
+
+            const { count, error } = await client
+                .from("orders")
+                .select("id", {
+                    count: "exact",
+                    head: true
+                });
+
+            if (error) throw error;
+
+            container.innerHTML = `
+                <p>
+                    Total de operações registadas:
+                    <strong>${count ?? 0}</strong>
+                </p>
+            `;
+
+        } catch (error) {
+            console.error(
+                "Erro ao consultar operações:",
+                error
+            );
+
+            container.innerHTML = `
+                <p>Não foi possível carregar as operações.</p>
+            `;
+        }
     }
 
     /* =====================================
-       17. RESUMO DE DEPÓSITOS
+       19. RESUMO DE DEPÓSITOS
     ===================================== */
 
     function renderDepositsSummary() {
@@ -1035,27 +1058,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!container) return;
 
-        const deposits = getDeposits();
-
-        if (!deposits.length) {
-            container.innerHTML = `
-                <p>Nenhum depósito registado.</p>
-            `;
-            return;
-        }
-
-        const pending = deposits.filter(item =>
-            String(item.status || "").toLowerCase() === "pending"
-        );
-
         container.innerHTML = `
-            <p>Total de depósitos: <strong>${deposits.length}</strong></p>
-            <p>Pendentes de verificação: <strong>${pending.length}</strong></p>
+            <p>
+                O módulo de depósitos ainda não está configurado.
+            </p>
         `;
     }
 
     /* =====================================
-       18. RESUMO DE LEVANTAMENTOS
+       20. RESUMO DE LEVANTAMENTOS
     ===================================== */
 
     function renderWithdrawalsSummary() {
@@ -1063,654 +1074,78 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!container) return;
 
-        const withdrawals = getWithdrawals();
-
-        if (!withdrawals.length) {
-            container.innerHTML = `
-                <p>Nenhum levantamento registado.</p>
-            `;
-            return;
-        }
-
-        const pending = withdrawals.filter(item =>
-            String(item.status || "").toLowerCase() === "pending"
-        );
-
         container.innerHTML = `
-            <p>Total de levantamentos: <strong>${withdrawals.length}</strong></p>
-            <p>Pendentes de análise: <strong>${pending.length}</strong></p>
+            <p>
+                O módulo de levantamentos ainda não está configurado.
+            </p>
         `;
     }
 
     /* =====================================
-       19. ACTUALIZAR SECÇÕES
+       21. ACTUALIZAR SECÇÕES
     ===================================== */
 
-    function refreshAllSections() {
-        updateDashboard();
-        renderProducts();
-        renderUsersSummary();
-        renderOrdersSummary();
+    async function refreshAllSections() {
+        await Promise.all([
+            updateDashboard(),
+            loadProducts(),
+            renderUsersSummary(),
+            renderOrdersSummary()
+        ]);
+
         renderDepositsSummary();
         renderWithdrawalsSummary();
     }
 
     /* =====================================
-       20. BOTÃO DE ACTUALIZAÇÃO
+       22. BOTÃO DE ACTUALIZAÇÃO
     ===================================== */
 
     const refreshButton = $("refreshDashboard");
 
     if (refreshButton) {
-        refreshButton.addEventListener("click", function () {
-            refreshAllSections();
-            showMessage("Painel actualizado.");
-        });
-    }
+        refreshButton.addEventListener("click", async function () {
+            refreshButton.disabled = true;
 
-    /* =====================================
-       21. INICIALIZAÇÃO DO PAINEL
-    ===================================== */
+            try {
+                await refreshAllSections();
 
-    initializeNavigation();
-
-    refreshAllSections();
-
-    console.log(
-        "ALBB REEVENDAS: painel administrativo versão 8 carregado."
-    );
-
-});
-: "",
-            category: productCategory
-                ? productCategory.value
-                : "Geral",
-            image: selectedImage || (existing ? existing.image : ""),
-            active: productActive
-                ? productActive.checked
-                : true,
-            createdAt: existing
-                ? existing.createdAt
-                : new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-        };
-
-        const updated = editingProductId
-            ? products.map(item =>
-                item.id === editingProductId ? product : item
-            )
-            : [product, ...products];
-
-        if (!saveProducts(updated)) return;
-
-        showMessage(
-            editingProductId
-                ? "Produto actualizado com sucesso!"
-                : "Produto adicionado com sucesso!"
-        );
-
-        resetProductForm();
-        renderProducts();
-        updateDashboard();
-    }
-
-    if (productForm) {
-        productForm.addEventListener("submit", saveProduct);
-    }
-
-    const cancelEditButton = $("cancelProductEdit");
-
-    if (cancelEditButton) {
-        cancelEditButton.addEventListener("click", resetProductForm);
-    }
-
-    /* =====================================
-       7. EDITAR PRODUTOS
-    ===================================== */
-
-    function editProduct(id) {
-        const product = getProducts().find(item => item.id === id);
-
-        if (!product) {
-            showMessage("Produto não encontrado.", "error");
-            return;
-        }
-
-        editingProductId = id;
-
-        if (productName) productName.value = product.name;
-        if (productPrice) productPrice.value = product.price;
-
-        if (productDescription) {
-            productDescription.value = product.description;
-        }
-
-        if (productCategory) {
-            productCategory.value = product.category;
-        }
-
-        if (productActive) {
-            productActive.checked = product.active;
-        }
-
-        selectedImage = product.image || "";
-        previewProductImage(selectedImage);
-
-        const submitButton = productForm
-            ? productForm.querySelector('[type="submit"]')
-            : null;
-
-        if (submitButton) {
-            submitButton.textContent = "Guardar alterações";
-        }
-
-        if (cancelEditButton) {
-            cancelEditButton.style.display = "inline-block";
-        }
-
-        productForm?.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-
-        showMessage("A editar produto.", "warning");
-    }
-
-    /* =====================================
-       8. ELIMINAR PRODUTOS
-    ===================================== */
-
-    function deleteProduct(id) {
-        if (!confirm("Tens a certeza de que pretendes eliminar este produto?")) {
-            return;
-        }
-
-        const updated = getProducts().filter(item => item.id !== id);
-
-        if (!saveProducts(updated)) return;
-
-        showMessage("Produto eliminado com sucesso!");
-
-        renderProducts();
-        updateDashboard();
-    }
-
-    /* =====================================
-       9. ACTIVAR / DESACTIVAR
-    ===================================== */
-
-    function toggleProduct(id) {
-        const updated = getProducts().map(item => {
-            if (item.id !== id) return item;
-
-            return {
-                ...item,
-                active: !item.active,
-                updatedAt: new Date().toISOString()
-            };
-        });
-
-        if (!saveProducts(updated)) return;
-
-        showMessage("Estado do produto actualizado.");
-
-        renderProducts();
-        updateDashboard();
-    }
-
-    /* =====================================
-       10. LISTAGEM DE PRODUTOS
-    ===================================== */
-
-    function renderProducts() {
-        const products = getProducts();
-
-        const containers = [
-            $("productsList"),
-            $("productsTableBody"),
-            $("productList"),
-            $("adminProductsList"),
-            $("productsContainer")
-        ].filter(Boolean);
-
-        if (!containers.length) return;
-
-        const searchTerm = productSearch
-            ? productSearch.value.trim().toLowerCase()
-            : "";
-
-        const filtered = products.filter(product => (
-            product.name.toLowerCase().includes(searchTerm) ||
-            product.category.toLowerCase().includes(searchTerm) ||
-            product.description.toLowerCase().includes(searchTerm)
-        ));
-
-        const html = filtered.length
-            ? filtered.map(product => `
-                <tr>
-                    <td>
-                        ${
-                            product.image
-                                ? `<img src="${escapeHTML(product.image)}"
-                                    alt="${escapeHTML(product.name)}"
-                                    style="width:48px;height:48px;
-                                    object-fit:cover;border-radius:7px;">`
-                                : "—"
-                        }
-                    </td>
-
-                    <td>${escapeHTML(product.name)}</td>
-
-                    <td>${formatMoney(product.price)}</td>
-
-                    <td>${escapeHTML(product.category)}</td>
-
-                    <td>
-                        <span class="status-badge ${
-                            product.active ? "active" : "inactive"
-                        }">
-                            ${product.active ? "Activo" : "Inactivo"}
-                        </span>
-                    </td>
-
-                    <td>
-                        <button type="button"
-                            class="edit-product-btn"
-                            data-id="${escapeHTML(product.id)}">
-                            Editar
-                        </button>
-
-                        <button type="button"
-                            class="toggle-product-btn"
-                            data-id="${escapeHTML(product.id)}">
-                            ${product.active ? "Desactivar" : "Activar"}
-                        </button>
-
-                        <button type="button"
-                            class="delete-product-btn"
-                            data-id="${escapeHTML(product.id)}">
-                            Eliminar
-                        </button>
-                    </td>
-                </tr>
-            `).join("")
-            : `<tr><td colspan="6">Nenhum produto encontrado.</td></tr>`;
-
-        containers.forEach(container => {
-            container.innerHTML = html;
-        });
-    }
-
-    /* =====================================
-       11. PESQUISA DE PRODUTOS
-    ===================================== */
-
-    if (productSearch) {
-        productSearch.addEventListener("input", renderProducts);
-    }
-
-    /* =====================================
-       12. ACÇÕES DOS PRODUTOS
-    ===================================== */
-
-    document.addEventListener("click", function (event) {
-        const editButton = event.target.closest(".edit-product-btn");
-        const deleteButton = event.target.closest(".delete-product-btn");
-        const toggleButton = event.target.closest(".toggle-product-btn");
-
-        if (editButton) {
-            editProduct(editButton.dataset.id);
-        }
-
-        if (deleteButton) {
-            deleteProduct(deleteButton.dataset.id);
-        }
-
-        if (toggleButton) {
-            toggleProduct(toggleButton.dataset.id);
-        }
-    });
-
-
-    /* =====================================
-       13. DADOS DOS UTILIZADORES
-    ===================================== */
-
-    function getUsers() {
-        const users = readStorage(STORAGE_KEYS.users, []);
-        return Array.isArray(users) ? users : [];
-    }
-
-    function getOrders() {
-        const orders = readStorage(STORAGE_KEYS.orders, []);
-        return Array.isArray(orders) ? orders : [];
-    }
-
-    function getDeposits() {
-        const deposits = readStorage(STORAGE_KEYS.deposits, []);
-        return Array.isArray(deposits) ? deposits : [];
-    }
-
-    function getWithdrawals() {
-        const withdrawals = readStorage(STORAGE_KEYS.withdrawals, []);
-        return Array.isArray(withdrawals) ? withdrawals : [];
-    }
-
-    /* =====================================
-       14. ESTATÍSTICAS DO PAINEL
-    ===================================== */
-
-    function updateDashboard() {
-        const products = getProducts();
-        const users = getUsers();
-        const orders = getOrders();
-        const deposits = getDeposits();
-        const withdrawals = getWithdrawals();
-
-        const activeProducts = products.filter(
-            item => item.active === true
-        );
-
-        const pendingDeposits = deposits.filter(
-            item => item.status === "pending"
-        );
-
-        const pendingWithdrawals = withdrawals.filter(
-            item => item.status === "pending"
-        );
-
-        const totalSales = orders.reduce((total, order) => {
-            const status = String(order.status || "").toLowerCase();
-
-            if (
-                status === "completed" ||
-                status === "concluido" ||
-                status === "concluído" ||
-                status === "paid" ||
-                status === "pago"
-            ) {
-                return total + Number(
-                    order.total || order.amount || order.price || 0
+                showMessage(
+                    "Painel actualizado."
                 );
-            }
 
-            return total;
-        }, 0);
-
-        const totalDeposits = deposits.reduce((total, item) => {
-            const status = String(item.status || "").toLowerCase();
-
-            if (
-                status === "approved" ||
-                status === "completed" ||
-                status === "approved" ||
-                status === "concluido" ||
-                status === "concluído"
-            ) {
-                return total + Number(item.amount || item.value || 0);
-            }
-
-            return total;
-        }, 0);
-
-        const totalWithdrawals = withdrawals.reduce((total, item) => {
-            const status = String(item.status || "").toLowerCase();
-
-            if (
-                status === "approved" ||
-                status === "completed" ||
-                status === "concluido" ||
-                status === "concluído"
-            ) {
-                return total + Number(item.amount || item.value || 0);
-            }
-
-            return total;
-        }, 0);
-
-        const statistics = {
-            statProducts: products.length,
-            statActiveProducts: activeProducts.length,
-            statUsers: users.length,
-            statDeposits: pendingDeposits.length,
-            statWithdrawals: pendingWithdrawals.length,
-            statSales: formatMoney(totalSales),
-            statTotalDeposits: formatMoney(totalDeposits),
-            statTotalWithdrawals: formatMoney(totalWithdrawals)
-        };
-
-        Object.entries(statistics).forEach(([id, value]) => {
-            const element = $(id);
-
-            if (element) {
-                element.textContent = value;
+            } finally {
+                refreshButton.disabled = false;
             }
         });
-
-        /* Actualizar cartões alternativos */
-
-        const totalProductsElement = $("totalProducts");
-        const totalUsersElement = $("totalUsers");
-        const totalOrdersElement = $("totalOrders");
-
-        if (totalProductsElement) {
-            totalProductsElement.textContent = products.length;
-        }
-
-        if (totalUsersElement) {
-            totalUsersElement.textContent = users.length;
-        }
-
-        if (totalOrdersElement) {
-            totalOrdersElement.textContent = orders.length;
-        }
-
-        const pendingDepositsElement = $("pendingDeposits");
-        const pendingWithdrawalsElement = $("pendingWithdrawals");
-
-        if (pendingDepositsElement) {
-            pendingDepositsElement.textContent = pendingDeposits.length;
-        }
-
-        if (pendingWithdrawalsElement) {
-            pendingWithdrawalsElement.textContent =
-                pendingWithdrawals.length;
-        }
     }
 
     /* =====================================
-       15. TABELA DE DEPÓSITOS
-    ===================================== */
-
-    function renderDeposits() {
-        const container = $("depositsTableBody");
-
-        if (!container) return;
-
-        const deposits = getDeposits();
-
-        if (!deposits.length) {
-            container.innerHTML = `
-                <tr>
-                    <td colspan="6">
-                        Nenhum depósito encontrado.
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        container.innerHTML = deposits.map(item => `
-            <tr>
-                <td>${escapeHTML(item.id || "—")}</td>
-                <td>${escapeHTML(item.userName || item.name || "—")}</td>
-                <td>${formatMoney(item.amount || item.value || 0)}</td>
-                <td>${escapeHTML(item.method || item.paymentMethod || "—")}</td>
-                <td>${escapeHTML(item.status || "Pendente")}</td>
-                <td>${formatDate(item.createdAt || item.date)}</td>
-            </tr>
-        `).join("");
-    }
-
-    /* =====================================
-       16. TABELA DE LEVANTAMENTOS
-    ===================================== */
-
-    function renderWithdrawals() {
-        const container = $("withdrawalsTableBody");
-
-        if (!container) return;
-
-        const withdrawals = getWithdrawals();
-
-        if (!withdrawals.length) {
-            container.innerHTML = `
-                <tr>
-                    <td colspan="6">
-                        Nenhum levantamento encontrado.
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        container.innerHTML = withdrawals.map(item => `
-            <tr>
-                <td>${escapeHTML(item.id || "—")}</td>
-                <td>${escapeHTML(item.userName || item.name || "—")}</td>
-                <td>${formatMoney(item.amount || item.value || 0)}</td>
-                <td>${escapeHTML(item.method || "—")}</td>
-                <td>${escapeHTML(item.status || "Pendente")}</td>
-                <td>${formatDate(item.createdAt || item.date)}</td>
-            </tr>
-        `).join("");
-    }
-
-    /* =====================================
-       17. TABELA DE UTILIZADORES
-    ===================================== */
-
-    function renderUsers() {
-        const container = $("usersTableBody");
-
-        if (!container) return;
-
-        const users = getUsers();
-
-        if (!users.length) {
-            container.innerHTML = `
-                <tr>
-                    <td colspan="5">
-                        Nenhum utilizador encontrado.
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        container.innerHTML = users.map(user => `
-            <tr>
-                <td>${escapeHTML(user.id || user.user_id || "—")}</td>
-                <td>${escapeHTML(user.name || user.nome || "—")}</td>
-                <td>${escapeHTML(user.email || "—")}</td>
-                <td>${escapeHTML(user.phone || user.telefone || "—")}</td>
-                <td>${formatDate(user.createdAt || user.created_at)}</td>
-            </tr>
-        `).join("");
-    }
-
-    /* =====================================
-       18. TABELA DE PEDIDOS
-    ===================================== */
-
-    function renderOrders() {
-        const container = $("ordersTableBody");
-
-        if (!container) return;
-
-        const orders = getOrders();
-
-        if (!orders.length) {
-            container.innerHTML = `
-                <tr>
-                    <td colspan="6">
-                        Nenhum pedido encontrado.
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        container.innerHTML = orders.map(order => `
-            <tr>
-                <td>${escapeHTML(order.id || "—")}</td>
-                <td>${escapeHTML(order.userName || order.name || "—")}</td>
-                <td>${formatMoney(order.total || order.amount || 0)}</td>
-                <td>${escapeHTML(order.status || "Pendente")}</td>
-                <td>${formatDate(order.createdAt || order.date)}</td>
-            </tr>
-        `).join("");
-    }
-
-    /* =====================================
-       19. NAVEGAÇÃO E ACTUALIZAÇÃO
-    ===================================== */
-
-    function refreshAllSections() {
-        renderProducts();
-        renderUsers();
-        renderOrders();
-        renderDeposits();
-        renderWithdrawals();
-        updateDashboard();
-    }
-
-    /* =====================================
-       20. BOTÃO DE ACTUALIZAÇÃO
-    ===================================== */
-
-    const refreshButton = $("refreshDashboard");
-
-    if (refreshButton) {
-        refreshButton.addEventListener("click", function () {
-            refreshAllSections();
-            showMessage("Painel actualizado.");
-        });
-    }
-
-    /* =====================================
-       21. ENCERRAR SESSÃO
+       23. TERMINAR SESSÃO
     ===================================== */
 
     if (logoutButton) {
         logoutButton.addEventListener("click", async function () {
             const confirmed = confirm(
-                "Pretendes realmente terminar a sessão administrativa?"
+                "Pretendes terminar a sessão administrativa?"
             );
 
             if (!confirmed) return;
 
             try {
-                const client = window.albbSupabase;
+                const client = await getAdminClient();
 
-                if (!client) {
-                    showMessage(
-                        "Não foi possível ligar ao sistema de autenticação.",
-                        "error"
-                    );
-                    return;
-                }
+                await client.auth.signOut();
 
-                const { error } = await client.auth.signOut();
-
-                if (error) {
-                    throw error;
-                }
-
-                window.location.replace("./admin-login.html");
+                window.location.replace(
+                    "./admin-login.html"
+                );
 
             } catch (error) {
-                console.error("Erro ao terminar sessão:", error);
+                console.error(
+                    "Erro ao terminar sessão:",
+                    error
+                );
 
                 showMessage(
                     "Não foi possível terminar a sessão.",
@@ -1721,15 +1156,34 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =====================================
-       22. INICIALIZAÇÃO DO PAINEL
+       24. INICIALIZAÇÃO DO PAINEL
     ===================================== */
 
-    initializeNavigation();
+    async function initializeAdminPanel() {
+        try {
+            await getAdminClient();
 
-    refreshAllSections();
+            initializeNavigation();
 
-    console.log(
-        "ALBB REEVENDAS — Painel administrativo V7 carregado."
-    );
+            await refreshAllSections();
+
+            console.log(
+                "ALBB REEVENDAS: painel administrativo versão 9 carregado."
+            );
+
+        } catch (error) {
+            console.error(
+                "Erro na inicialização do painel:",
+                error
+            );
+
+            showMessage(
+                "Não foi possível iniciar o painel administrativo.",
+                "error"
+            );
+        }
+    }
+
+    initializeAdminPanel();
 
 });
