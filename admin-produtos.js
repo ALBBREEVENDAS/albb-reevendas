@@ -1,56 +1,102 @@
+
 /* =========================================
    ALBB REEVENDAS
-   ADMINISTRAÇÃO DE PRODUTOS
-   VERSÃO 1 — SUPABASE
+   GESTÃO DE PRODUTOS
+   VERSÃO 2 — SUPABASE
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", async function () {
     "use strict";
 
-    const db = await window.albbAdminReady
-        .then(() => window.albbSupabase)
-        .catch(() => null);
-
     const form = document.getElementById("productForm");
     const formMessage = document.getElementById("formMessage");
     const productsContainer = document.getElementById("adminProducts");
     const searchInput = document.getElementById("searchProducts");
+    const imageInput = document.getElementById("productImage");
+    const imagePreview = document.getElementById("imagePreview");
+    const saveBtn = document.getElementById("saveBtn");
 
-    if (!db) {
-        if (formMessage) {
-            formMessage.textContent =
-                "Não foi possível estabelecer ligação com o Supabase.";
-        }
-        return;
-    }
-
+    let db = null;
     let products = [];
     let editingId = null;
 
-    const money = value =>
-        Number(value || 0).toLocaleString("pt-AO") + " Kz";
+    function message(text, type = "success") {
+        formMessage.textContent = text;
+        formMessage.className = "form-message " + type;
+    }
 
-    const escapeHTML = value =>
-        String(value ?? "").replace(/[&<>"']/g, char => ({
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
             "'": "&#039;"
         })[char]);
-
-    function message(text, type = "success") {
-        if (!formMessage) return;
-
-        formMessage.textContent = text;
-        formMessage.style.color =
-            type === "error" ? "#d94343" : "#159b65";
     }
 
-    function renderProducts() {
-        if (!productsContainer) return;
+    function money(value) {
+        return Number(value || 0).toLocaleString("pt-AO") + " AOA";
+    }
 
-        const search = (searchInput?.value || "").trim().toLowerCase();
+    /* 1. LIGAÇÃO AO SUPABASE */
+
+    try {
+        if (!window.albbAdminReady) {
+            throw new Error("O sistema de autenticação não foi iniciado.");
+        }
+
+        await window.albbAdminReady;
+        db = window.albbSupabase;
+
+        if (!db) {
+            throw new Error("Ligação ao Supabase não encontrada.");
+        }
+
+        const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData.session) {
+            throw new Error("Sessão administrativa não encontrada.");
+        }
+
+    } catch (error) {
+        console.error("Ligação:", error);
+        message(error.message, "error");
+        return;
+    }
+
+    /* 2. CARREGAR PRODUTOS */
+
+    async function loadProducts() {
+        productsContainer.innerHTML =
+            '<p class="empty-state">A carregar produtos...</p>';
+
+        const { data, error } = await db
+            .from("products")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            console.error("Erro Supabase:", error);
+            productsContainer.innerHTML =
+                '<p class="empty-state">Erro ao carregar produtos.</p>';
+            message(error.message, "error");
+            return false;
+        }
+
+        products = data || [];
+        renderProducts();
+
+        return true;
+    }
+
+    /* 3. MOSTRAR PRODUTOS */
+
+    function renderProducts() {
+        const search = (searchInput.value || "").trim().toLowerCase();
 
         const filtered = products.filter(product => {
             const content = [
@@ -63,116 +109,99 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
 
         if (!filtered.length) {
-            productsContainer.innerHTML = `
-                <div class="empty-state">
-                    <p>Nenhum produto encontrado.</p>
-                </div>
-            `;
+            productsContainer.innerHTML =
+                '<p class="empty-state">Nenhum produto encontrado.</p>';
             return;
         }
 
         productsContainer.innerHTML = filtered.map(product => `
-            <div class="admin-product-card">
-                <div class="admin-product-image">
-                    ${
-                        product.image_url
-                            ? `<img src="${escapeHTML(product.image_url)}"
-                                   alt="${escapeHTML(product.name)}">`
-                            : `<div class="no-image">Sem imagem</div>`
-                    }
-                </div>
+            <article class="admin-product-card">
+                ${
+                    product.image_url
+                    ? `<img src="${escapeHTML(product.image_url)}"
+                            alt="${escapeHTML(product.name)}">`
+                    : `<div class="product-placeholder">Sem imagem</div>`
+                }
 
-                <div class="admin-product-info">
+                <div class="product-info">
                     <h3>${escapeHTML(product.name)}</h3>
 
                     <p>${escapeHTML(product.category || "Geral")}</p>
 
-                    <strong>${money(product.price)}</strong>
+                    <p class="product-price">${money(product.price)}</p>
 
-                    <span class="product-status ${
-                        product.active ? "active" : "inactive"
-                    }">
+                    <p class="product-description">
+                        ${escapeHTML(product.description || "")}
+                    </p>
+
+                    <span class="status ${product.active ? "active" : "inactive"}">
                         ${product.active ? "Activo" : "Inactivo"}
                     </span>
+
+                    <div class="product-actions">
+                        <button type="button"
+                            class="edit-product-btn"
+                            data-id="${escapeHTML(product.id)}">
+                            Editar
+                        </button>
+
+                        <button type="button"
+                            class="toggle-product-btn"
+                            data-id="${escapeHTML(product.id)}">
+                            ${product.active ? "Desactivar" : "Activar"}
+                        </button>
+
+                        <button type="button"
+                            class="delete-btn delete-product-btn"
+                            data-id="${escapeHTML(product.id)}">
+                            Eliminar
+                        </button>
+                    </div>
                 </div>
-
-                <div class="admin-product-actions">
-                    <button type="button"
-                        class="edit-product-btn"
-                        data-id="${escapeHTML(product.id)}">
-                        Editar
-                    </button>
-
-                    <button type="button"
-                        class="toggle-product-btn"
-                        data-id="${escapeHTML(product.id)}">
-                        ${product.active ? "Desactivar" : "Activar"}
-                    </button>
-
-                    <button type="button"
-                        class="delete-product-btn"
-                        data-id="${escapeHTML(product.id)}">
-                        Eliminar
-                    </button>
-                </div>
-            </div>
+            </article>
         `).join("");
     }
 
-    async function loadProducts() {
-        if (productsContainer) {
-            productsContainer.innerHTML =
-                "<p>A carregar produtos...</p>";
-        }
+    searchInput.addEventListener("input", renderProducts);
 
-        const { data, error } = await db
-            .from("products")
-            .select("*")
-            .order("created_at", { ascending: false });
+    /* 4. PRÉ-VISUALIZAÇÃO */
 
-        if (error) {
-            console.error("Erro ao carregar produtos:", error);
-            message("Erro ao carregar produtos: " + error.message, "error");
+    imageInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            message("Utilize uma imagem JPG, PNG ou WEBP.", "error");
+            this.value = "";
             return;
         }
 
-        products = data || [];
-        renderProducts();
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener("input", renderProducts);
-    }
-
-    await loadProducts();
-
-    // A Parte 2 continua a partir daqui.
-});    /* =====================================
-       2. CARREGAR IMAGEM PARA O SUPABASE
-    ===================================== */
-
-    async function uploadProductImage(file) {
-        if (!file) return "";
-
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
-
-        if (!allowedTypes.includes(file.type)) {
-            throw new Error("Formato inválido. Use JPG, PNG ou WEBP.");
-        }
-
         if (file.size > 3 * 1024 * 1024) {
-            throw new Error("A imagem não pode ultrapassar 3 MB.");
+            message("A imagem não pode ultrapassar 3 MB.", "error");
+            this.value = "";
+            return;
         }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            imagePreview.innerHTML =
+                `<img src="${event.target.result}" alt="Pré-visualização">`;
+            imagePreview.style.display = "block";
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    /* 5. ENVIAR IMAGEM */
+
+    async function uploadImage(file) {
+        if (!file) return "";
 
         const extension = file.type.split("/")[1].replace("jpeg", "jpg");
         const fileName =
-            "produto-" + Date.now() + "-" +
-            Math.random().toString(36).substring(2, 9) +
-            "." + extension;
+            "produto-" + crypto.randomUUID() + "." + extension;
 
         const { error } = await db.storage
             .from("products")
@@ -188,271 +217,221 @@ document.addEventListener("DOMContentLoaded", async function () {
             .from("products")
             .getPublicUrl(fileName);
 
+        if (!data?.publicUrl) {
+            throw new Error("Não foi possível obter o endereço da imagem.");
+        }
+
         return data.publicUrl;
     }
 
-    /* =====================================
-       3. PRÉ-VISUALIZAÇÃO DA IMAGEM
-    ===================================== */
+    /* 6. LIMPAR FORMULÁRIO */
 
-    const imageInput = document.getElementById("productImage");
-    const imagePreview = document.getElementById("imagePreview");
-
-    if (imageInput && imagePreview) {
-        imageInput.addEventListener("change", function () {
-            const file = this.files?.[0];
-
-            if (!file) return;
-
-            if (!file.type.startsWith("image/")) {
-                message("Seleccione um ficheiro de imagem.", "error");
-                this.value = "";
-                return;
-            }
-
-            const reader = new FileReader();
-
-            reader.onload = event => {
-                imagePreview.src = event.target.result;
-                imagePreview.style.display = "block";
-            };
-
-            reader.readAsDataURL(file);
-        });
-    }
-
-    /* =====================================
-       4. LIMPAR FORMULÁRIO
-    ===================================== */
-
-    function resetProductForm() {
+    function resetForm() {
+        form.reset();
         editingId = null;
 
-        if (form) form.reset();
+        document.getElementById("productId").value = "";
+        document.getElementById("productFormTitle").textContent =
+            "Adicionar novo produto";
 
-        const idField = document.getElementById("productId");
-        const title = document.getElementById("productFormTitle");
-        const active = document.getElementById("productActive");
+        document.getElementById("productActive").checked = true;
 
-        if (idField) idField.value = "";
-        if (title) title.textContent = "Adicionar produto";
-        if (active) active.checked = true;
+        imagePreview.innerHTML = "";
+        imagePreview.style.display = "none";
 
-        if (imagePreview) {
-            imagePreview.removeAttribute("src");
-            imagePreview.style.display = "none";
+        saveBtn.textContent = "Guardar produto";
+        saveBtn.disabled = false;
+    }
+
+    document.getElementById("cancelEdit").addEventListener("click", function () {
+        resetForm();
+        message("");
+    });
+
+    /* 7. GUARDAR PRODUTO */
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const name = document.getElementById("productName").value.trim();
+        const price = Number(document.getElementById("productPrice").value);
+        const description =
+            document.getElementById("productDescription").value.trim();
+        const category =
+            document.getElementById("productCategory").value.trim();
+        const active =
+            document.getElementById("productActive").checked;
+        const file = imageInput.files[0];
+
+        if (!name || !Number.isFinite(price) || price <= 0) {
+            message("Introduza um nome e um preço válido.", "error");
+            return;
         }
 
-        const saveBtn = document.getElementById("saveBtn");
-        if (saveBtn) saveBtn.textContent = "Guardar produto";
+        saveBtn.disabled = true;
+        saveBtn.textContent = "A guardar...";
 
-        message("");
-    }
+        try {
+            let imageUrl = "";
 
-    /* =====================================
-       5. GUARDAR PRODUTO
-    ===================================== */
+            if (editingId) {
+                imageUrl =
+                    products.find(p => p.id === editingId)?.image_url || "";
+            }
 
-    if (form) {
-        form.addEventListener("submit", async function (event) {
-            event.preventDefault();
+            if (file) {
+                imageUrl = await uploadImage(file);
+            }
 
-            const name = document
-                .getElementById("productName")?.value.trim();
+            const payload = {
+                name,
+                price,
+                description,
+                category: category || "Geral",
+                image_url: imageUrl,
+                active,
+                updated_at: new Date().toISOString()
+            };
 
-            const price = Number(
-                document.getElementById("productPrice")?.value
+            let result;
+
+            if (editingId) {
+                result = await db
+                    .from("products")
+                    .update(payload)
+                    .eq("id", editingId)
+                    .select("*")
+                    .single();
+            } else {
+                result = await db
+                    .from("products")
+                    .insert(payload)
+                    .select("*")
+                    .single();
+            }
+
+            if (result.error) throw result.error;
+
+            if (!result.data || !result.data.id) {
+                throw new Error("O Supabase não confirmou o registo do produto.");
+            }
+
+            message(
+                editingId
+                    ? "Produto actualizado e confirmado no Supabase!"
+                    : "Produto guardado e confirmado no Supabase!"
             );
 
-            const description = document
-                .getElementById("productDescription")?.value.trim();
+            resetForm();
 
-            const category = document
-                .getElementById("productCategory")?.value.trim();
+            await loadProducts();
 
-            const active = document
-                .getElementById("productActive")?.checked ?? true;
+        } catch (error) {
+            console.error("Erro ao guardar:", error);
+            message("Falha ao guardar produto: " + error.message, "error");
 
-            const file = imageInput?.files?.[0];
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = editingId
+                ? "Actualizar produto"
+                : "Guardar produto";
+        }
+    });
 
-            if (!name || !Number.isFinite(price) || price <= 0) {
-                message("Preencha o nome e um preço válido.", "error");
-                return;
+    /* 8. EDITAR, ACTIVAR E ELIMINAR */
+
+    productsContainer.addEventListener("click", async function (event) {
+        const button = event.target.closest("button[data-id]");
+        if (!button) return;
+
+        const id = button.dataset.id;
+        const product = products.find(p => p.id === id);
+
+        if (!product) return;
+
+        if (button.classList.contains("edit-product-btn")) {
+            editingId = id;
+
+            document.getElementById("productId").value = id;
+            document.getElementById("productName").value = product.name;
+            document.getElementById("productPrice").value = product.price;
+            document.getElementById("productDescription").value =
+                product.description || "";
+            document.getElementById("productCategory").value =
+                product.category || "";
+            document.getElementById("productActive").checked = product.active;
+
+            document.getElementById("productFormTitle").textContent =
+                "Editar produto";
+
+            saveBtn.textContent = "Actualizar produto";
+
+            if (product.image_url) {
+                imagePreview.innerHTML =
+                    `<img src="${escapeHTML(product.image_url)}" alt="Imagem actual">`;
+                imagePreview.style.display = "block";
+            } else {
+                imagePreview.innerHTML = "";
+                imagePreview.style.display = "none";
             }
 
-            const saveBtn = document.getElementById("saveBtn");
+            form.scrollIntoView({ behavior: "smooth" });
+            return;
+        }
 
-            if (saveBtn) {
-                saveBtn.disabled = true;
-                saveBtn.textContent = "A guardar...";
-            }
+        button.disabled = true;
 
-            try {
-                let imageUrl = editingId
-                    ? products.find(p => p.id === editingId)?.image_url || ""
-                    : "";
-
-                if (file) {
-                    imageUrl = await uploadProductImage(file);
-                }
-
-                const payload = {
-                    name,
-                    price,
-                    description: description || "",
-                    category: category || "Geral",
-                    image_url: imageUrl,
-                    active,
-                    updated_at: new Date().toISOString()
-                };
-
-                let result;
-
-                if (editingId) {
-                    result = await db
-                        .from("products")
-                        .update(payload)
-                        .eq("id", editingId)
-                        .select()
-                        .single();
-                } else {
-                    result = await db
-                        .from("products")
-                        .insert(payload)
-                        .select()
-                        .single();
-                }
-
-                if (result.error) throw result.error;
-
-                message(
-                    editingId
-                        ? "Produto actualizado com sucesso!"
-                        : "Produto criado com sucesso!"
-                );
-
-                resetProductForm();
-                await loadProducts();
-
-            } catch (error) {
-                console.error(error);
-                message("Erro: " + error.message, "error");
-
-            } finally {
-                if (saveBtn) {
-                    saveBtn.disabled = false;
-                    saveBtn.textContent = editingId
-                        ? "Actualizar produto"
-                        : "Guardar produto";
-                }
-            }
-        });
-    }
-
-    /* =====================================
-       6. EDITAR, ACTIVAR E ELIMINAR
-    ===================================== */
-
-    if (productsContainer) {
-        productsContainer.addEventListener("click", async function (event) {
-            const button = event.target.closest("button[data-id]");
-            if (!button) return;
-
-            const id = button.dataset.id;
-            const product = products.find(p => p.id === id);
-
-            if (!product) return;
-
-            if (button.classList.contains("edit-product-btn")) {
-                editingId = id;
-
-                document.getElementById("productId").value = id;
-                document.getElementById("productName").value = product.name;
-                document.getElementById("productPrice").value = product.price;
-                document.getElementById("productDescription").value =
-                    product.description || "";
-                document.getElementById("productCategory").value =
-                    product.category || "";
-                document.getElementById("productActive").checked =
-                    product.active;
-
-                if (imagePreview) {
-                    if (product.image_url) {
-                        imagePreview.src = product.image_url;
-                        imagePreview.style.display = "block";
-                    } else {
-                        imagePreview.removeAttribute("src");
-                        imagePreview.style.display = "none";
-                    }
-                }
-
-                document.getElementById("productFormTitle").textContent =
-                    "Editar produto";
-
-                document.getElementById("saveBtn").textContent =
-                    "Actualizar produto";
-
-                form.scrollIntoView({ behavior: "smooth" });
-                return;
-            }
-
+        try {
             if (button.classList.contains("toggle-product-btn")) {
-                button.disabled = true;
-
                 const { error } = await db
                     .from("products")
                     .update({
                         active: !product.active,
                         updated_at: new Date().toISOString()
                     })
-                    .eq("id", id);
+                    .eq("id", id)
+                    .select("id")
+                    .single();
 
-                button.disabled = false;
+                if (error) throw error;
 
-                if (error) {
-                    message("Erro ao alterar estado: " + error.message, "error");
-                    return;
-                }
-
-                await loadProducts();
                 message("Estado do produto actualizado.");
-                return;
             }
 
             if (button.classList.contains("delete-product-btn")) {
-                const confirmed = confirm(
-                    "Tem a certeza de que deseja eliminar este produto?"
-                );
-
-                if (!confirmed) return;
-
-                button.disabled = true;
-
-                const { error } = await db
-                    .from("products")
-                    .delete()
-                    .eq("id", id);
-
-                if (error) {
+                if (!confirm("Deseja realmente eliminar este produto?")) {
                     button.disabled = false;
-                    message("Erro ao eliminar: " + error.message, "error");
                     return;
                 }
 
-                if (editingId === id) resetProductForm();
+                const { data, error } = await db
+                    .from("products")
+                    .delete()
+                    .eq("id", id)
+                    .select("id")
+                    .single();
 
-                await loadProducts();
+                if (error) throw error;
+                if (!data) throw new Error("A eliminação não foi confirmada.");
+
+                if (editingId === id) resetForm();
+
                 message("Produto eliminado com sucesso.");
             }
-        });
-    }
 
-    /* =====================================
-       7. CANCELAR EDIÇÃO
-    ===================================== */
+            await loadProducts();
 
-    const cancelButton = document.getElementById("cancelEdit");
+        } catch (error) {
+            console.error(error);
+            message("Operação não concluída: " + error.message, "error");
 
-    if (cancelButton) {
-        cancelButton.addEventListener("click", resetProductForm);
-    }
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    /* 9. INICIALIZAÇÃO */
+
+    await loadProducts();
+
+});
