@@ -1,7 +1,7 @@
 
 /* =========================================
    ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V3
+   SISTEMA PRINCIPAL - SUPABASE V3.1
    PARTE 1 DE 2
 ========================================= */
 
@@ -16,10 +16,6 @@ let currentUserCache = null;
 let productsCache = [];
 let albbInitialized = false;
 
-/* =========================================
-   FUNÇÕES GERAIS
-========================================= */
-
 const ALBB = {
     commission: 0.005,
 
@@ -27,13 +23,18 @@ const ALBB = {
         try {
             const value = localStorage.getItem(key);
             return value ? JSON.parse(value) : fallback;
-        } catch {
+        } catch (error) {
+            console.error("Erro ao ler armazenamento:", error);
             return fallback;
         }
     },
 
     save(key, value) {
-        localStorage.setItem(key, JSON.stringify(value));
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch (error) {
+            console.error("Erro ao guardar armazenamento:", error);
+        }
     },
 
     user() {
@@ -41,9 +42,7 @@ const ALBB = {
     },
 
     products() {
-        return productsCache.filter(
-            product => product.active === true
-        );
+        return productsCache.filter(product => product.active === true);
     },
 
     cart() {
@@ -62,7 +61,6 @@ const ALBB = {
             window.location.href = "login.html";
             return false;
         }
-
         return true;
     },
 
@@ -117,6 +115,8 @@ function loadSupabaseLibrary() {
 ========================================= */
 
 async function initializeALBB() {
+    if (albbInitialized) return true;
+
     try {
         await loadSupabaseLibrary();
 
@@ -127,7 +127,6 @@ async function initializeALBB() {
 
         window.albbSupabase = albbSupabase;
 
-        // Remover sessões antigas guardadas localmente.
         localStorage.removeItem("albb_users");
         localStorage.removeItem("albb_user_session");
 
@@ -136,7 +135,9 @@ async function initializeALBB() {
 
         renderProducts();
         renderCart();
+
         await renderOrders();
+
         renderProfile();
 
         albbInitialized = true;
@@ -145,7 +146,6 @@ async function initializeALBB() {
 
     } catch (error) {
         console.error("Erro ao inicializar ALBB:", error);
-
         throw error;
     }
 }
@@ -157,7 +157,6 @@ async function initializeALBB() {
 function normalizePhone(value) {
     let phone = String(value || "").replace(/\D/g, "");
 
-    // Números angolanos com 9 dígitos.
     if (phone.length === 9) {
         phone = "244" + phone;
     }
@@ -191,9 +190,7 @@ function identifyContact(value) {
             throw new Error("Introduza um e-mail válido.");
         }
 
-        if (
-            email.endsWith("@" + ALBB_CONFIG.phoneDomain)
-        ) {
+        if (email.endsWith("@" + ALBB_CONFIG.phoneDomain)) {
             throw new Error(
                 "Este domínio é reservado pelo sistema."
             );
@@ -218,8 +215,7 @@ function identifyContact(value) {
 
     return {
         type: "phone",
-        authEmail:
-            digits + "@" + ALBB_CONFIG.phoneDomain,
+        authEmail: digits + "@" + ALBB_CONFIG.phoneDomain,
         phone: phone
     };
 }
@@ -228,12 +224,7 @@ function identifyContact(value) {
    REGISTAR UTILIZADOR
 ========================================= */
 
-async function registerUser(
-    name,
-    contact,
-    password,
-    confirmation
-) {
+async function registerUser(name, contact, password, confirmation) {
     try {
         if (!albbSupabase) {
             return {
@@ -269,18 +260,18 @@ async function registerUser(
 
         const identity = identifyContact(contact);
 
-        const { data, error } =
-            await albbSupabase.auth.signUp({
-                email: identity.authEmail,
-                password: password,
-                options: {
-                    data: {
-                        full_name: name,
-                        phone: identity.phone,
-                        login_type: identity.type
-                    }
+        const { data, error } = await albbSupabase.auth.signUp({
+            email: identity.authEmail,
+            password: password,
+
+            options: {
+                data: {
+                    full_name: name,
+                    phone: identity.phone,
+                    login_type: identity.type
                 }
-            });
+            }
+        });
 
         if (error) {
             console.error("Erro de registo:", error);
@@ -351,7 +342,7 @@ async function registerUser(
 }
 
 /* =========================================
-   LOGIN DE UTILIZADOR
+   INICIAR SESSÃO
 ========================================= */
 
 async function loginUser(contact, password) {
@@ -435,7 +426,7 @@ async function loginUser(contact, password) {
 }
 
 /* =========================================
-   CARREGAR PERFIL DO UTILIZADOR
+   CARREGAR UTILIZADOR ACTUAL
 ========================================= */
 
 async function loadCurrentUser() {
@@ -444,20 +435,24 @@ async function loadCurrentUser() {
         return null;
     }
 
-    const { data: authData, error: authError } =
-        await albbSupabase.auth.getUser();
+    const {
+        data: authData,
+        error: authError
+    } = await albbSupabase.auth.getUser();
 
     if (authError || !authData.user) {
         currentUserCache = null;
         return null;
     }
 
-    const { data: profile, error } =
-        await albbSupabase
-            .from("profiles")
-            .select("*")
-            .eq("id", authData.user.id)
-            .maybeSingle();
+    const {
+        data: profile,
+        error
+    } = await albbSupabase
+        .from("profiles")
+        .select("*")
+        .eq("id", authData.user.id)
+        .maybeSingle();
 
     if (error || !profile) {
         console.error("Erro ao carregar perfil:", error);
@@ -493,13 +488,10 @@ async function getCurrentUser() {
 
 /* =========================================
    ACTUALIZAR PERFIL
-   TEMPORARIAMENTE PROTEGIDO
 ========================================= */
 
 async function updateCurrentUser(changes) {
-    if (!currentUserCache) {
-        return false;
-    }
+    if (!currentUserCache) return false;
 
     console.warn(
         "Actualização de perfil ainda não activada. " +
@@ -514,12 +506,18 @@ async function updateCurrentUser(changes) {
 ========================================= */
 
 async function loadProducts() {
-    const { data, error } =
-        await albbSupabase
-            .from("products")
-            .select("*")
-            .eq("active", true)
-            .order("created_at", { ascending: false });
+    if (!albbSupabase) return false;
+
+    const {
+        data,
+        error
+    } = await albbSupabase
+        .from("products")
+        .select("*")
+        .eq("active", true)
+        .order("created_at", {
+            ascending: false
+        });
 
     if (error) {
         console.error("Erro ao carregar produtos:", error);
@@ -533,78 +531,62 @@ async function loadProducts() {
     return true;
 }
 
-/* A PARTE 2 CONTINUA AQUI */
-
 /* =========================================
-   ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V3
-   PARTE 2 DE 2
+   A PARTE 2 CONTINUA AQUI
 ========================================= */
 
 /* =========================================
    RENDERIZAR PRODUTOS
 ========================================= */
 
-function renderProducts(containerId = null) {
-    const container = containerId
-        ? document.getElementById(containerId)
-        : document.getElementById("productsGrid");
+function renderProducts() {
+    const grid = document.getElementById("productsGrid");
 
-    if (!container) return;
+    if (!grid) return;
 
     const products = ALBB.products();
 
     if (!products.length) {
-        container.innerHTML = `
+        grid.innerHTML = `
             <div class="empty-state">
-                <p>Nenhum produto disponível neste momento.</p>
+                <h3>Nenhum produto disponível</h3>
+                <p>Volte mais tarde para consultar os produtos.</p>
             </div>
         `;
         return;
     }
 
-    container.innerHTML = products.map(product => {
-        const price = Number(product.price || 0);
-        const commission = price * ALBB.commission;
+    grid.innerHTML = products.map(product => `
+        <article class="product-card">
+            <img
+                src="${escapeHTML(product.image_url || "")}"
+                alt="${escapeHTML(product.name || "Produto")}"
+                onerror="this.style.display='none'"
+            >
 
-        return `
-            <article class="product-card">
-                <img
-                    src="${escapeHTML(product.image_url || "https://placehold.co/400x400?text=ALBB")}"
-                    alt="${escapeHTML(product.name || "Produto")}"
-                    onerror="this.src='https://placehold.co/400x400?text=ALBB'"
+            <div class="product-info">
+                <small>${escapeHTML(product.category || "Geral")}</small>
+
+                <h3>${escapeHTML(product.name || "Produto")}</h3>
+
+                <p>${escapeHTML(product.description || "")}</p>
+
+                <strong>${ALBB.money(product.price)}</strong>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="addToCart('${product.id}')"
                 >
+                    Adicionar ao carrinho
+                </button>
 
-                <div class="product-info">
-                    <h3>${escapeHTML(product.name || "Produto")}</h3>
-
-                    <p class="product-category">
-                        ${escapeHTML(product.category || "Geral")}
-                    </p>
-
-                    <p class="product-description">
-                        ${escapeHTML(product.description || "")}
-                    </p>
-
-                    <strong class="product-price">
-                        ${ALBB.money(price)}
-                    </strong>
-
-                    <p class="product-commission">
-                        Comissão indicativa de 0,50%:
-                        ${ALBB.money(commission)}
-                    </p>
-
-                    <button
-                        type="button"
-                        onclick="addToCart('${escapeHTML(product.id)}')"
-                    >
-                        Adicionar ao carrinho
-                    </button>
-                </div>
-            </article>
-        `;
-    }).join("");
+                <small class="commission-info">
+                    Comissão de revenda indicativa: 0,50%
+                </small>
+            </div>
+        </article>
+    `).join("");
 }
 
 /* =========================================
@@ -613,31 +595,25 @@ function renderProducts(containerId = null) {
 
 function addToCart(productId) {
     const product = productsCache.find(
-        item =>
-            String(item.id) === String(productId) &&
-            item.active === true
+        item => String(item.id) === String(productId)
     );
 
     if (!product) {
-        alert("Produto indisponível.");
+        alert("Produto não encontrado.");
         return;
     }
 
     const cart = ALBB.cart();
 
     const existing = cart.find(
-        item => String(item.id) === String(productId)
+        item => String(item.productId) === String(productId)
     );
 
     if (existing) {
-        existing.quantity =
-            Number(existing.quantity || 1) + 1;
+        existing.quantity = Number(existing.quantity || 1) + 1;
     } else {
         cart.push({
-            id: product.id,
-            name: product.name,
-            price: Number(product.price || 0),
-            image_url: product.image_url || "",
+            productId: product.id,
             quantity: 1
         });
     }
@@ -654,62 +630,90 @@ function addToCart(productId) {
 ========================================= */
 
 function renderCart() {
-    const container = document.getElementById("cartItems");
-    const totalElement = document.getElementById("cartTotal");
+    const cartContainer =
+        document.getElementById("cartItems");
 
-    if (!container) return;
+    const cartTotal =
+        document.getElementById("cartTotal");
+
+    const cartCount =
+        document.getElementById("cartCount");
+
+    if (!cartContainer) return;
 
     const cart = ALBB.cart();
 
-    if (!cart.length) {
-        container.innerHTML = "<p>O carrinho está vazio.</p>";
-
-        if (totalElement) {
-            totalElement.textContent = ALBB.money(0);
-        }
-
-        return;
-    }
-
     let total = 0;
+    let quantityTotal = 0;
 
-    container.innerHTML = cart.map(item => {
-        const quantity = Number(item.quantity || 1);
-        const price = Number(item.price || 0);
+    const validItems = cart.map(item => {
+        const product = productsCache.find(
+            product =>
+                String(product.id) === String(item.productId)
+        );
 
-        total += price * quantity;
+        if (!product) return null;
 
-        return `
+        const quantity = Math.max(
+            1,
+            Number(item.quantity || 1)
+        );
+
+        const subtotal =
+            Number(product.price || 0) * quantity;
+
+        total += subtotal;
+        quantityTotal += quantity;
+
+        return {
+            product,
+            quantity,
+            subtotal
+        };
+    }).filter(Boolean);
+
+    if (!validItems.length) {
+        cartContainer.innerHTML = `
+            <div class="empty-state">
+                <h3>O carrinho está vazio</h3>
+                <p>Adicione produtos para continuar.</p>
+            </div>
+        `;
+    } else {
+        cartContainer.innerHTML = validItems.map(item => `
             <div class="cart-item">
                 <div>
-                    <strong>${escapeHTML(item.name)}</strong>
-                    <p>
-                        ${quantity} × ${ALBB.money(price)}
-                    </p>
+                    <h3>${escapeHTML(item.product.name)}</h3>
+                    <p>Quantidade: ${item.quantity}</p>
+                    <strong>${ALBB.money(item.subtotal)}</strong>
                 </div>
 
                 <button
                     type="button"
-                    onclick="removeCartItem('${escapeHTML(item.id)}')"
+                    onclick="removeCartItem('${item.product.id}')"
                 >
                     Remover
                 </button>
             </div>
-        `;
-    }).join("");
+        `).join("");
+    }
 
-    if (totalElement) {
-        totalElement.textContent = ALBB.money(total);
+    if (cartTotal) {
+        cartTotal.textContent = ALBB.money(total);
+    }
+
+    if (cartCount) {
+        cartCount.textContent = quantityTotal;
     }
 }
 
 /* =========================================
-   REMOVER PRODUTO DO CARRINHO
+   REMOVER ITEM DO CARRINHO
 ========================================= */
 
 function removeCartItem(productId) {
     const cart = ALBB.cart().filter(
-        item => String(item.id) !== String(productId)
+        item => String(item.productId) !== String(productId)
     );
 
     ALBB.save("albb_user_cart", cart);
@@ -718,30 +722,33 @@ function removeCartItem(productId) {
 }
 
 /* =========================================
-   FINALIZAR PEDIDO
-   AGUARDA IMPLEMENTAÇÃO DO BACKEND
+   CRIAR PEDIDO
 ========================================= */
 
 async function createOrder() {
     if (!ALBB.requireLogin()) return;
 
     alert(
-        "O sistema de pedidos ainda está em implementação. " +
-        "Nenhum pagamento foi realizado."
+        "O processamento de pedidos será activado " +
+        "depois da configuração do sistema de pagamentos."
     );
 }
 
 /* =========================================
-   HISTÓRICO DE PEDIDOS
+   RENDERIZAR PEDIDOS
 ========================================= */
 
 async function renderOrders() {
-    const container = document.getElementById("ordersList");
+    const container =
+        document.getElementById("ordersList");
 
     if (!container) return;
 
     container.innerHTML = `
-        <p>O histórico de pedidos estará disponível numa próxima actualização.</p>
+        <div class="empty-state">
+            <h3>Os seus pedidos</h3>
+            <p>A gestão de pedidos será disponibilizada em breve.</p>
+        </div>
     `;
 }
 
@@ -750,7 +757,11 @@ async function renderOrders() {
 ========================================= */
 
 async function submitDeposit() {
-    alert("O sistema de depósitos ainda está em implementação.");
+    if (!ALBB.requireLogin()) return;
+
+    alert(
+        "O sistema de depósitos ainda está em configuração."
+    );
 }
 
 /* =========================================
@@ -758,7 +769,11 @@ async function submitDeposit() {
 ========================================= */
 
 async function submitWithdrawal() {
-    alert("O sistema de levantamentos ainda está em implementação.");
+    if (!ALBB.requireLogin()) return;
+
+    alert(
+        "O sistema de levantamentos ainda está em configuração."
+    );
 }
 
 /* =========================================
@@ -770,45 +785,46 @@ function renderProfile() {
 
     if (!user) return;
 
-    const nameElement = document.getElementById("profileName");
-    const emailElement = document.getElementById("profileEmail");
-    const phoneElement = document.getElementById("profilePhone");
-    const avatarElement = document.getElementById("profileAvatar");
+    const nameElements = document.querySelectorAll(
+        "[data-user-name]"
+    );
 
-    if (nameElement) {
-        nameElement.textContent = user.name || "Utilizador";
-    }
+    nameElements.forEach(element => {
+        element.textContent = user.name;
+    });
 
-    if (emailElement) {
-        emailElement.textContent = user.email || "";
-    }
+    const emailElements = document.querySelectorAll(
+        "[data-user-email]"
+    );
 
-    if (phoneElement) {
-        phoneElement.textContent = user.phone || "";
-    }
+    emailElements.forEach(element => {
+        element.textContent = user.email;
+    });
 
-    if (avatarElement) {
-        avatarElement.textContent =
-            (user.name || "U").charAt(0).toUpperCase();
-    }
+    const phoneElements = document.querySelectorAll(
+        "[data-user-phone]"
+    );
+
+    phoneElements.forEach(element => {
+        element.textContent = user.phone || "Não informado";
+    });
 }
 
 /* =========================================
-   PROTEGER TEXTO HTML
+   ESCAPAR HTML
 ========================================= */
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => {
-        const entities = {
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
             "'": "&#039;"
-        };
-
-        return entities[character];
-    });
+        })[character]
+    );
 }
 
 /* =========================================
@@ -817,11 +833,10 @@ function escapeHTML(value) {
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    /* -------------------------------------
-       REGISTO
-    ------------------------------------- */
+    /* REGISTO */
 
-    const registerForm = document.getElementById("registerForm");
+    const registerForm =
+        document.getElementById("registerForm");
 
     if (registerForm) {
         registerForm.addEventListener("submit", async function (event) {
@@ -846,9 +861,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const message =
                 document.getElementById("registerMessage");
 
-            if (message) {
-                message.textContent = "";
-            }
+            if (message) message.textContent = "";
 
             if (button) {
                 button.disabled = true;
@@ -856,6 +869,8 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             try {
+                await initializeALBB();
+
                 const result = await registerUser(
                     name,
                     contact,
@@ -864,7 +879,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 if (result.success) {
-                    window.location.href = "perfil.html";
+                    window.location.replace("perfil.html");
                     return;
                 }
 
@@ -873,7 +888,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             } catch (error) {
-                console.error("Erro no formulário de registo:", error);
+                console.error("Erro no registo:", error);
 
                 if (message) {
                     message.textContent =
@@ -889,11 +904,10 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* -------------------------------------
-       LOGIN
-    ------------------------------------- */
+    /* LOGIN */
 
-    const loginForm = document.getElementById("loginForm");
+    const loginForm =
+        document.getElementById("loginForm");
 
     if (loginForm) {
         loginForm.addEventListener("submit", async function (event) {
@@ -922,13 +936,15 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             try {
+                await initializeALBB();
+
                 const result = await loginUser(
                     contact,
                     password
                 );
 
                 if (result.success) {
-                    window.location.href = "perfil.html";
+                    window.location.replace("perfil.html");
                     return;
                 }
 
@@ -937,7 +953,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             } catch (error) {
-                console.error("Erro no formulário de login:", error);
+                console.error("Erro no login:", error);
 
                 if (message) {
                     message.textContent =
@@ -953,9 +969,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* -------------------------------------
-       FINALIZAR COMPRA
-    ------------------------------------- */
+    /* FINALIZAR COMPRA */
 
     const checkoutButton =
         document.getElementById("checkoutButton");
@@ -964,9 +978,7 @@ document.addEventListener("DOMContentLoaded", function () {
         checkoutButton.addEventListener("click", createOrder);
     }
 
-    /* -------------------------------------
-       TERMINAR SESSÃO
-    ------------------------------------- */
+    /* TERMINAR SESSÃO */
 
     document.querySelectorAll("[data-logout]").forEach(button => {
         button.addEventListener("click", function () {
@@ -974,9 +986,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    /* -------------------------------------
-       ENTRAR
-    ------------------------------------- */
+    /* ENTRAR */
 
     const headerLogin =
         document.getElementById("headerLogin");
@@ -987,9 +997,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* -------------------------------------
-       ÁREA DE CONTA
-    ------------------------------------- */
+    /* ÁREA DE CONTA */
 
     const accountPromo =
         document.getElementById("accountPromo");
@@ -1002,16 +1010,19 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* -------------------------------------
-       INICIALIZAR A PLATAFORMA
-    ------------------------------------- */
+    /* INICIALIZAR A PLATAFORMA */
 
     initializeALBB()
         .then(() => {
-            console.log("ALBB REEVENDAS inicializado com sucesso.");
+            console.log(
+                "ALBB REEVENDAS inicializado com sucesso."
+            );
         })
         .catch(error => {
-            console.error("Falha ao iniciar ALBB REEVENDAS:", error);
+            console.error(
+                "Falha ao iniciar ALBB REEVENDAS:",
+                error
+            );
 
             const registerMessage =
                 document.getElementById("registerMessage");
@@ -1021,7 +1032,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const errorMessage =
                 "Não foi possível ligar ao sistema. " +
-                "Verifique a ligação à internet e tente novamente.";
+                "Verifique a internet e tente novamente.";
 
             if (registerMessage) {
                 registerMessage.textContent = errorMessage;
