@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-AO">
 <head>
@@ -83,13 +82,13 @@
 
     </section>
 
-    <!-- HISTÓRICO DE DEPÓSITOS -->
+    <!-- HISTÓRICO DE DEPÓSITOS E CRÉDITOS -->
     <section class="panel">
 
         <div class="section-head">
             <div>
                 <p class="eyebrow">MOVIMENTOS FINANCEIROS</p>
-                <h2>Histórico de depósitos</h2>
+                <h2>Histórico de depósitos e créditos</h2>
             </div>
         </div>
 
@@ -97,7 +96,7 @@
 
             <div class="empty-products">
                 <div class="empty-icon">＋</div>
-                <strong>A carregar depósitos...</strong>
+                <strong>A carregar créditos...</strong>
                 <p>Aguarde enquanto consultamos o histórico.</p>
             </div>
 
@@ -105,13 +104,13 @@
 
     </section>
 
-    <!-- HISTÓRICO DE LEVANTAMENTOS -->
+    <!-- HISTÓRICO DE LEVANTAMENTOS E DÉBITOS -->
     <section class="panel">
 
         <div class="section-head">
             <div>
                 <p class="eyebrow">MOVIMENTOS FINANCEIROS</p>
-                <h2>Histórico de levantamentos</h2>
+                <h2>Histórico de levantamentos e débitos</h2>
             </div>
         </div>
 
@@ -119,7 +118,7 @@
 
             <div class="empty-products">
                 <div class="empty-icon">↗</div>
-                <strong>A carregar levantamentos...</strong>
+                <strong>A carregar débitos...</strong>
                 <p>Aguarde enquanto consultamos o histórico.</p>
             </div>
 
@@ -208,14 +207,28 @@
 <!-- JAVASCRIPT PRINCIPAL -->
 <script src="./app.js?v=5"></script>
 
-<!-- A PARTE 2 CONTINUA AQUI -->
-    
-<script>
+<!-- O SCRIPT DE HISTÓRICO CONTINUA NA PARTE 2 --><script>
 document.addEventListener("DOMContentLoaded", async function () {
 
     const ordersList = document.getElementById("ordersList");
     const depositsList = document.getElementById("depositsList");
     const withdrawalsList = document.getElementById("withdrawalsList");
+
+    function escapeHTML(value) {
+        if (typeof window.escapeHTML === "function") {
+            return window.escapeHTML(String(value ?? ""));
+        }
+
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
 
     function showMessage(container, title, description) {
         if (!container) return;
@@ -228,21 +241,174 @@ document.addEventListener("DOMContentLoaded", async function () {
         `;
     }
 
+    function formatAmount(value) {
+        return Number(value || 0).toLocaleString("pt-AO", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " AOA";
+    }
+
+    function formatDate(value) {
+        if (!value) return "Data não disponível";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Data não disponível";
+        }
+
+        return date.toLocaleString("pt-AO", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function movementLabel(type) {
+        const labels = {
+            deposit: "Depósito",
+            admin_credit: "Crédito administrativo",
+            refund: "Reembolso",
+            commission: "Comissão",
+            withdrawal: "Levantamento",
+            admin_debit: "Débito administrativo",
+            purchase: "Compra"
+        };
+
+        return labels[type] || "Movimento financeiro";
+    }
+
+    function renderMovements(container, movements, incoming) {
+
+        if (!container) return;
+
+        const filtered = movements.filter(function (movement) {
+            const incomingTypes = [
+                "deposit",
+                "admin_credit",
+                "refund",
+                "commission"
+            ];
+
+            const outgoingTypes = [
+                "withdrawal",
+                "admin_debit",
+                "purchase"
+            ];
+
+            return incoming
+                ? incomingTypes.includes(movement.type)
+                : outgoingTypes.includes(movement.type);
+        });
+
+        if (!filtered.length) {
+            showMessage(
+                container,
+                incoming ? "Nenhum crédito encontrado" : "Nenhum débito encontrado",
+                "Ainda não existem movimentos registados nesta categoria."
+            );
+            return;
+        }
+
+        container.innerHTML = filtered.map(function (movement) {
+
+            const isIncoming = [
+                "deposit",
+                "admin_credit",
+                "refund",
+                "commission"
+            ].includes(movement.type);
+
+            const sign = isIncoming ? "+" : "−";
+            const amount = formatAmount(movement.amount);
+
+            const description = movement.description ||
+                movementLabel(movement.type);
+
+            return `
+                <article class="panel" style="
+                    margin-bottom:12px;
+                    padding:16px;
+                    border:1px solid var(--border);
+                    box-shadow:none;
+                ">
+
+                    <div style="
+                        display:flex;
+                        justify-content:space-between;
+                        align-items:flex-start;
+                        gap:12px;
+                        flex-wrap:wrap;
+                    ">
+
+                        <div>
+                            <strong>
+                                ${escapeHTML(movementLabel(movement.type))}
+                            </strong>
+
+                            <p class="muted" style="margin:6px 0;">
+                                ${escapeHTML(description)}
+                            </p>
+                        </div>
+
+                        <strong style="
+                            color:${isIncoming ? "var(--green)" : "var(--red)"};
+                            white-space:nowrap;
+                        ">
+                            ${sign} ${amount}
+                        </strong>
+
+                    </div>
+
+                    <div style="
+                        display:flex;
+                        justify-content:space-between;
+                        gap:10px;
+                        flex-wrap:wrap;
+                        margin-top:12px;
+                        padding-top:10px;
+                        border-top:1px solid var(--border);
+                        font-size:12px;
+                        color:var(--muted);
+                    ">
+
+                        <span>
+                            Saldo anterior:
+                            ${formatAmount(movement.balance_before)}
+                        </span>
+
+                        <span>
+                            Saldo actual:
+                            ${formatAmount(movement.balance_after)}
+                        </span>
+
+                    </div>
+
+                    <small style="
+                        display:block;
+                        margin-top:10px;
+                        color:var(--muted);
+                    ">
+                        ${formatDate(movement.created_at)}
+                    </small>
+
+                </article>
+            `;
+        }).join("");
+    }
+
     try {
 
-        /*
-         * IMPORTANTE:
-         * Primeiro inicializar o Supabase.
-         * Só depois verificar a sessão do cliente.
-         */
-
+        // 1. Inicializar a plataforma
         const initialized = await initializeALBB();
 
         if (!initialized) {
             throw new Error("Não foi possível inicializar a plataforma.");
         }
 
-        // Recuperar o utilizador autenticado no Supabase
+        // 2. Verificar utilizador autenticado
         const user = await getCurrentUser();
 
         if (!user) {
@@ -250,13 +416,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        // Impedir acesso a contas suspensas
         if (user.status !== "active") {
             await ALBB.logout();
             return;
         }
 
-        // Actualizar atalhos do cabeçalho
+        // 3. Actualizar cabeçalho
         const headerLogin = document.getElementById("headerLogin");
 
         if (headerLogin) {
@@ -270,29 +435,35 @@ document.addEventListener("DOMContentLoaded", async function () {
             profileShortcut.style.display = "inline-flex";
         }
 
-        // Consultar compras reais no Supabase
+        // 4. Carregar compras
         await renderOrders();
 
-        // Depósitos ainda não implementados
-        showMessage(
-            depositsList,
-            "Histórico de depósitos",
-            "Esta funcionalidade ainda está em configuração."
-        );
+        // 5. Consultar movimentos financeiros reais
+        const { data: movements, error } = await albbSupabase
+            .from("wallet_transactions")
+            .select(`
+                id,
+                type,
+                amount,
+                balance_before,
+                balance_after,
+                description,
+                created_at
+            `)
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false });
 
-        // Levantamentos ainda não implementados
-        showMessage(
-            withdrawalsList,
-            "Histórico de levantamentos",
-            "Esta funcionalidade ainda está em configuração."
-        );
+        if (error) {
+            throw error;
+        }
+
+        // 6. Mostrar créditos e débitos
+        renderMovements(depositsList, movements || [], true);
+        renderMovements(withdrawalsList, movements || [], false);
 
     } catch (error) {
 
-        console.error(
-            "Erro ao carregar os pedidos:",
-            error
-        );
+        console.error("Erro ao carregar os pedidos e movimentos:", error);
 
         showMessage(
             ordersList,
@@ -302,16 +473,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         showMessage(
             depositsList,
-            "Não foi possível carregar o histórico",
-            "Tente novamente mais tarde."
+            "Não foi possível carregar os créditos",
+            "Não foi possível consultar o histórico financeiro."
         );
 
         showMessage(
             withdrawalsList,
-            "Não foi possível carregar o histórico",
-            "Tente novamente mais tarde."
+            "Não foi possível carregar os débitos",
+            "Não foi possível consultar o histórico financeiro."
         );
-
     }
 
 });
