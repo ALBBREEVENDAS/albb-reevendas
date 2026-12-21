@@ -1367,6 +1367,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* INICIALIZAR PLATAFORMA */
+       /* INICIALIZAR PLATAFORMA */
 
-    initializeALBB
+    initializeALBB();
+
+});
