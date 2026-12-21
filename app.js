@@ -1,7 +1,7 @@
 
 /* =========================================
    ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V4
+   SISTEMA PRINCIPAL - SUPABASE V5
    PARTE 1 DE 2
 ========================================= */
 
@@ -56,7 +56,7 @@ const ALBB = {
         return Number(value || 0).toLocaleString("pt-AO", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-        }) + " AOA";
+        }) + " Kz";
     },
 
     requireLogin() {
@@ -99,8 +99,13 @@ function loadSupabaseLibrary() {
 
         if (existingScript) {
             existingScript.addEventListener("load", () => {
-                if (window.supabase) resolve();
-                else reject(new Error("Biblioteca Supabase indisponível."));
+                if (window.supabase) {
+                    resolve();
+                } else {
+                    reject(
+                        new Error("Biblioteca Supabase indisponível.")
+                    );
+                }
             }, { once: true });
 
             existingScript.addEventListener("error", () => {
@@ -139,7 +144,6 @@ function loadSupabaseLibrary() {
 
 /* =========================================
    INICIALIZAR PLATAFORMA
-   EVITA INICIALIZAÇÕES SIMULTÂNEAS
 ========================================= */
 
 async function initializeALBB() {
@@ -293,7 +297,8 @@ async function registerUser(
         if (password.length < 6) {
             return {
                 success: false,
-                message: "A palavra-passe deve ter pelo menos 6 caracteres."
+                message:
+                    "A palavra-passe deve ter pelo menos 6 caracteres."
             };
         }
 
@@ -334,7 +339,8 @@ async function registerUser(
             ) {
                 return {
                     success: false,
-                    message: "Este e-mail ou número já está registado."
+                    message:
+                        "Este e-mail ou número já está registado."
                 };
             }
 
@@ -348,7 +354,8 @@ async function registerUser(
         if (!data || !data.user) {
             return {
                 success: false,
-                message: "Não foi possível confirmar a criação da conta."
+                message:
+                    "Não foi possível confirmar a criação da conta."
             };
         }
 
@@ -403,7 +410,8 @@ async function loginUser(contact, password) {
         if (!contact || !password) {
             return {
                 success: false,
-                message: "Introduza os seus dados de acesso."
+                message:
+                    "Introduza os seus dados de acesso."
             };
         }
 
@@ -428,7 +436,8 @@ async function loginUser(contact, password) {
         if (!data || !data.user) {
             return {
                 success: false,
-                message: "Não foi possível confirmar a sessão."
+                message:
+                    "Não foi possível confirmar a sessão."
             };
         }
 
@@ -473,7 +482,7 @@ async function loginUser(contact, password) {
 }
 
 /* =========================================
-   CARREGAR UTILIZADOR ACTUAL
+   CARREGAR UTILIZADOR E CARTEIRA
 ========================================= */
 
 async function loadCurrentUser() {
@@ -494,18 +503,37 @@ async function loadCurrentUser() {
 
     const {
         data: profile,
-        error
+        error: profileError
     } = await albbSupabase
         .from("profiles")
         .select("*")
         .eq("id", authData.user.id)
         .maybeSingle();
 
-    if (error || !profile) {
-        console.error("Erro ao carregar perfil:", error);
+    if (profileError || !profile) {
+        console.error(
+            "Erro ao carregar perfil:",
+            profileError
+        );
 
         currentUserCache = null;
         return null;
+    }
+
+    const {
+        data: wallet,
+        error: walletError
+    } = await albbSupabase
+        .from("wallets")
+        .select("balance")
+        .eq("user_id", authData.user.id)
+        .maybeSingle();
+
+    if (walletError) {
+        console.error(
+            "Erro ao carregar carteira:",
+            walletError
+        );
     }
 
     currentUserCache = {
@@ -514,7 +542,8 @@ async function loadCurrentUser() {
         email: authData.user.email || "",
         phone: profile.phone || "",
         status: profile.status || "active",
-        balance: 0,
+        balance: wallet ? Number(wallet.balance || 0) : 0,
+        walletLoaded: !walletError && !!wallet,
         iban: ""
     };
 
@@ -567,7 +596,11 @@ async function loadProducts() {
         });
 
     if (error) {
-        console.error("Erro ao carregar produtos:", error);
+        console.error(
+            "Erro ao carregar produtos:",
+            error
+        );
+
         productsCache = [];
         return false;
     }
@@ -582,7 +615,7 @@ async function loadProducts() {
 
 /* =========================================
    ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V4
+   SISTEMA PRINCIPAL - SUPABASE V5
    PARTE 2 DE 2
 ========================================= */
 
@@ -624,7 +657,7 @@ function renderProducts() {
                 <button
                     type="button"
                     class="btn btn-primary"
-                    onclick="addToCart('${product.id}')"
+                    onclick="addToCart('${escapeHTML(product.id)}')"
                 >
                     Adicionar ao carrinho
                 </button>
@@ -646,8 +679,8 @@ function addToCart(productId) {
         item => String(item.id) === String(productId)
     );
 
-    if (!product) {
-        alert("Produto não encontrado.");
+    if (!product || product.active !== true) {
+        alert("Produto não encontrado ou indisponível.");
         return;
     }
 
@@ -701,11 +734,13 @@ function renderCart() {
                 String(product.id) === String(item.productId)
         );
 
-        if (!product) return null;
+        if (!product || product.active !== true) {
+            return null;
+        }
 
         const quantity = Math.max(
             1,
-            Number(item.quantity || 1)
+            Math.min(100, Math.floor(Number(item.quantity || 1)))
         );
 
         const subtotal =
@@ -739,7 +774,7 @@ function renderCart() {
 
                 <button
                     type="button"
-                    onclick="removeCartItem('${item.product.id}')"
+                    onclick="removeCartItem('${escapeHTML(item.product.id)}')"
                 >
                     Remover
                 </button>
@@ -753,6 +788,13 @@ function renderCart() {
 
     if (cartCount) {
         cartCount.textContent = quantityTotal;
+    }
+
+    const checkoutButton =
+        document.getElementById("checkoutButton");
+
+    if (checkoutButton) {
+        checkoutButton.disabled = validItems.length === 0;
     }
 }
 
@@ -771,21 +813,154 @@ function removeCartItem(productId) {
 }
 
 /* =========================================
-   CRIAR PEDIDO
+   FINALIZAR COMPRA
 ========================================= */
 
 async function createOrder() {
     if (!ALBB.requireLogin()) return false;
 
-    alert(
-        "O processamento de pedidos ainda está em configuração."
-    );
+    const cart = ALBB.cart();
 
-    return false;
+    if (!cart.length) {
+        alert("O carrinho está vazio.");
+        return false;
+    }
+
+    const checkoutButton =
+        document.getElementById("checkoutButton");
+
+    if (checkoutButton && checkoutButton.disabled) {
+        return false;
+    }
+
+    if (checkoutButton) {
+        checkoutButton.disabled = true;
+        checkoutButton.textContent = "A processar compra...";
+    }
+
+    try {
+        await loadCurrentUser();
+
+        if (!currentUserCache) {
+            throw new Error("Não foi possível validar a sua sessão.");
+        }
+
+        if (currentUserCache.status !== "active") {
+            throw new Error("A sua conta está suspensa.");
+        }
+
+        const items = cart.map(item => ({
+            product_id: item.productId,
+            quantity: Math.floor(Number(item.quantity || 1))
+        }));
+
+        if (
+            items.some(item =>
+                !item.product_id ||
+                !Number.isInteger(item.quantity) ||
+                item.quantity < 1 ||
+                item.quantity > 100
+            )
+        ) {
+            throw new Error("O carrinho contém dados inválidos.");
+        }
+
+        /*
+           Uma chave nova é criada para cada tentativa de compra.
+           Em caso de falha de comunicação, a mesma chave é
+           reutilizada para impedir um segundo desconto.
+        */
+
+        let pendingKey = ALBB.get(
+            "albb_pending_purchase",
+            null
+        );
+
+        if (
+            !pendingKey ||
+            pendingKey.userId !== currentUserCache.id
+        ) {
+            pendingKey = {
+                userId: currentUserCache.id,
+                key: "albb-" +
+                    currentUserCache.id + "-" +
+                    crypto.randomUUID()
+            };
+
+            ALBB.save(
+                "albb_pending_purchase",
+                pendingKey
+            );
+        }
+
+        const { data: orderId, error } =
+            await albbSupabase.rpc(
+                "purchase_products",
+                {
+                    p_items: items,
+                    p_idempotency_key: pendingKey.key
+                }
+            );
+
+        if (error) {
+            console.error("Erro na compra:", error);
+            throw error;
+        }
+
+        if (!orderId) {
+            throw new Error(
+                "O sistema não devolveu a identificação da compra."
+            );
+        }
+
+        /*
+           Só limpar o carrinho depois da confirmação
+           da função no Supabase.
+        */
+
+        ALBB.save("albb_user_cart", []);
+        ALBB.save("albb_pending_purchase", null);
+
+        await loadCurrentUser();
+        await renderOrders();
+
+        renderCart();
+        renderProfile();
+
+        alert(
+            "Compra concluída com sucesso!\n" +
+            "Número do pedido: " + orderId
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error("Erro ao finalizar compra:", error);
+
+        alert(
+            error.message ||
+            "Não foi possível concluir a compra. " +
+            "Verifique a ligação à internet e tente novamente."
+        );
+
+        /*
+           Não limpar o carrinho nem a chave pendente
+           em caso de erro. Isso permite repetir a mesma
+           tentativa sem criar um desconto duplicado.
+        */
+
+        return false;
+
+    } finally {
+        if (checkoutButton) {
+            checkoutButton.disabled = false;
+            checkoutButton.textContent = "Finalizar compra";
+        }
+    }
 }
 
 /* =========================================
-   RENDERIZAR PEDIDOS
+   RENDERIZAR PEDIDOS REAIS
 ========================================= */
 
 async function renderOrders() {
@@ -794,12 +969,113 @@ async function renderOrders() {
 
     if (!container) return;
 
+    if (!currentUserCache || !albbSupabase) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>Inicie sessão</h3>
+                <p>Entre na sua conta para consultar os pedidos.</p>
+            </div>
+        `;
+        return;
+    }
+
     container.innerHTML = `
         <div class="empty-state">
-            <h3>Os seus pedidos</h3>
-            <p>A gestão de pedidos será disponibilizada em breve.</p>
+            <p>A carregar os seus pedidos...</p>
         </div>
     `;
+
+    const { data, error } = await albbSupabase
+        .from("orders")
+        .select(`
+            id,
+            status,
+            total,
+            currency,
+            created_at,
+            order_items (
+                product_name,
+                unit_price,
+                quantity,
+                subtotal
+            )
+        `)
+        .eq("buyer_id", currentUserCache.id)
+        .order("created_at", {
+            ascending: false
+        });
+
+    if (error) {
+        console.error("Erro ao carregar pedidos:", error);
+
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>Não foi possível carregar os pedidos</h3>
+                <p>Tente novamente mais tarde.</p>
+            </div>
+        `;
+        return;
+    }
+
+    if (!data || !data.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>Os seus pedidos</h3>
+                <p>Ainda não efectuou nenhuma compra.</p>
+            </div>
+        `;
+        return;
+    }
+
+    const statusLabels = {
+        pending: "Pendente",
+        paid: "Pago",
+        processing: "Em processamento",
+        completed: "Concluído",
+        cancelled: "Cancelado",
+        refunded: "Reembolsado"
+    };
+
+    container.innerHTML = data.map(order => {
+        const items = order.order_items || [];
+
+        return `
+            <article class="order-card">
+                <div class="order-header">
+                    <strong>Pedido #${escapeHTML(order.id)}</strong>
+                    <span>
+                        ${escapeHTML(
+                            statusLabels[order.status] ||
+                            order.status
+                        )}
+                    </span>
+                </div>
+
+                <p>
+                    Data:
+                    ${new Date(order.created_at).toLocaleString("pt-AO")}
+                </p>
+
+                <div class="order-products">
+                    ${items.map(item => `
+                        <div class="order-product">
+                            <span>
+                                ${escapeHTML(item.product_name)}
+                                × ${Number(item.quantity)}
+                            </span>
+                            <strong>
+                                ${ALBB.money(item.subtotal)}
+                            </strong>
+                        </div>
+                    `).join("")}
+                </div>
+
+                <div class="order-total">
+                    Total: ${ALBB.money(order.total)}
+                </div>
+            </article>
+        `;
+    }).join("");
 }
 
 /* =========================================
@@ -853,6 +1129,13 @@ function renderProfile() {
         .forEach(element => {
             element.textContent =
                 user.phone || "Não informado";
+        });
+
+    document.querySelectorAll("[data-user-balance]")
+        .forEach(element => {
+            element.textContent = user.walletLoaded
+                ? ALBB.money(user.balance)
+                : "Indisponível";
         });
 }
 
@@ -1078,44 +1361,12 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("checkoutButton");
 
     if (checkoutButton) {
-        checkoutButton.addEventListener("click", function () {
+        checkoutButton.addEventListener("click", function (event) {
+            event.preventDefault();
             createOrder();
         });
     }
 
     /* INICIALIZAR PLATAFORMA */
 
-    initializeALBB().catch(error => {
-        console.error(
-            "Falha ao iniciar ALBB REEVENDAS:",
-            error
-        );
-
-        const errorMessage =
-            "Não foi possível ligar ao sistema. " +
-            "Verifique a internet e tente novamente.";
-
-        const registerMessage =
-            document.getElementById("registerMessage");
-
-        const loginMessage =
-            document.getElementById("loginMessage");
-
-        if (registerMessage) {
-            showFormMessage(
-                registerMessage,
-                errorMessage,
-                "error"
-            );
-        }
-
-        if (loginMessage) {
-            showFormMessage(
-                loginMessage,
-                errorMessage,
-                "error"
-            );
-        }
-    });
-
-});
+    initializeALBB
