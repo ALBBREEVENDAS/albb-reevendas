@@ -1,7 +1,7 @@
 
 /* =========================================
    ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V2
+   SISTEMA PRINCIPAL - SUPABASE V3
    PARTE 1 DE 2
 ========================================= */
 
@@ -14,14 +14,13 @@ const ALBB_CONFIG = {
 let albbSupabase = null;
 let currentUserCache = null;
 let productsCache = [];
-
+let albbInitialized = false;
 
 /* =========================================
    FUNÇÕES GERAIS
 ========================================= */
 
 const ALBB = {
-
     commission: 0.005,
 
     get(key, fallback = []) {
@@ -42,7 +41,9 @@ const ALBB = {
     },
 
     products() {
-        return productsCache.filter(product => product.active === true);
+        return productsCache.filter(
+            product => product.active === true
+        );
     },
 
     cart() {
@@ -75,15 +76,12 @@ const ALBB = {
     }
 };
 
-
 /* =========================================
-   CARREGAR SUPABASE
+   CARREGAR BIBLIOTECA SUPABASE
 ========================================= */
 
 function loadSupabaseLibrary() {
-
     return new Promise((resolve, reject) => {
-
         if (window.supabase) {
             resolve();
             return;
@@ -98,60 +96,68 @@ function loadSupabaseLibrary() {
             if (window.supabase) {
                 resolve();
             } else {
-                reject(new Error("Biblioteca Supabase indisponível."));
+                reject(
+                    new Error("Biblioteca Supabase indisponível.")
+                );
             }
         };
 
         script.onerror = () => {
-            reject(new Error("Não foi possível carregar o Supabase."));
+            reject(
+                new Error("Não foi possível carregar o Supabase.")
+            );
         };
 
         document.head.appendChild(script);
-
     });
 }
 
-
 /* =========================================
-   INICIALIZAR SUPABASE
+   INICIALIZAR PLATAFORMA
 ========================================= */
 
 async function initializeALBB() {
+    try {
+        await loadSupabaseLibrary();
 
-    await loadSupabaseLibrary();
+        albbSupabase = window.supabase.createClient(
+            ALBB_CONFIG.supabaseUrl,
+            ALBB_CONFIG.supabaseKey
+        );
 
-    albbSupabase = window.supabase.createClient(
-        ALBB_CONFIG.supabaseUrl,
-        ALBB_CONFIG.supabaseKey
-    );
+        window.albbSupabase = albbSupabase;
 
-    window.albbSupabase = albbSupabase;
+        // Remover sessões antigas guardadas localmente.
+        localStorage.removeItem("albb_users");
+        localStorage.removeItem("albb_user_session");
 
-    // Remover dados antigos que guardavam
-    // palavras-passe no navegador.
-    localStorage.removeItem("albb_users");
-    localStorage.removeItem("albb_user_session");
+        await loadCurrentUser();
+        await loadProducts();
 
-    await loadCurrentUser();
-    await loadProducts();
+        renderProducts();
+        renderCart();
+        await renderOrders();
+        renderProfile();
 
-    renderProducts();
-    renderCart();
-    renderOrders();
-    renderProfile();
+        albbInitialized = true;
 
-    return true;
+        return true;
+
+    } catch (error) {
+        console.error("Erro ao inicializar ALBB:", error);
+
+        throw error;
+    }
 }
-
 
 /* =========================================
    NORMALIZAR TELEFONE
 ========================================= */
 
 function normalizePhone(value) {
-
     let phone = String(value || "").replace(/\D/g, "");
 
+    // Números angolanos com 9 dígitos.
     if (phone.length === 9) {
         phone = "244" + phone;
     }
@@ -163,25 +169,11 @@ function normalizePhone(value) {
     return "+" + phone;
 }
 
-
-/* =========================================
-   IDENTIFICADOR INTERNO DO TELEFONE
-========================================= */
-
-function phoneToInternalEmail(phone) {
-
-    const digits = phone.replace(/\D/g, "");
-
-    return digits + "@" + ALBB_CONFIG.phoneDomain;
-}
-
-
 /* =========================================
    IDENTIFICAR E-MAIL OU TELEFONE
 ========================================= */
 
 function identifyContact(value) {
-
     const contact = String(value || "").trim();
 
     if (!contact) {
@@ -191,18 +183,19 @@ function identifyContact(value) {
     }
 
     if (contact.includes("@")) {
-
         const email = contact.toLowerCase();
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailPattern.test(email)) {
-            throw new Error("Introduza um endereço de e-mail válido.");
+            throw new Error("Introduza um e-mail válido.");
         }
 
-        if (email.endsWith("@" + ALBB_CONFIG.phoneDomain)) {
+        if (
+            email.endsWith("@" + ALBB_CONFIG.phoneDomain)
+        ) {
             throw new Error(
-                "Este domínio de e-mail é reservado pelo sistema."
+                "Este domínio é reservado pelo sistema."
             );
         }
 
@@ -217,63 +210,83 @@ function identifyContact(value) {
 
     if (!phone) {
         throw new Error(
-            "Introduza um número de telefone válido, com indicativo do país."
+            "Introduza um telefone válido com indicativo do país."
         );
     }
 
+    const digits = phone.replace(/\D/g, "");
+
     return {
         type: "phone",
-        authEmail: phoneToInternalEmail(phone),
+        authEmail:
+            digits + "@" + ALBB_CONFIG.phoneDomain,
         phone: phone
     };
 }
 
-
 /* =========================================
-   REGISTO DE UTILIZADOR
+   REGISTAR UTILIZADOR
 ========================================= */
 
-async function registerUser(name, contact, password, confirmation) {
-
+async function registerUser(
+    name,
+    contact,
+    password,
+    confirmation
+) {
     try {
+        if (!albbSupabase) {
+            return {
+                success: false,
+                message: "O sistema ainda está a carregar. Tente novamente."
+            };
+        }
 
         name = String(name || "").trim();
+        password = String(password || "");
+        confirmation = String(confirmation || "");
 
-        if (!name || !contact || !password) {
-            return "Preencha todos os campos.";
+        if (!name || !contact || !password || !confirmation) {
+            return {
+                success: false,
+                message: "Preencha todos os campos."
+            };
         }
 
         if (password.length < 6) {
-            return "A palavra-passe deve ter pelo menos 6 caracteres.";
+            return {
+                success: false,
+                message: "A palavra-passe deve ter pelo menos 6 caracteres."
+            };
         }
 
         if (password !== confirmation) {
-            return "As palavras-passe não coincidem.";
+            return {
+                success: false,
+                message: "As palavras-passe não coincidem."
+            };
         }
 
         const identity = identifyContact(contact);
 
-        const { data, error } = await albbSupabase.auth.signUp({
-
-            email: identity.authEmail,
-
-            password: password,
-
-            options: {
-                data: {
-                    full_name: name,
-                    phone: identity.phone,
-                    login_type: identity.type
+        const { data, error } =
+            await albbSupabase.auth.signUp({
+                email: identity.authEmail,
+                password: password,
+                options: {
+                    data: {
+                        full_name: name,
+                        phone: identity.phone,
+                        login_type: identity.type
+                    }
                 }
-            }
-
-        });
+            });
 
         if (error) {
-
             console.error("Erro de registo:", error);
 
-            const errorText = String(error.message || "").toLowerCase();
+            const errorText =
+                String(error.message || "").toLowerCase();
 
             if (
                 errorText.includes("already") ||
@@ -281,109 +294,162 @@ async function registerUser(name, contact, password, confirmation) {
                 errorText.includes("duplicate") ||
                 errorText.includes("unique")
             ) {
-                return "Este e-mail ou número já está registado.";
+                return {
+                    success: false,
+                    message: "Este e-mail ou número já está registado."
+                };
             }
 
-            return error.message;
+            return {
+                success: false,
+                message: error.message ||
+                    "Não foi possível criar a conta."
+            };
+        }
+
+        if (!data || !data.user) {
+            return {
+                success: false,
+                message: "O Supabase não confirmou a criação da conta."
+            };
         }
 
         if (!data.session) {
-            return "Conta criada, mas não foi iniciada sessão. Verifique se a confirmação de e-mail está desactivada no Supabase.";
+            return {
+                success: false,
+                message:
+                    "Conta criada, mas sem sessão iniciada. " +
+                    "Verifique se a confirmação de e-mail está desactivada no Supabase."
+            };
         }
 
         await loadCurrentUser();
 
         if (!currentUserCache) {
-            return "A conta foi criada, mas não foi possível carregar o perfil. Contacte o administrador.";
+            return {
+                success: false,
+                message:
+                    "A conta foi criada, mas o perfil não foi carregado. " +
+                    "Contacte o administrador antes de tentar novamente."
+            };
         }
 
-        return null;
+        return {
+            success: true,
+            message: "Conta criada com sucesso."
+        };
 
     } catch (error) {
-
         console.error("Erro no registo:", error);
 
-        return error.message || "Não foi possível criar a conta.";
-
+        return {
+            success: false,
+            message: error.message ||
+                "Ocorreu um erro ao criar a conta."
+        };
     }
-
 }
-
 
 /* =========================================
    LOGIN DE UTILIZADOR
 ========================================= */
 
 async function loginUser(contact, password) {
-
     try {
+        if (!albbSupabase) {
+            return {
+                success: false,
+                message: "O sistema ainda está a carregar. Tente novamente."
+            };
+        }
 
         if (!contact || !password) {
-            return "Introduza os seus dados de acesso.";
+            return {
+                success: false,
+                message: "Introduza os seus dados de acesso."
+            };
         }
 
         const identity = identifyContact(contact);
 
-        const { error } =
+        const { data, error } =
             await albbSupabase.auth.signInWithPassword({
-
                 email: identity.authEmail,
                 password: password
-
             });
 
         if (error) {
-            return "E-mail/número ou palavra-passe incorrectos.";
+            console.error("Erro de autenticação:", error);
+
+            return {
+                success: false,
+                message: "E-mail/número ou palavra-passe incorrectos."
+            };
+        }
+
+        if (!data || !data.user) {
+            return {
+                success: false,
+                message: "Não foi possível confirmar a sessão."
+            };
         }
 
         await loadCurrentUser();
 
         if (!currentUserCache) {
-
             await albbSupabase.auth.signOut();
 
-            return "Não foi possível carregar o perfil da sua conta.";
-
+            return {
+                success: false,
+                message:
+                    "A sessão foi iniciada, mas o perfil não foi encontrado."
+            };
         }
 
         if (currentUserCache.status !== "active") {
-
             await albbSupabase.auth.signOut();
 
             currentUserCache = null;
 
-            return "Esta conta está suspensa. Contacte o administrador.";
-
+            return {
+                success: false,
+                message:
+                    "Esta conta está suspensa. Contacte o administrador."
+            };
         }
 
-        return null;
+        return {
+            success: true,
+            message: "Sessão iniciada com sucesso."
+        };
 
     } catch (error) {
-
         console.error("Erro no login:", error);
 
-        return error.message || "Não foi possível iniciar sessão.";
-
+        return {
+            success: false,
+            message: error.message ||
+                "Não foi possível iniciar sessão."
+        };
     }
-
 }
-
 
 /* =========================================
    CARREGAR PERFIL DO UTILIZADOR
 ========================================= */
 
 async function loadCurrentUser() {
+    if (!albbSupabase) {
+        currentUserCache = null;
+        return null;
+    }
 
     const { data: authData, error: authError } =
         await albbSupabase.auth.getUser();
 
     if (authError || !authData.user) {
-
         currentUserCache = null;
-
         return null;
-
     }
 
     const { data: profile, error } =
@@ -391,107 +457,94 @@ async function loadCurrentUser() {
             .from("profiles")
             .select("*")
             .eq("id", authData.user.id)
-            .single();
+            .maybeSingle();
 
     if (error || !profile) {
-
         console.error("Erro ao carregar perfil:", error);
 
         currentUserCache = null;
-
         return null;
-
     }
 
     currentUserCache = {
-
         id: profile.id,
-
         name: profile.full_name || "",
-
         email: authData.user.email || "",
-
         phone: profile.phone || "",
-
         status: profile.status || "active",
-
         balance: 0,
-
         iban: ""
-
     };
 
     return currentUserCache;
-
 }
 
-
 /* =========================================
-   DADOS DO UTILIZADOR
+   OBTER UTILIZADOR ACTUAL
 ========================================= */
 
 async function getCurrentUser() {
-
     if (!currentUserCache) {
         await loadCurrentUser();
     }
 
     return currentUserCache;
-
 }
 
-
-/* PERFIL TEMPORARIAMENTE PROTEGIDO */
+/* =========================================
+   ACTUALIZAR PERFIL
+   TEMPORARIAMENTE PROTEGIDO
+========================================= */
 
 async function updateCurrentUser(changes) {
-
     if (!currentUserCache) {
         return false;
     }
 
     console.warn(
-        "Actualização de perfil ainda não activada. É necessário configurar as permissões RLS."
+        "Actualização de perfil ainda não activada. " +
+        "É necessário configurar as permissões RLS."
     );
 
     return false;
-
 }
 
-
 /* =========================================
-   CARREGAR PRODUTOS DO SUPABASE
+   CARREGAR PRODUTOS
 ========================================= */
 
 async function loadProducts() {
-
-    const { data, error } = await albbSupabase
-        .from("products")
-        .select("*")
-        .eq("active", true)
-        .order("created_at", { ascending: false });
+    const { data, error } =
+        await albbSupabase
+            .from("products")
+            .select("*")
+            .eq("active", true)
+            .order("created_at", { ascending: false });
 
     if (error) {
-
         console.error("Erro ao carregar produtos:", error);
 
         productsCache = [];
-
         return false;
-
     }
 
     productsCache = data || [];
 
     return true;
-
 }
+
+/* A PARTE 2 CONTINUA AQUI */
+
 /* =========================================
    ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V2
+   SISTEMA PRINCIPAL - SUPABASE V3
    PARTE 2 DE 2
 ========================================= */
 
-/* RENDERIZAR PRODUTOS */
+/* =========================================
+   RENDERIZAR PRODUTOS
+========================================= */
+
 function renderProducts(containerId = null) {
     const container = containerId
         ? document.getElementById(containerId)
@@ -554,11 +607,15 @@ function renderProducts(containerId = null) {
     }).join("");
 }
 
-/* ADICIONAR AO CARRINHO */
+/* =========================================
+   ADICIONAR AO CARRINHO
+========================================= */
+
 function addToCart(productId) {
     const product = productsCache.find(
-        item => String(item.id) === String(productId)
-            && item.active === true
+        item =>
+            String(item.id) === String(productId) &&
+            item.active === true
     );
 
     if (!product) {
@@ -573,7 +630,8 @@ function addToCart(productId) {
     );
 
     if (existing) {
-        existing.quantity = Number(existing.quantity || 1) + 1;
+        existing.quantity =
+            Number(existing.quantity || 1) + 1;
     } else {
         cart.push({
             id: product.id,
@@ -591,7 +649,10 @@ function addToCart(productId) {
     alert("Produto adicionado ao carrinho.");
 }
 
-/* RENDERIZAR CARRINHO */
+/* =========================================
+   RENDERIZAR CARRINHO
+========================================= */
+
 function renderCart() {
     const container = document.getElementById("cartItems");
     const totalElement = document.getElementById("cartTotal");
@@ -613,19 +674,17 @@ function renderCart() {
     let total = 0;
 
     container.innerHTML = cart.map(item => {
-        const subtotal =
-            Number(item.price || 0) *
-            Number(item.quantity || 1);
+        const quantity = Number(item.quantity || 1);
+        const price = Number(item.price || 0);
 
-        total += subtotal;
+        total += price * quantity;
 
         return `
             <div class="cart-item">
                 <div>
                     <strong>${escapeHTML(item.name)}</strong>
                     <p>
-                        ${Number(item.quantity || 1)} ×
-                        ${ALBB.money(item.price)}
+                        ${quantity} × ${ALBB.money(price)}
                     </p>
                 </div>
 
@@ -644,17 +703,25 @@ function renderCart() {
     }
 }
 
-/* REMOVER PRODUTO DO CARRINHO */
+/* =========================================
+   REMOVER PRODUTO DO CARRINHO
+========================================= */
+
 function removeCartItem(productId) {
     const cart = ALBB.cart().filter(
         item => String(item.id) !== String(productId)
     );
 
     ALBB.save("albb_user_cart", cart);
+
     renderCart();
 }
 
-/* FINALIZAR PEDIDO - AINDA NÃO LIGADO AO BACKEND */
+/* =========================================
+   FINALIZAR PEDIDO
+   AGUARDA IMPLEMENTAÇÃO DO BACKEND
+========================================= */
+
 async function createOrder() {
     if (!ALBB.requireLogin()) return;
 
@@ -664,7 +731,10 @@ async function createOrder() {
     );
 }
 
-/* HISTÓRICO DE PEDIDOS - AGUARDA IMPLEMENTAÇÃO */
+/* =========================================
+   HISTÓRICO DE PEDIDOS
+========================================= */
+
 async function renderOrders() {
     const container = document.getElementById("ordersList");
 
@@ -675,17 +745,26 @@ async function renderOrders() {
     `;
 }
 
-/* DEPÓSITOS - AGUARDA IMPLEMENTAÇÃO */
+/* =========================================
+   DEPÓSITOS
+========================================= */
+
 async function submitDeposit() {
     alert("O sistema de depósitos ainda está em implementação.");
 }
 
-/* LEVANTAMENTOS - AGUARDA IMPLEMENTAÇÃO */
+/* =========================================
+   LEVANTAMENTOS
+========================================= */
+
 async function submitWithdrawal() {
     alert("O sistema de levantamentos ainda está em implementação.");
 }
 
-/* RENDERIZAR PERFIL */
+/* =========================================
+   RENDERIZAR PERFIL
+========================================= */
+
 function renderProfile() {
     const user = ALBB.user();
 
@@ -714,7 +793,10 @@ function renderProfile() {
     }
 }
 
-/* PROTEGER TEXTO INSERIDO NO HTML */
+/* =========================================
+   PROTEGER TEXTO HTML
+========================================= */
+
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => {
         const entities = {
@@ -729,8 +811,15 @@ function escapeHTML(value) {
     });
 }
 
-/* EVENTOS DOS FORMULÁRIOS */
+/* =========================================
+   EVENTOS DOS FORMULÁRIOS
+========================================= */
+
 document.addEventListener("DOMContentLoaded", function () {
+
+    /* -------------------------------------
+       REGISTO
+    ------------------------------------- */
 
     const registerForm = document.getElementById("registerForm");
 
@@ -742,38 +831,67 @@ document.addEventListener("DOMContentLoaded", function () {
                 'button[type="submit"]'
             );
 
-            const name = document.getElementById("registerName")?.value || "";
-            const contact = document.getElementById("registerPhone")?.value || "";
-            const password = document.getElementById("registerPassword")?.value || "";
-            const confirmPassword = document.getElementById("confirmPassword")?.value || "";
-            const message = document.getElementById("registerMessage");
+            const name =
+                document.getElementById("registerName")?.value || "";
 
-            if (message) message.textContent = "";
+            const contact =
+                document.getElementById("registerPhone")?.value || "";
 
-            if (password !== confirmPassword) {
-                if (message) {
-                    message.textContent = "As palavras-passe não coincidem.";
-                }
-                return;
+            const password =
+                document.getElementById("registerPassword")?.value || "";
+
+            const confirmation =
+                document.getElementById("confirmPassword")?.value || "";
+
+            const message =
+                document.getElementById("registerMessage");
+
+            if (message) {
+                message.textContent = "";
             }
 
-            if (button) button.disabled = true;
+            if (button) {
+                button.disabled = true;
+                button.textContent = "A criar conta...";
+            }
 
-            const result = await registerUser(
-                name,
-                contact,
-                password
-            );
+            try {
+                const result = await registerUser(
+                    name,
+                    contact,
+                    password,
+                    confirmation
+                );
 
-            if (result.success) {
-                window.location.href = "perfil.html";
-            } else {
-                if (message) message.textContent = result.message;
+                if (result.success) {
+                    window.location.href = "perfil.html";
+                    return;
+                }
 
-                if (button) button.disabled = false;
+                if (message) {
+                    message.textContent = result.message;
+                }
+
+            } catch (error) {
+                console.error("Erro no formulário de registo:", error);
+
+                if (message) {
+                    message.textContent =
+                        error.message || "Não foi possível criar a conta.";
+                }
+
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = "Criar conta";
+                }
             }
         });
     }
+
+    /* -------------------------------------
+       LOGIN
+    ------------------------------------- */
 
     const loginForm = document.getElementById("loginForm");
 
@@ -785,42 +903,83 @@ document.addEventListener("DOMContentLoaded", function () {
                 'button[type="submit"]'
             );
 
-            const contact = document.getElementById("loginPhone")?.value || "";
-            const password = document.getElementById("loginPassword")?.value || "";
-            const message = document.getElementById("loginMessage");
+            const contact =
+                document.getElementById("loginPhone")?.value || "";
 
-            if (message) message.textContent = "";
+            const password =
+                document.getElementById("loginPassword")?.value || "";
 
-            if (button) button.disabled = true;
+            const message =
+                document.getElementById("loginMessage");
 
-            const result = await loginUser(contact, password);
+            if (message) {
+                message.textContent = "";
+            }
 
-            if (result.success) {
-                window.location.href = "perfil.html";
-            } else {
-                if (message) message.textContent = result.message;
+            if (button) {
+                button.disabled = true;
+                button.textContent = "A entrar...";
+            }
 
-                if (button) button.disabled = false;
+            try {
+                const result = await loginUser(
+                    contact,
+                    password
+                );
+
+                if (result.success) {
+                    window.location.href = "perfil.html";
+                    return;
+                }
+
+                if (message) {
+                    message.textContent = result.message;
+                }
+
+            } catch (error) {
+                console.error("Erro no formulário de login:", error);
+
+                if (message) {
+                    message.textContent =
+                        error.message || "Não foi possível iniciar sessão.";
+                }
+
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = "Entrar na minha conta";
+                }
             }
         });
     }
 
-    /* BOTÃO DE FINALIZAR COMPRA */
-    const checkoutButton = document.getElementById("checkoutButton");
+    /* -------------------------------------
+       FINALIZAR COMPRA
+    ------------------------------------- */
+
+    const checkoutButton =
+        document.getElementById("checkoutButton");
 
     if (checkoutButton) {
         checkoutButton.addEventListener("click", createOrder);
     }
 
-    /* BOTÕES DE TERMINAR SESSÃO */
+    /* -------------------------------------
+       TERMINAR SESSÃO
+    ------------------------------------- */
+
     document.querySelectorAll("[data-logout]").forEach(button => {
         button.addEventListener("click", function () {
             ALBB.logout();
         });
     });
 
-    /* LINK DE ENTRADA */
-    const headerLogin = document.getElementById("headerLogin");
+    /* -------------------------------------
+       ENTRAR
+    ------------------------------------- */
+
+    const headerLogin =
+        document.getElementById("headerLogin");
 
     if (headerLogin) {
         headerLogin.addEventListener("click", function () {
@@ -828,8 +987,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* ÁREA DE CONTA */
-    const accountPromo = document.getElementById("accountPromo");
+    /* -------------------------------------
+       ÁREA DE CONTA
+    ------------------------------------- */
+
+    const accountPromo =
+        document.getElementById("accountPromo");
 
     if (accountPromo) {
         accountPromo.addEventListener("click", function () {
@@ -839,49 +1002,34 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* ACTUALIZAR CARRINHO */
-    renderCart();
+    /* -------------------------------------
+       INICIALIZAR A PLATAFORMA
+    ------------------------------------- */
 
-});out = document.getElementById("checkoutButton");
+    initializeALBB()
+        .then(() => {
+            console.log("ALBB REEVENDAS inicializado com sucesso.");
+        })
+        .catch(error => {
+            console.error("Falha ao iniciar ALBB REEVENDAS:", error);
 
-        if (checkout) {
-            checkout.addEventListener("click", createOrder);
-        }
+            const registerMessage =
+                document.getElementById("registerMessage");
 
-        const logout = document.getElementById("logoutButton");
+            const loginMessage =
+                document.getElementById("loginMessage");
 
-        if (logout) {
-            logout.addEventListener("click", () => ALBB.logout());
-        }
+            const errorMessage =
+                "Não foi possível ligar ao sistema. " +
+                "Verifique a ligação à internet e tente novamente.";
 
-        const headerLogin = document.getElementById("headerLogin");
+            if (registerMessage) {
+                registerMessage.textContent = errorMessage;
+            }
 
-        if (headerLogin && currentUserCache) {
-            headerLogin.textContent = "Minha conta";
-            headerLogin.href = "perfil.html";
-        }
-
-        const accountPromo = document.getElementById("accountPromo");
-
-        if (accountPromo && currentUserCache) {
-            accountPromo.style.display = "none";
-        }
-
-        console.log("ALBB REEVENDAS: Supabase V1 iniciado.");
-
-    } catch (error) {
-
-        console.error("Erro ao iniciar ALBB REEVENDAS:", error);
-
-        const message =
-            document.getElementById("loginMessage") ||
-            document.getElementById("registerMessage");
-
-        if (message) {
-            message.textContent =
-                "Erro de ligação. Actualize a página e tente novamente.";
-        }
-
-    }
+            if (loginMessage) {
+                loginMessage.textContent = errorMessage;
+            }
+        });
 
 });
