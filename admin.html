@@ -3,13 +3,15 @@
 <html lang="pt">
 <head>
   <style>
-  body.admin-page {
-    visibility: hidden;
-  }
+    body.admin-page {
+      visibility: hidden;
+    }
   </style>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
+
   <title>ADM | ALBB REEVENDAS</title>
 
   <link rel="stylesheet" href="./admin.css?v=4">
@@ -90,13 +92,19 @@
     </nav>
 
     <div class="sidebar-bottom">
-      <a href="../index.html" class="back-link">← Voltar ao site</a>
+
+      <a href="./index.html" class="back-link">
+        ← Voltar ao site
+      </a>
+
       <button id="logoutButton" class="logout-button">
         Terminar sessão
       </button>
+
     </div>
 
   </aside>
+
 
   <main class="admin-main">
 
@@ -112,6 +120,7 @@
       <span class="admin-status">● ADMINISTRAÇÃO</span>
 
     </header>
+
 
     <div class="admin-content">
 
@@ -165,15 +174,25 @@
         </div>
 
         <div class="panel">
+
           <h3>Estado da plataforma</h3>
-          <p>O painel administrativo está em modo de demonstração.</p>
+
+          <p>
+            O Dashboard está a ser integrado com os dados reais
+            da plataforma através do Supabase.
+          </p>
+
           <div class="notice">
-            A gestão de utilizadores, operações financeiras e saldos
-            será activada após a integração segura com Supabase.
+            Os indicadores serão actualizados a partir dos registos
+            reais de produtos, utilizadores e vendas concluídas.
+            As áreas financeiras ainda em configuração não apresentarão
+            valores fictícios.
           </div>
+
         </div>
 
       </section>
+
 
       <!-- PRODUTOS -->
 
@@ -201,8 +220,14 @@
 
               <label>
                 Preço em AOA
-                <input id="productPrice" type="number"
-                  min="120" max="200000" required>
+                <input
+                  id="productPrice"
+                  type="number"
+                  min="120"
+                  max="200000000"
+                  step="0.01"
+                  required
+                >
               </label>
 
               <label class="full-width">
@@ -217,11 +242,19 @@
 
               <label>
                 Imagem
-                <input id="productImage" type="file" accept="image/*">
+                <input
+                  id="productImage"
+                  type="file"
+                  accept="image/*"
+                >
               </label>
 
               <label class="checkbox-label">
-                <input id="productActive" type="checkbox" checked>
+                <input
+                  id="productActive"
+                  type="checkbox"
+                  checked
+                >
                 Produto activo
               </label>
 
@@ -230,13 +263,19 @@
             <div id="imagePreview" class="image-preview"></div>
 
             <div class="form-actions">
+
               <button type="submit" class="primary-btn" id="saveBtn">
                 Guardar produto
               </button>
 
-              <button type="button" class="secondary-btn" id="cancelEdit">
+              <button
+                type="button"
+                class="secondary-btn"
+                id="cancelEdit"
+              >
                 Limpar
               </button>
+
             </div>
 
             <p id="formMessage" class="form-message"></p>
@@ -245,12 +284,18 @@
 
         </div>
 
+
         <div class="panel">
 
           <div class="panel-heading">
             <h3>Produtos cadastrados</h3>
-            <input id="searchProducts" type="search"
-              class="search-input" placeholder="Pesquisar produto">
+
+            <input
+              id="searchProducts"
+              type="search"
+              class="search-input"
+              placeholder="Pesquisar produto"
+            >
           </div>
 
           <div id="adminProducts" class="products-grid">
@@ -260,6 +305,7 @@
         </div>
 
       </section>
+
 
       <!-- UTILIZADORES -->
 
@@ -271,14 +317,17 @@
         </div>
 
         <div class="panel">
+
           <div class="notice">
             Esta área permitirá consultar utilizadores, pesquisar
             contas, verificar saldos e gerir o estado das contas.
-            A ligação à base de dados está pendente.
+            A ligação à gestão de utilizadores está em configuração.
           </div>
+
         </div>
 
       </section>
+
 
       <!-- COMPRAS E VENDAS -->
 
@@ -290,13 +339,16 @@
         </div>
 
         <div class="panel">
+
           <div class="notice">
             O histórico de compras e revendas será apresentado
             após a integração com Supabase.
           </div>
+
         </div>
 
       </section>
+
 
       <!-- DEPÓSITOS -->
 
@@ -308,13 +360,16 @@
         </div>
 
         <div class="panel">
+
           <div class="notice">
             Os comprovativos e pedidos de depósito serão apresentados
             nesta área quando a base de dados estiver ligada.
           </div>
+
         </div>
 
       </section>
+
 
       <!-- LEVANTAMENTOS -->
 
@@ -326,14 +381,17 @@
         </div>
 
         <div class="panel">
+
           <div class="notice">
             Os pedidos serão apresentados com valores, dados de destino
             e estado de processamento. Não serão exigidos depósitos
             adicionais para libertar o saldo dos clientes.
           </div>
+
         </div>
 
       </section>
+
 
       <!-- COMISSÕES -->
 
@@ -345,12 +403,19 @@
         </div>
 
         <div class="panel">
+
           <h3>Comissão de revenda pública</h3>
+
           <strong class="commission-value">0,50%</strong>
-          <p>Calculada sobre o valor efectivo da revenda concluída.</p>
+
+          <p>
+            Calculada sobre o valor efectivo da revenda concluída.
+          </p>
+
         </div>
 
       </section>
+
 
       <!-- OFERTAS -->
 
@@ -362,13 +427,16 @@
         </div>
 
         <div class="panel">
+
           <div class="notice">
             As condições, valores, prazos e riscos de cada oferta
             deverão ser apresentados de forma transparente.
           </div>
+
         </div>
 
       </section>
+
 
       <!-- RELATÓRIOS -->
 
@@ -380,13 +448,16 @@
         </div>
 
         <div class="panel">
+
           <div class="notice">
             Os relatórios serão disponibilizados após a integração
             com os dados reais da plataforma.
           </div>
+
         </div>
 
       </section>
+
 
       <!-- CONFIGURAÇÕES -->
 
@@ -416,12 +487,12 @@
 
           <div class="settings-row">
             <span>Base de dados</span>
-            <strong class="warning-text">Pendente</strong>
+            <strong class="warning-text">Supabase ligado</strong>
           </div>
 
           <div class="settings-row">
             <span>Autenticação ADM</span>
-            <strong class="warning-text">Pendente</strong>
+            <strong class="warning-text">Protegida</strong>
           </div>
 
         </div>
@@ -429,6 +500,7 @@
       </section>
 
     </div>
+
 
     <footer class="admin-footer">
       ALBB REEVENDAS © 2026 — Administração
@@ -438,9 +510,25 @@
 
 </div>
 
+
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
+
+<!-- BIBLIOTECA SUPABASE -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- PROTECÇÃO DO PAINEL ADM -->
+
 <script src="./admin-guard.js?v=1"></script>
-<script src="./admin.js?v=8"></script></body>
+
+<!-- MÓDULO DO DASHBOARD -->
+
+<script src="./admin-dashboard.js?v=1"></script>
+
+<!-- COORDENAÇÃO DO PAINEL -->
+
+<script src="./admin.js?v=8"></script>
+
+</body>
 </html>
