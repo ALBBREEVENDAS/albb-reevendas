@@ -44,7 +44,6 @@
 
 </header>
 
-
 <!-- CONTEÚDO PRINCIPAL -->
 <main class="page" id="pedidos">
 
@@ -61,7 +60,6 @@
         </p>
 
     </section>
-
 
     <!-- COMPRAS E REVENDAS -->
     <section class="panel">
@@ -85,7 +83,6 @@
 
     </section>
 
-
     <!-- HISTÓRICO DE DEPÓSITOS -->
     <section class="panel">
 
@@ -107,7 +104,6 @@
         </div>
 
     </section>
-
 
     <!-- HISTÓRICO DE LEVANTAMENTOS -->
     <section class="panel">
@@ -131,25 +127,21 @@
 
     </section>
 
-
     <!-- INFORMAÇÃO -->
     <section class="notice">
 
         <div class="notice-icon">ⓘ</div>
 
         <div>
-
             <strong>Informação sobre as operações</strong>
 
             <p>
                 Consulte regularmente esta área para acompanhar
                 o estado das suas compras, depósitos e levantamentos.
             </p>
-
         </div>
 
     </section>
-
 
     <!-- RODAPÉ -->
     <footer class="footer">
@@ -183,7 +175,6 @@
 
 </main>
 
-
 <!-- NAVEGAÇÃO INFERIOR -->
 <nav class="bottom-nav" aria-label="Navegação principal">
 
@@ -214,107 +205,114 @@
 
 </nav>
 
-
 <!-- JAVASCRIPT PRINCIPAL -->
-<script src="./app.js?v=4"></script>
+<script src="./app.js?v=5"></script>
 
-
-<!-- CARREGAMENTO DO HISTÓRICO -->
+<!-- A PARTE 2 CONTINUA AQUI -->
+    
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async function () {
 
-    if (!ALBB.requireLogin()) return;
+    const ordersList = document.getElementById("ordersList");
+    const depositsList = document.getElementById("depositsList");
+    const withdrawalsList = document.getElementById("withdrawalsList");
 
-    function showList(id, items, type) {
-
-        const container = document.getElementById(id);
-
+    function showMessage(container, title, description) {
         if (!container) return;
 
-        if (!items || !items.length) {
+        container.innerHTML = `
+            <div class="empty-products">
+                <strong>${escapeHTML(title)}</strong>
+                <p>${escapeHTML(description)}</p>
+            </div>
+        `;
+    }
 
-            container.innerHTML = `
-                <div class="empty-products">
-                    <div class="empty-icon">▤</div>
-                    <strong>Nenhuma operação encontrada</strong>
-                    <p>Ainda não existem operações registadas nesta área.</p>
-                </div>
-            `;
+    try {
 
+        /*
+         * IMPORTANTE:
+         * Primeiro inicializar o Supabase.
+         * Só depois verificar a sessão do cliente.
+         */
+
+        const initialized = await initializeALBB();
+
+        if (!initialized) {
+            throw new Error("Não foi possível inicializar a plataforma.");
+        }
+
+        // Recuperar o utilizador autenticado no Supabase
+        const user = await getCurrentUser();
+
+        if (!user) {
+            window.location.replace("login.html");
             return;
         }
 
-        container.innerHTML = items.map(item => {
+        // Impedir acesso a contas suspensas
+        if (user.status !== "active") {
+            await ALBB.logout();
+            return;
+        }
 
-            const date = new Date(item.date).toLocaleString("pt-AO");
+        // Actualizar atalhos do cabeçalho
+        const headerLogin = document.getElementById("headerLogin");
 
-            let description = "";
+        if (headerLogin) {
+            headerLogin.textContent = "Minha conta";
+            headerLogin.href = "perfil.html";
+        }
 
-            if (type === "order") {
+        const profileShortcut = document.getElementById("profileShortcut");
 
-                description = `
-                    <p>Pedido: ${escapeHTML(item.id)}</p>
-                    <p>Valor: ${ALBB.money(item.total)}</p>
-                `;
+        if (profileShortcut) {
+            profileShortcut.style.display = "inline-flex";
+        }
 
-            }
+        // Consultar compras reais no Supabase
+        await renderOrders();
 
-            if (type === "deposit") {
+        // Depósitos ainda não implementados
+        showMessage(
+            depositsList,
+            "Histórico de depósitos",
+            "Esta funcionalidade ainda está em configuração."
+        );
 
-                description = `
-                    <p>Depósito: ${ALBB.money(item.amount)}</p>
-                    <p>Referência: ${escapeHTML(item.id)}</p>
-                `;
+        // Levantamentos ainda não implementados
+        showMessage(
+            withdrawalsList,
+            "Histórico de levantamentos",
+            "Esta funcionalidade ainda está em configuração."
+        );
 
-            }
+    } catch (error) {
 
-            if (type === "withdrawal") {
+        console.error(
+            "Erro ao carregar os pedidos:",
+            error
+        );
 
-                description = `
-                    <p>Levantamento: ${ALBB.money(item.amount)}</p>
-                    <p>Destino: ${escapeHTML(item.iban)}</p>
-                `;
+        showMessage(
+            ordersList,
+            "Não foi possível carregar os pedidos",
+            "Verifique a ligação à internet e tente novamente."
+        );
 
-            }
+        showMessage(
+            depositsList,
+            "Não foi possível carregar o histórico",
+            "Tente novamente mais tarde."
+        );
 
-            return `
-                <article class="order-card">
-
-                    ${description}
-
-                    <p>Data: ${escapeHTML(date)}</p>
-
-                    <span class="order-status">
-                        ${escapeHTML(item.status)}
-                    </span>
-
-                </article>
-            `;
-
-        }).join("");
+        showMessage(
+            withdrawalsList,
+            "Não foi possível carregar o histórico",
+            "Tente novamente mais tarde."
+        );
 
     }
-
-
-    showList(
-        "ordersList",
-        ALBB.orders(),
-        "order"
-    );
-
-
-    showList(
-        "depositsList",
-        ALBB.get(ALBB.keys.deposits, []),
-        "deposit"
-    );
-
-
-    showList(
-        "withdrawalsList",
-        ALBB.get(ALBB.keys.withdrawals, []),
-        "withdrawal"
-    );
 
 });
 </script>
