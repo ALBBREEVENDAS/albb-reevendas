@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="theme-color" content="#172b4d">
     <meta name="description" content="Gira os seus dados pessoais, saldo e operações na ALBB REEVENDAS.">
 
@@ -15,7 +14,6 @@
 
 <body>
 
-<!-- CABEÇALHO -->
 <header class="topbar">
 
     <a href="index.html" class="brand">
@@ -33,10 +31,7 @@
             Entrar
         </a>
 
-        <a href="perfil.html"
-           class="icon-btn"
-           id="profileShortcut"
-           aria-label="Minha conta">
+        <a href="perfil.html" class="icon-btn" id="profileShortcut" aria-label="Minha conta">
             ♙
         </a>
 
@@ -45,10 +40,8 @@
 </header>
 
 
-<!-- CONTEÚDO PRINCIPAL -->
 <main class="page" id="perfil">
 
-    <!-- TÍTULO -->
     <section class="page-heading">
 
         <p class="eyebrow">ÁREA DO CLIENTE</p>
@@ -64,6 +57,7 @@
 
 
     <!-- SALDO -->
+
     <section class="balance-card">
 
         <div class="balance-heading">
@@ -98,6 +92,7 @@
 
 
     <!-- DADOS PESSOAIS -->
+
     <section class="panel">
 
         <div class="section-head">
@@ -109,7 +104,12 @@
 
         <div class="settings-row">
             <span>Nome completo</span>
-            <strong id="profileName">—</strong>
+            <strong id="profileName">A carregar...</strong>
+        </div>
+
+        <div class="settings-row">
+            <span>E-mail</span>
+            <strong id="profileEmail">—</strong>
         </div>
 
         <div class="settings-row">
@@ -126,6 +126,7 @@
 
 
     <!-- DADOS BANCÁRIOS -->
+
     <section class="panel">
 
         <div class="section-head">
@@ -142,9 +143,7 @@
 
         <form id="ibanForm">
 
-            <label for="ibanInput">
-                IBAN
-            </label>
+            <label for="ibanInput">IBAN</label>
 
             <input
                 type="text"
@@ -167,6 +166,7 @@
 
 
     <!-- DEPÓSITO -->
+
     <section class="panel" id="depositSection">
 
         <div class="section-head">
@@ -220,6 +220,7 @@
 
 
     <!-- LEVANTAMENTO -->
+
     <section class="panel" id="withdrawSection">
 
         <div class="section-head">
@@ -262,6 +263,7 @@
 
 
     <!-- REFERÊNCIAS -->
+
     <section class="panel">
 
         <div class="section-head">
@@ -309,6 +311,7 @@
 
 
     <!-- HISTÓRICO -->
+
     <section class="panel">
 
         <div class="section-head">
@@ -330,6 +333,7 @@
 
 
     <!-- TERMINAR SESSÃO -->
+
     <section class="panel">
 
         <h2>Terminar sessão</h2>
@@ -338,7 +342,10 @@
             Saia da sua conta quando terminar de utilizar a plataforma.
         </p>
 
-        <button type="button" id="logoutButton" class="btn btn-outline">
+        <button
+            type="button"
+            id="logoutButton"
+            class="btn btn-outline">
             Sair da minha conta
         </button>
 
@@ -346,6 +353,7 @@
 
 
     <!-- RODAPÉ -->
+
     <footer class="footer">
 
         <div class="footer-brand">
@@ -379,6 +387,7 @@
 
 
 <!-- NAVEGAÇÃO INFERIOR -->
+
 <nav class="bottom-nav" aria-label="Navegação principal">
 
     <a href="index.html" class="nav-item">
@@ -410,25 +419,87 @@
 
 
 <!-- APLICAÇÃO PRINCIPAL -->
-<script src="./app.js?v=4"></script>
+
+<script src="./app.js?v=7"></script>
 
 
-<!-- FUNÇÕES DO PERFIL -->
+<!-- CONTROLO DO PERFIL -->
+
 <script>
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async function () {
 
-    if (!ALBB.requireLogin()) return;
+    const profileName =
+        document.getElementById("profileName");
 
-    renderProfile();
+    try {
+
+        // AGUARDAR INICIALIZAÇÃO DO SUPABASE
+
+        await initializeALBB();
+
+        // VERIFICAR SESSÃO
+
+        const user = await getCurrentUser();
+
+        if (!user) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        // MOSTRAR DADOS
+
+        renderProfile();
+
+        profileName.textContent =
+            user.name || "Não informado";
+
+        document.getElementById("profileEmail").textContent =
+            user.email || "Não informado";
+
+        document.getElementById("profilePhone").textContent =
+            user.phone || "Não informado";
+
+        document.getElementById("profileIBAN").textContent =
+            user.iban || "Não registado";
+
+        document.getElementById("profileBalance").textContent =
+            ALBB.money(user.balance || 0);
+
+        document.getElementById("headerLogin").textContent =
+            "Minha conta";
+
+        // LINK DE REFERÊNCIA (APENAS IDENTIFICADOR)
+
+        document.getElementById("referralLink").value =
+            window.location.origin +
+            window.location.pathname.replace(/[^/]*$/, "") +
+            "registo.html?ref=" + encodeURIComponent(user.id);
+
+    } catch (error) {
+
+        console.error("Erro ao carregar perfil:", error);
+
+        profileName.textContent =
+            "Não foi possível carregar o perfil.";
+
+    }
 
 
-    // =====================================
+    // TERMINAR SESSÃO
+
+    document.getElementById("logoutButton")
+        .addEventListener("click", async function () {
+
+            await ALBB.logout();
+
+        });
+
+
     // GUARDAR IBAN
-    // =====================================
 
     document.getElementById("ibanForm")
-        .addEventListener("submit", event => {
+        .addEventListener("submit", function (event) {
 
             event.preventDefault();
 
@@ -438,178 +509,110 @@ document.addEventListener("DOMContentLoaded", () => {
                 .replace(/\s/g, "")
                 .toUpperCase();
 
-            const message = document.getElementById("ibanMessage");
+            const output =
+                document.getElementById("ibanMessage");
 
             if (!/^[A-Z0-9]{21}$/.test(iban)) {
 
-                message.textContent =
+                output.textContent =
                     "Introduza um IBAN com 21 caracteres.";
 
-                message.className = "form-message error";
+                output.className =
+                    "form-message error";
 
                 return;
+
             }
 
-            updateCurrentUser({ iban });
+            output.textContent =
+                "A gravação do IBAN ainda não está activada.";
 
-            message.textContent =
-                "IBAN guardado nesta demonstração.";
-
-            message.className = "form-message success";
-
-            renderProfile();
+            output.className =
+                "form-message error";
 
         });
 
 
-    // =====================================
-    // SOLICITAR DEPÓSITO
-    // =====================================
+    // DEPÓSITO
 
     document.getElementById("depositForm")
-        .addEventListener("submit", event => {
+        .addEventListener("submit", function (event) {
 
             event.preventDefault();
 
-            const amount = document
-                .getElementById("depositAmount")
-                .value;
+            const output =
+                document.getElementById("depositMessage");
 
-            const file = document
-                .getElementById("depositProof")
-                .files[0];
+            output.textContent =
+                "O sistema de depósitos ainda está em configuração.";
 
-            const message = document
-                .getElementById("depositMessage");
-
-            if (!file) {
-
-                message.textContent =
-                    "Seleccione o comprovativo.";
-
-                message.className = "form-message error";
-
-                return;
-            }
-
-            if (file.size > 2 * 1024 * 1024) {
-
-                message.textContent =
-                    "O ficheiro deve ter no máximo 2 MB.";
-
-                message.className = "form-message error";
-
-                return;
-            }
-
-            const reader = new FileReader();
-
-            reader.onload = () => {
-
-                const error = submitDeposit(
-                    amount,
-                    reader.result
-                );
-
-                message.textContent = error ||
-                    "Pedido registado em modo de demonstração.";
-
-                message.className = error
-                    ? "form-message error"
-                    : "form-message success";
-
-                if (!error) {
-                    event.target.reset();
-                }
-
-            };
-
-            reader.onerror = () => {
-
-                message.textContent =
-                    "Não foi possível ler o comprovativo.";
-
-                message.className = "form-message error";
-
-            };
-
-            reader.readAsDataURL(file);
+            output.className =
+                "form-message error";
 
         });
 
 
-    // =====================================
-    // SOLICITAR LEVANTAMENTO
-    // =====================================
+    // LEVANTAMENTO
 
     document.getElementById("withdrawForm")
-        .addEventListener("submit", event => {
+        .addEventListener("submit", function (event) {
 
             event.preventDefault();
 
-            const amount = document
-                .getElementById("withdrawAmount")
-                .value;
+            const output =
+                document.getElementById("withdrawMessage");
 
-            const message = document
-                .getElementById("withdrawMessage");
+            output.textContent =
+                "O sistema de levantamentos ainda está em configuração.";
 
-            const error = submitWithdrawal(amount);
-
-            message.textContent = error ||
-                "Pedido registado e aguardando análise.";
-
-            message.className = error
-                ? "form-message error"
-                : "form-message success";
-
-            if (!error) {
-                event.target.reset();
-            }
+            output.className =
+                "form-message error";
 
         });
 
 
-    // =====================================
-    // COPIAR LINK DE REFERÊNCIA
-    // =====================================
+    // COPIAR REFERÊNCIA
 
     document.getElementById("copyReferral")
-        .addEventListener("click", async () => {
+        .addEventListener("click", async function () {
 
-            const input = document
-                .getElementById("referralLink");
+            const input =
+                document.getElementById("referralLink");
 
-            const message = document
-                .getElementById("referralMessage");
+            const output =
+                document.getElementById("referralMessage");
 
             if (!input.value) {
 
-                message.textContent =
-                    "O link de referência ainda não está disponível.";
+                output.textContent =
+                    "Link de referência ainda indisponível.";
 
-                message.className = "form-message error";
+                output.className =
+                    "form-message error";
 
                 return;
+
             }
 
             try {
 
                 await navigator.clipboard.writeText(input.value);
 
-                message.textContent = "Link copiado.";
+                output.textContent = "Link copiado.";
 
-                message.className = "form-message success";
+                output.className =
+                    "form-message success";
 
-            } catch {
+            } catch (error) {
 
                 input.focus();
                 input.select();
 
-                message.textContent =
-                    "Seleccione e copie o link manualmente.";
+                output.textContent =
+                    "Copie o link manualmente.";
 
-                message.className = "form-message error";
+                output.className =
+                    "form-message error";
 
             }
 
