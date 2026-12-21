@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -159,7 +158,7 @@
       margin-bottom:18px;
     }
 
-    input, select {
+    input, select, textarea {
       width:100%;
       padding:13px;
       border:1px solid var(--border);
@@ -168,9 +167,10 @@
       color:var(--text);
       font-size:14px;
       outline:none;
+      font-family:Arial,sans-serif;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       border-color:var(--blue);
     }
 
@@ -182,7 +182,7 @@
     table {
       width:100%;
       border-collapse:collapse;
-      min-width:650px;
+      min-width:900px;
     }
 
     th, td {
@@ -216,6 +216,30 @@
       color:var(--red);
     }
 
+    .balance {
+      font-weight:bold;
+      white-space:nowrap;
+    }
+
+    .action-btn {
+      border:0;
+      background:var(--blue);
+      color:white;
+      padding:9px 12px;
+      border-radius:7px;
+      cursor:pointer;
+      font-size:12px;
+      font-weight:bold;
+      white-space:nowrap;
+    }
+
+    .action-btn:disabled,
+    .primary-btn:disabled,
+    .secondary-btn:disabled {
+      opacity:.5;
+      cursor:not-allowed;
+    }
+
     .empty {
       text-align:center;
       padding:30px 12px;
@@ -230,12 +254,179 @@
       padding:25px 10px;
     }
 
+    /* JANELA DE GESTÃO */
+
+    .modal {
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:1000;
+      background:rgba(16,24,39,.65);
+      padding:18px;
+      overflow-y:auto;
+    }
+
+    .modal.open {
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    .modal-content {
+      background:white;
+      width:100%;
+      max-width:650px;
+      margin:auto;
+      padding:22px;
+      border-radius:14px;
+    }
+
+    .modal-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .modal-header h2 {
+      margin:0;
+      font-size:19px;
+    }
+
+    .close-btn {
+      border:0;
+      background:#f0f2f6;
+      color:var(--text);
+      width:36px;
+      height:36px;
+      border-radius:8px;
+      font-size:20px;
+      cursor:pointer;
+    }
+
+    .user-details {
+      background:#f8f9fc;
+      border:1px solid var(--border);
+      padding:15px;
+      border-radius:10px;
+      margin-bottom:20px;
+      line-height:1.8;
+      font-size:13px;
+    }
+
+    .current-balance {
+      background:var(--blue-light);
+      padding:17px;
+      border-radius:10px;
+      margin-bottom:20px;
+    }
+
+    .current-balance span {
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:7px;
+    }
+
+    .current-balance strong {
+      font-size:24px;
+      color:var(--blue);
+    }
+
+    .form-section {
+      border-top:1px solid var(--border);
+      padding-top:18px;
+      margin-top:18px;
+    }
+
+    .form-section h3 {
+      margin:0 0 14px;
+      font-size:16px;
+    }
+
+    .field {
+      margin-bottom:13px;
+    }
+
+    .field label {
+      display:block;
+      font-size:13px;
+      font-weight:bold;
+      margin-bottom:7px;
+    }
+
+    .form-actions {
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .danger-btn {
+      border:0;
+      padding:12px 15px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:bold;
+      font-size:13px;
+    }
+
+    .primary-btn {
+      background:var(--blue);
+      color:white;
+    }
+
+    .secondary-btn {
+      background:#edf0f5;
+      color:var(--text);
+    }
+
+    .danger-btn {
+      background:#ffebeb;
+      color:var(--red);
+    }
+
+    .message {
+      display:none;
+      padding:12px;
+      border-radius:8px;
+      font-size:13px;
+      margin-top:12px;
+      line-height:1.5;
+    }
+
+    .message.show { display:block; }
+
+    .message.error {
+      background:#ffebeb;
+      color:var(--red);
+    }
+
+    .message.success {
+      background:#e5f7ef;
+      color:var(--green);
+    }
+
+    .history-table {
+      min-width:520px;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding:11px 9px;
+      font-size:12px;
+    }
+
     @media(max-width:700px) {
       .container { width:92%; }
       .stats { grid-template-columns:1fr 1fr; }
       .filters { grid-template-columns:1fr; }
       h1 { font-size:22px; }
       .panel { padding:14px; }
+      .modal-content { padding:16px; }
     }
 
     @media(max-width:380px) {
@@ -257,21 +448,21 @@
   <main class="container">
 
     <div class="top-actions">
-      <a class="back" href="./admin-painel.html">← Voltar ao painel</a>
+      <a class="back" href="./admin.html">← Voltar ao painel</a>
     </div>
 
     <div style="margin-bottom:22px;">
       <h1>Gestão de utilizadores</h1>
       <p class="subtitle">
-        Consulta e acompanha as contas registadas na plataforma.
+        Consulta, acompanha e gere as contas registadas na plataforma.
       </p>
     </div>
 
     <div class="notice">
-      <strong>INTEGRAÇÃO PENDENTE:</strong>
-      Esta página ainda não consulta os utilizadores reais.
-      A ligação ao Supabase será feita depois de definirmos a estrutura
-      das tabelas e as permissões de segurança.
+      <strong>GESTÃO ADMINISTRATIVA:</strong>
+      Consulte os utilizadores, acompanhe os saldos e faça ajustes
+      financeiros autorizados. Todas as alterações de saldo ficam
+      registadas no histórico.
     </div>
 
     <section class="stats">
@@ -315,20 +506,24 @@
               <th>UTILIZADOR</th>
               <th>E-MAIL</th>
               <th>TELEFONE</th>
+              <th>SALDO</th>
               <th>ESTADO</th>
               <th>REGISTO</th>
+              <th>ACÇÕES</th>
             </tr>
           </thead>
 
           <tbody id="usersTable">
             <tr>
-              <td colspan="5" class="empty">
-                Aguardando integração com o Supabase.
+              <td colspan="7" class="empty">
+                A carregar utilizadores...
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <div id="pageMessage" class="message"></div>
     </section>
 
     <div class="footer">
@@ -337,24 +532,198 @@
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- JANELA DE GESTÃO INDIVIDUAL -->
+
+  <div class="modal" id="userModal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h2>Gestão da conta</h2>
+        <button class="close-btn" id="closeUserModal" type="button">×</button>
+      </div>
+
+      <div class="user-details" id="userDetails">
+        Seleccione um utilizador.
+      </div>
+
+      <div class="current-balance">
+        <span>Saldo actual da carteira</span>
+        <strong id="modalBalance">0,00 AOA</strong>
+      </div>
+
+      <div class="form-section">
+        <h3>Ajustar saldo</h3>
+
+        <div class="field">
+          <label for="balanceOperation">Tipo de operação</label>
+          <select id="balanceOperation">
+            <option value="credit">Adicionar saldo</option>
+            <option value="debit">Retirar saldo</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="balanceAmount">Valor (AOA)</label>
+          <input
+            type="number"
+            id="balanceAmount"
+            min="0.01"
+            step="0.01"
+            placeholder="Ex.: 5000"
+          >
+        </div>
+
+        <div class="field">
+          <label for="balanceReason">Justificação obrigatória</label>
+          <textarea
+            id="balanceReason"
+            rows="3"
+            maxlength="500"
+            placeholder="Indique o motivo deste ajuste..."
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="primary-btn" id="saveBalanceBtn" type="button">
+            Confirmar ajuste
+          </button>
+        </div>
+
+        <div id="balanceMessage" class="message"></div>
+      </div>
+
+      <div class="form-section">
+        <h3>Estado da conta</h3>
+
+        <div class="form-actions">
+          <button class="secondary-btn" id="toggleStatusBtn" type="button">
+            Alterar estado
+          </button>
+        </div>
+
+        <div id="statusMessage" class="message"></div>
+      </div>
+
+      <div class="form-section">
+        <h3>Histórico financeiro</h3>
+
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>DATA</th>
+                <th>TIPO</th>
+                <th>VALOR</th>
+                <th>DESCRIÇÃO</th>
+              </tr>
+            </thead>
+
+            <tbody id="historyTable">
+              <tr>
+                <td colspan="4" class="empty">
+                  Aguardando consulta.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- A PARTE 2 CONTINUA AQUI -->  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./admin-guard.js?v=1"></script>
 
   <script>
     "use strict";
 
-    // Estrutura preparada para receber dados do Supabase.
-    // Não existem utilizadores fictícios nesta demonstração.
-
-    const users = [];
+    let supabaseClient = null;
+    let users = [];
+    let selectedUser = null;
 
     const searchInput = document.getElementById("searchUsers");
     const filterStatus = document.getElementById("filterStatus");
     const usersTable = document.getElementById("usersTable");
 
+    const userModal = document.getElementById("userModal");
+    const userDetails = document.getElementById("userDetails");
+    const modalBalance = document.getElementById("modalBalance");
+
+    const balanceOperation = document.getElementById("balanceOperation");
+    const balanceAmount = document.getElementById("balanceAmount");
+    const balanceReason = document.getElementById("balanceReason");
+
+    const saveBalanceBtn = document.getElementById("saveBalanceBtn");
+    const toggleStatusBtn = document.getElementById("toggleStatusBtn");
+
+    function formatMoney(value) {
+      return Number(value || 0).toLocaleString("pt-AO", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " AOA";
+    }
+
+    function formatDate(value) {
+      if (!value) return "—";
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) return "—";
+
+      return date.toLocaleDateString("pt-AO");
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function showMessage(element, message, type) {
+      element.textContent = message;
+      element.className = "message show " + type;
+    }
+
+    function clearMessage(element) {
+      element.textContent = "";
+      element.className = "message";
+    }
+
+    function setLoading(message) {
+      usersTable.innerHTML = "";
+
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      cell.colSpan = 7;
+      cell.className = "empty";
+      cell.textContent = message;
+
+      row.appendChild(cell);
+      usersTable.appendChild(row);
+    }
+
+    async function getAdminClient() {
+      if (!window.albbAdminReady) {
+        throw new Error("Protecção administrativa não inicializada.");
+      }
+
+      const client = await window.albbAdminReady;
+
+      if (!client) {
+        throw new Error("Sessão administrativa não autorizada.");
+      }
+
+      return client;
+    }
+
     function updateStatistics() {
-      document.getElementById("totalUsers").textContent =
-        users.length;
+      document.getElementById("totalUsers").textContent = users.length;
 
       document.getElementById("activeUsers").textContent =
         users.filter(user => user.status === "active").length;
@@ -363,15 +732,71 @@
         users.filter(user => user.status === "suspended").length;
     }
 
+    async function loadUsers() {
+      setLoading("A carregar utilizadores...");
+
+      try {
+        supabaseClient = await getAdminClient();
+
+        const { data: profiles, error: profilesError } =
+          await supabaseClient
+            .from("profiles")
+            .select("id, full_name, email, phone, status, created_at")
+            .order("created_at", { ascending: false });
+
+        if (profilesError) throw profilesError;
+
+        const { data: wallets, error: walletsError } =
+          await supabaseClient
+            .from("wallets")
+            .select("user_id, balance");
+
+        if (walletsError) throw walletsError;
+
+        const walletMap = new Map(
+          (wallets || []).map(wallet => [
+            wallet.user_id,
+            Number(wallet.balance || 0)
+          ])
+        );
+
+        users = (profiles || []).map(profile => ({
+          id: profile.id,
+          name: profile.full_name || "Sem nome",
+          email: profile.email || "—",
+          phone: profile.phone || "—",
+          status: profile.status,
+          created_at: profile.created_at,
+          balance: walletMap.get(profile.id) || 0
+        }));
+
+        updateStatistics();
+        renderUsers();
+
+        clearMessage(document.getElementById("pageMessage"));
+
+      } catch (error) {
+        console.error("Erro ao carregar utilizadores:", error);
+
+        setLoading("Não foi possível carregar os utilizadores.");
+
+        showMessage(
+          document.getElementById("pageMessage"),
+          error.message || "Erro ao consultar o Supabase.",
+          "error"
+        );
+      }
+    }
+
     function renderUsers() {
       const search = searchInput.value.toLowerCase().trim();
       const statusFilter = filterStatus.value;
 
       const filteredUsers = users.filter(user => {
         const matchesSearch =
-          String(user.name || "").toLowerCase().includes(search) ||
-          String(user.email || "").toLowerCase().includes(search) ||
-          String(user.phone || "").toLowerCase().includes(search);
+          user.name.toLowerCase().includes(search) ||
+          user.email.toLowerCase().includes(search) ||
+          user.phone.toLowerCase().includes(search);
 
         const matchesStatus =
           statusFilter === "all" ||
@@ -386,11 +811,9 @@
         const row = document.createElement("tr");
         const cell = document.createElement("td");
 
-        cell.colSpan = 5;
+        cell.colSpan = 7;
         cell.className = "empty";
-        cell.textContent = users.length === 0
-          ? "Ainda não existem dados de utilizadores ligados."
-          : "Nenhum utilizador encontrado.";
+        cell.textContent = "Nenhum utilizador encontrado.";
 
         row.appendChild(cell);
         usersTable.appendChild(row);
@@ -401,9 +824,9 @@
         const row = document.createElement("tr");
 
         const values = [
-          user.name || "Sem nome",
-          user.email || "—",
-          user.phone || "—"
+          user.name,
+          user.email,
+          user.phone
         ];
 
         values.forEach(value => {
@@ -411,6 +834,11 @@
           cell.textContent = value;
           row.appendChild(cell);
         });
+
+        const balanceCell = document.createElement("td");
+        balanceCell.className = "balance";
+        balanceCell.textContent = formatMoney(user.balance);
+        row.appendChild(balanceCell);
 
         const statusCell = document.createElement("td");
         const status = document.createElement("span");
@@ -425,18 +853,316 @@
         row.appendChild(statusCell);
 
         const dateCell = document.createElement("td");
-        dateCell.textContent = user.created_at || "—";
+        dateCell.textContent = formatDate(user.created_at);
         row.appendChild(dateCell);
+
+        const actionCell = document.createElement("td");
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "action-btn";
+        button.textContent = "Gerir conta";
+        button.addEventListener("click", () => openUserModal(user.id));
+
+        actionCell.appendChild(button);
+        row.appendChild(actionCell);
 
         usersTable.appendChild(row);
       });
     }
 
+    async function openUserModal(userId) {
+      const user = users.find(item => item.id === userId);
+
+      if (!user) return;
+
+      selectedUser = user;
+
+      userDetails.textContent =
+        "Utilizador: " + user.name +
+        "\nE-mail: " + user.email +
+        "\nTelefone: " + user.phone +
+        "\nEstado: " + (
+          user.status === "active" ? "Activo" : "Suspenso"
+        );
+
+      userDetails.style.whiteSpace = "pre-line";
+
+      modalBalance.textContent = formatMoney(user.balance);
+
+      toggleStatusBtn.textContent =
+        user.status === "active"
+          ? "Suspender conta"
+          : "Activar conta";
+
+      clearMessage(document.getElementById("balanceMessage"));
+      clearMessage(document.getElementById("statusMessage"));
+
+      balanceAmount.value = "";
+      balanceReason.value = "";
+
+      userModal.classList.add("open");
+
+      await loadHistory(user.id);
+    }
+
+    function closeUserModal() {
+      userModal.classList.remove("open");
+      selectedUser = null;
+    }
+
+    async function loadHistory(userId) {
+      const historyTable = document.getElementById("historyTable");
+
+      historyTable.innerHTML =
+        '<tr><td colspan="4" class="empty">A carregar histórico...</td></tr>';
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("wallet_transactions")
+          .select("type, amount, description, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(50);
+
+        if (error) throw error;
+
+        historyTable.innerHTML = "";
+
+        if (!data || data.length === 0) {
+          historyTable.innerHTML =
+            '<tr><td colspan="4" class="empty">Sem movimentos registados.</td></tr>';
+          return;
+        }
+
+        data.forEach(transaction => {
+          const row = document.createElement("tr");
+
+          const values = [
+            formatDate(transaction.created_at),
+            transaction.type,
+            formatMoney(transaction.amount),
+            transaction.description || "—"
+          ];
+
+          values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+          });
+
+          historyTable.appendChild(row);
+        });
+
+      } catch (error) {
+        console.error("Erro ao carregar histórico:", error);
+
+        historyTable.innerHTML =
+          '<tr><td colspan="4" class="empty">Não foi possível carregar o histórico.</td></tr>';
+      }
+    }
+
+    async function saveBalanceAdjustment() {
+      if (!selectedUser) return;
+
+      const amount = Number(balanceAmount.value);
+      const operation = balanceOperation.value;
+      const reason = balanceReason.value.trim();
+
+      const message = document.getElementById("balanceMessage");
+
+      clearMessage(message);
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showMessage(message, "Introduza um valor válido.", "error");
+        return;
+      }
+
+      if (!reason) {
+        showMessage(message, "A justificação é obrigatória.", "error");
+        return;
+      }
+
+      if (amount > 9999999999999999) {
+        showMessage(message, "Valor demasiado elevado.", "error");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        "Confirma " +
+        (operation === "credit" ? "adicionar " : "retirar ") +
+        formatMoney(amount) +
+        " à conta de " + selectedUser.name + "?"
+      );
+
+      if (!confirmed) return;
+
+      saveBalanceBtn.disabled = true;
+      saveBalanceBtn.textContent = "A processar...";
+
+      try {
+        const idempotencyKey =
+          "admin-adjust-" + crypto.randomUUID();
+
+        const { data, error } = await supabaseClient.rpc(
+          "admin_adjust_wallet",
+          {
+            p_user_id: selectedUser.id,
+            p_operation: operation,
+            p_amount: amount,
+            p_reason: reason,
+            p_idempotency_key: idempotencyKey
+          }
+        );
+
+        if (error) throw error;
+
+        showMessage(
+          message,
+          "Ajuste efectuado com sucesso.",
+          "success"
+        );
+
+        await loadUsers();
+
+        const refreshedUser = users.find(
+          item => item.id === selectedUser.id
+        );
+
+        if (refreshedUser) {
+          selectedUser = refreshedUser;
+          modalBalance.textContent = formatMoney(refreshedUser.balance);
+          await loadHistory(refreshedUser.id);
+        }
+
+        balanceAmount.value = "";
+        balanceReason.value = "";
+
+      } catch (error) {
+        console.error("Erro no ajuste de saldo:", error);
+
+        showMessage(
+          message,
+          error.message || "Não foi possível efectuar o ajuste.",
+          "error"
+        );
+
+      } finally {
+        saveBalanceBtn.disabled = false;
+        saveBalanceBtn.textContent = "Confirmar ajuste";
+      }
+    }
+
+    async function changeUserStatus() {
+      if (!selectedUser) return;
+
+      const newStatus =
+        selectedUser.status === "active"
+          ? "suspended"
+          : "active";
+
+      const action =
+        newStatus === "suspended" ? "suspender" : "activar";
+
+      if (!window.confirm(
+        "Deseja realmente " + action +
+        " a conta de " + selectedUser.name + "?"
+      )) return;
+
+      toggleStatusBtn.disabled = true;
+      toggleStatusBtn.textContent = "A processar...";
+
+      const message = document.getElementById("statusMessage");
+
+      try {
+        const { data, error } = await supabaseClient.rpc(
+          "admin_set_user_status",
+          {
+            p_user_id: selectedUser.id,
+            p_status: newStatus
+          }
+        );
+
+        if (error) throw error;
+
+        if (data !== true) {
+          throw new Error(
+            "A alteração não foi autorizada ou o utilizador não foi encontrado."
+          );
+        }
+
+        showMessage(
+          message,
+          "Estado da conta actualizado.",
+          "success"
+        );
+
+        await loadUsers();
+
+        const refreshedUser = users.find(
+          item => item.id === selectedUser.id
+        );
+
+        if (refreshedUser) {
+          selectedUser = refreshedUser;
+
+          userDetails.textContent =
+            "Utilizador: " + refreshedUser.name +
+            "\nE-mail: " + refreshedUser.email +
+            "\nTelefone: " + refreshedUser.phone +
+            "\nEstado: " + (
+              refreshedUser.status === "active" ? "Activo" : "Suspenso"
+            );
+
+          userDetails.style.whiteSpace = "pre-line";
+
+          toggleStatusBtn.textContent =
+            refreshedUser.status === "active"
+              ? "Suspender conta"
+              : "Activar conta";
+        }
+
+      } catch (error) {
+        console.error("Erro ao alterar estado:", error);
+
+        showMessage(
+          message,
+          error.message || "Não foi possível alterar o estado.",
+          "error"
+        );
+
+      } finally {
+        toggleStatusBtn.disabled = false;
+      }
+    }
+
     searchInput.addEventListener("input", renderUsers);
     filterStatus.addEventListener("change", renderUsers);
 
-    updateStatistics();
-    renderUsers();
+    saveBalanceBtn.addEventListener("click", saveBalanceAdjustment);
+    toggleStatusBtn.addEventListener("click", changeUserStatus);
+
+    document.getElementById("closeUserModal")
+      .addEventListener("click", closeUserModal);
+
+    userModal.addEventListener("click", event => {
+      if (event.target === userModal) {
+        closeUserModal();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeUserModal();
+      }
+    });
+
+    async function initializeUsersPage() {
+      await loadUsers();
+    }
+
+    initializeUsersPage();
+
   </script>
 
 </body>
