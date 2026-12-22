@@ -1,0 +1,568 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#172b4d">
+    <meta name="description" content="Solicite um depósito na ALBB REEVENDAS.">
+
+    <title>Fazer depósito | ALBB REEVENDAS</title>
+
+    <link rel="stylesheet" href="./style.css?v=7">
+
+    <style>
+        .payment-details {
+            background: #f4f6fa;
+            border: 1px solid #e5eaf0;
+            border-radius: 14px;
+            padding: 18px;
+            margin: 18px 0;
+        }
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        .payment-row:last-child {
+            border-bottom: none;
+        }
+
+        .payment-row span {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .payment-row strong {
+            color: #172b4d;
+            font-size: 16px;
+            text-align: right;
+        }
+
+        .payment-warning {
+            background: #fff8e8;
+            border: 1px solid #f1d99b;
+            border-radius: 12px;
+            padding: 13px;
+            color: #795b16;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        .deposit-success {
+            background: #eaf7ef;
+            border: 1px solid #b8e2c7;
+            color: #176b3b;
+            border-radius: 12px;
+            padding: 16px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        .deposit-success strong {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .deposit-success[hidden] {
+            display: none;
+        }
+
+        .deposit-message {
+            margin-top: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a href="index.html" class="brand">
+        <span class="brand-mark">A</span>
+        <span class="brand-copy">
+            <strong>ALBB</strong>
+            <small>REEVENDAS</small>
+        </span>
+    </a>
+
+    <div class="header-actions">
+        <a href="perfil.html" class="header-login">Minha conta</a>
+        <a href="perfil.html" class="icon-btn" aria-label="Minha conta">♙</a>
+    </div>
+
+</header>
+
+<main class="page">
+
+    <section class="page-heading">
+        <p class="eyebrow">CARTEIRA DO CLIENTE</p>
+        <h1>Fazer depósito</h1>
+        <p class="muted">
+            Siga as instruções de pagamento e envie
+            o comprovativo para validação.
+        </p>
+    </section>
+
+    <!-- MONTANTE -->
+
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">PASSO 1</p>
+                <h2>Montante a depositar</h2>
+            </div>
+        </div>
+
+        <form id="depositRequestForm">
+
+            <label for="depositAmount">
+                Valor do depósito (AOA)
+            </label>
+
+            <input
+                type="number"
+                id="depositAmount"
+                min="3000"
+                max="2500000"
+                step="1"
+                placeholder="Ex.: 5000"
+                required
+            >
+
+            <p class="muted">
+                Valor mínimo: 3.000,00 AOA.
+                Valor máximo: 2.500.000,00 AOA.
+            </p>
+
+            <!-- PAGAMENTO -->
+
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">PASSO 2</p>
+                    <h2>Coordenadas de pagamento</h2>
+                </div>
+            </div>
+
+            <p class="muted">
+                Efectue o pagamento através da Unitel Money
+                utilizando os dados abaixo.
+            </p>
+
+            <div class="payment-details">
+
+                <div class="payment-row">
+                    <span>Operadora</span>
+                    <strong>UNITEL MONEY</strong>
+                </div>
+
+                <div class="payment-row">
+                    <span>Entidade</span>
+                    <strong>00930</strong>
+                </div>
+
+                <div class="payment-row">
+                    <span>Referência</span>
+                    <strong>935190112</strong>
+                </div>
+
+            </div>
+
+            <div class="payment-warning">
+                Confirme cuidadosamente o montante e as
+                coordenadas antes de efectuar o pagamento.
+                Guarde o comprovativo da operação.
+            </div>
+
+            <!-- COMPROVATIVO -->
+
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">PASSO 3</p>
+                    <h2>Anexar comprovativo</h2>
+                </div>
+            </div>
+
+            <label for="depositProof">
+                Comprovativo de pagamento
+            </label>
+
+            <input
+                type="file"
+                id="depositProof"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                required
+            >
+
+            <p class="muted">
+                Formatos aceites: JPG, PNG, WEBP e PDF.
+                Tamanho máximo: 10 MB.
+            </p>
+
+            <!-- BOTÃO -->
+
+            <button
+                type="submit"
+                id="continueDepositButton"
+                class="btn btn-primary">
+                Continuar com o depósito
+            </button>
+
+            <p
+                id="depositMessage"
+                class="form-message deposit-message"
+                aria-live="polite">
+            </p>
+
+        </form>
+
+        <!-- CONFIRMAÇÃO -->
+
+        <div id="depositSuccess" class="deposit-success" hidden>
+
+            <strong>Pedido de depósito enviado!</strong>
+
+            O seu pedido foi registado com sucesso.
+
+            Aguarde a confirmação do pagamento,
+            prevista dentro de 10 a 30 minutos.
+
+            O saldo será actualizado somente depois
+            da validação efectiva do pagamento.
+
+            <p>
+                <strong id="depositRequestNumber"></strong>
+            </p>
+
+            <a href="pedidos.html" class="btn btn-primary">
+                Consultar histórico
+            </a>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Precisa de ajuda?</h2>
+
+        <p class="muted">
+            Se tiver dificuldades durante o processo de depósito,
+            entre em contacto com o suporte da plataforma.
+        </p>
+
+        <a href="perfil.html" class="btn btn-outline">
+            Voltar ao meu perfil
+        </a>
+
+    </section>
+
+    <footer class="footer">
+
+        <div class="footer-brand">
+            <span class="brand-mark">A</span>
+
+            <div>
+                <strong>ALBB REEVENDAS</strong>
+                <p>Comprar. Revender. Crescer.</p>
+            </div>
+        </div>
+
+        <div class="footer-links">
+            <a href="index.html">Início</a>
+            <a href="produtos.html">Produtos</a>
+            <a href="carrinho.html">Carrinho</a>
+            <a href="perfil.html">Perfil</a>
+        </div>
+
+        <small>
+            © 2026 ALBB REEVENDAS.
+            Todos os direitos reservados.
+        </small>
+
+    </footer>
+
+</main>
+
+<nav class="bottom-nav" aria-label="Navegação principal">
+
+    <a href="index.html" class="nav-item">
+        <span>⌂</span>
+        <small>Início</small>
+    </a>
+
+    <a href="produtos.html" class="nav-item">
+        <span>▦</span>
+        <small>Produtos</small>
+    </a>
+
+    <a href="carrinho.html" class="nav-item">
+        <span>🛒</span>
+        <small>Carrinho</small>
+    </a>
+
+    <a href="pedidos.html" class="nav-item">
+        <span>▤</span>
+        <small>Pedidos</small>
+    </a>
+
+    <a href="perfil.html" class="nav-item active">
+        <span>♙</span>
+        <small>Perfil</small>
+    </a>
+
+</nav>
+
+<script src="./app.js?v=8"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const form = document.getElementById("depositRequestForm");
+    const amountInput = document.getElementById("depositAmount");
+    const proofInput = document.getElementById("depositProof");
+    const submitButton = document.getElementById("continueDepositButton");
+    const message = document.getElementById("depositMessage");
+    const successBox = document.getElementById("depositSuccess");
+    const requestNumber = document.getElementById("depositRequestNumber");
+
+    let uploadedPath = null;
+    let idempotencyKey = null;
+    let uploadedFile = null;
+    let currentUser = null;
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = "form-message deposit-message " + type;
+    }
+
+    function createRequestKey() {
+        if (window.crypto && crypto.randomUUID) {
+            return crypto.randomUUID();
+        }
+
+        return "deposit-" + Date.now() + "-" +
+            Math.random().toString(36).slice(2);
+    }
+
+    function getExtension(file) {
+        const extensions = {
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp",
+            "application/pdf": "pdf"
+        };
+
+        return extensions[file.type] || null;
+    }
+
+    try {
+
+        await initializeALBB();
+
+        currentUser = await getCurrentUser();
+
+        if (!currentUser) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        if (currentUser.status !== "active") {
+            throw new Error("A sua conta não está activa.");
+        }
+
+    } catch (error) {
+
+        console.error("Erro ao iniciar depósito:", error);
+
+        showMessage(
+            error.message || "Não foi possível carregar a sua conta.",
+            "error"
+        );
+
+        form.querySelectorAll("input, button").forEach(function (element) {
+            element.disabled = true;
+        });
+
+        return;
+    }
+
+    // SE O UTILIZADOR ALTERAR OS DADOS,
+    // PREPARAR UMA NOVA TENTATIVA.
+
+    amountInput.addEventListener("input", function () {
+        if (uploadedPath) {
+            showMessage(
+                "Para alterar o montante, actualize a página e inicie um novo pedido.",
+                "error"
+            );
+        }
+    });
+
+    proofInput.addEventListener("change", function () {
+        if (uploadedPath) {
+            showMessage(
+                "Para trocar o comprovativo, actualize a página e inicie um novo pedido.",
+                "error"
+            );
+        }
+    });
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (!currentUser) return;
+
+        const amount = Number(amountInput.value);
+        const file = proofInput.files[0];
+
+        if (!Number.isFinite(amount) || amount < 3000 || amount > 2500000) {
+            showMessage(
+                "O montante deve estar entre 3.000 e 2.500.000 AOA.",
+                "error"
+            );
+            return;
+        }
+
+        if (!uploadedPath && !file) {
+            showMessage(
+                "Anexe o comprovativo do pagamento.",
+                "error"
+            );
+            return;
+        }
+
+        if (!uploadedPath && file.size > 10485760) {
+            showMessage(
+                "O comprovativo não pode ultrapassar 10 MB.",
+                "error"
+            );
+            return;
+        }
+
+        if (!uploadedPath && !getExtension(file)) {
+            showMessage(
+                "Formato de ficheiro não permitido.",
+                "error"
+            );
+            return;
+        }
+
+        if (uploadedPath && (
+            Number(amountInput.value) !== uploadedAmount ||
+            file !== uploadedFile
+        )) {
+            showMessage(
+                "Os dados desta tentativa não podem ser alterados. Actualize a página para começar novamente.",
+                "error"
+            );
+            return;
+        }
+
+        submitButton.disabled = true;
+        amountInput.disabled = true;
+        proofInput.disabled = true;
+
+        submitButton.textContent = "A processar...";
+
+        try {
+
+            // GERAR CHAVE DESTA TENTATIVA
+
+            if (!idempotencyKey) {
+                idempotencyKey = createRequestKey();
+            }
+
+            // CARREGAR COMPROVATIVO
+
+            if (!uploadedPath) {
+
+                const extension = getExtension(file);
+
+                uploadedPath =
+                    currentUser.id + "/" +
+                    createRequestKey() + "." + extension;
+
+                uploadedFile = file;
+                uploadedAmount = amount;
+
+                const { error: uploadError } =
+                    await albbSupabase
+                        .storage
+                        .from("albb-deposit-proofs")
+                        .upload(uploadedPath, file, {
+                            cacheControl: "3600",
+                            upsert: false,
+                            contentType: file.type
+                        });
+
+                if (uploadError) {
+                    throw uploadError;
+                }
+            }
+
+            // REGISTAR PEDIDO NO SUPABASE
+
+            const { data, error: requestError } =
+                await albbSupabase.rpc(
+                    "request_deposit",
+                    {
+                        p_amount: amount,
+                        p_proof_path: uploadedPath,
+                        p_idempotency_key: idempotencyKey
+                    }
+                );
+
+            if (requestError) {
+                throw requestError;
+            }
+
+            if (!data) {
+                throw new Error("O pedido não foi confirmado pelo sistema.");
+            }
+
+            // MOSTRAR CONFIRMAÇÃO
+
+            form.hidden = true;
+            successBox.hidden = false;
+
+            requestNumber.textContent =
+                "Número do pedido: " + data;
+
+        } catch (error) {
+
+            console.error("Erro ao enviar depósito:", error);
+
+            showMessage(
+                error.message || "Não foi possível enviar o pedido. Tente novamente.",
+                "error"
+            );
+
+            submitButton.disabled = false;
+            amountInput.disabled = Boolean(uploadedPath);
+            proofInput.disabled = Boolean(uploadedPath);
+
+            submitButton.textContent =
+                uploadedPath
+                    ? "Tentar enviar novamente"
+                    : "Continuar com o depósito";
+
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
