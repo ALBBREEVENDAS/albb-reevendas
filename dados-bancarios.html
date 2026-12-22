@@ -4,263 +4,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5b51b">
-    <meta name="description" content="Gerencie os seus dados bancários na ALBB REEVENDAS.">
+    <meta name="theme-color" content="#f36b21">
+    <meta name="description" content="Gira os seus dados bancários na ALBB REEVENDAS.">
+    <title>Dados bancários - ALBB REEVENDAS</title>
 
-    <title>Dados Bancários | ALBB REEVENDAS</title>
+    <link rel="stylesheet" href="./style.css?v=7">
 
     <style>
-        :root {
-            --bg:#f3f5f9;
-            --white:#fff;
-            --dark:#101827;
-            --blue:#2463eb;
-            --yellow:#f5b51b;
-            --text:#202b3c;
-            --muted:#7b8798;
-            --border:#e5e9f0;
-            --green:#159b65;
-            --red:#d94343;
+        .bank-page {
+            max-width: 760px;
+            margin: 30px auto;
+            padding: 0 16px 35px;
         }
 
-        * {
-            box-sizing:border-box;
-            margin:0;
-            padding:0;
+        .bank-heading {
+            margin-bottom: 22px;
         }
 
-        body {
-            font-family:Arial,sans-serif;
-            background:var(--bg);
-            color:var(--text);
-            min-height:100vh;
+        .bank-heading h1 {
+            color: var(--navy);
+            font-size: 25px;
+            margin-bottom: 7px;
         }
 
-        header {
-            background:var(--dark);
-            color:white;
-            padding:16px 20px;
+        .bank-heading p {
+            color: var(--muted);
+            font-size: 13px;
         }
 
-        .header-content {
-            max-width:850px;
-            margin:auto;
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            gap:12px;
+        .bank-card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
         }
 
-        .brand {
-            font-size:21px;
-            font-weight:900;
+        .bank-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 15px;
+            background: #fff3eb;
+            border: 1px solid #f8d5c1;
+            border-radius: 12px;
+            margin-bottom: 23px;
         }
 
-        .brand span {
-            color:var(--yellow);
+        .bank-info-icon {
+            font-size: 22px;
         }
 
-        .back-button {
-            color:white;
-            text-decoration:none;
-            font-size:13px;
-            padding:10px 13px;
-            border:1px solid #ffffff35;
-            border-radius:8px;
+        .bank-info p {
+            color: #754326;
+            font-size: 12px;
+            line-height: 1.6;
         }
 
-        main {
-            width:100%;
-            max-width:650px;
-            margin:35px auto;
-            padding:0 15px;
+        .bank-form-group {
+            margin-bottom: 19px;
         }
 
-        .page-heading {
-            margin-bottom:22px;
+        .bank-form-group label {
+            display: block;
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 8px;
         }
 
-        .page-heading h1 {
-            font-size:25px;
-            margin-bottom:8px;
+        .bank-input {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
         }
 
-        .page-heading p {
-            color:var(--muted);
-            font-size:14px;
-            line-height:1.6;
+        .bank-input:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 3px rgba(243, 107, 33, .12);
         }
 
-        .card {
-            background:var(--white);
-            border:1px solid var(--border);
-            border-radius:15px;
-            padding:23px;
-            box-shadow:0 5px 20px #10182708;
+        .bank-input:disabled {
+            background: #f3f5f8;
+            cursor: not-allowed;
+            opacity: .75;
         }
 
-        .section-title {
-            font-size:17px;
-            margin-bottom:8px;
+        .bank-help {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
         }
 
-        .section-description {
-            font-size:13px;
-            color:var(--muted);
-            line-height:1.6;
-            margin-bottom:23px;
+        .bank-submit {
+            width: 100%;
+            min-height: 48px;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 10px;
+            background: var(--orange);
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
         }
 
-        .form-group {
-            margin-bottom:19px;
+        .bank-submit:hover:not(:disabled) {
+            background: var(--orange-dark);
         }
 
-        label {
-            display:block;
-            font-size:13px;
-            font-weight:700;
-            margin-bottom:8px;
+        .bank-submit:disabled {
+            opacity: .6;
+            cursor: not-allowed;
         }
 
-        input {
-            width:100%;
-            padding:14px;
-            border:1px solid var(--border);
-            border-radius:9px;
-            font-size:15px;
-            outline:none;
-            background:#fff;
-            color:var(--text);
+        .bank-message {
+            display: none;
+            padding: 13px 15px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
         }
 
-        input:focus {
-            border-color:var(--blue);
-            box-shadow:0 0 0 3px #2463eb15;
+        .bank-message.show {
+            display: block;
         }
 
-        input:disabled {
-            background:#f3f5f9;
+        .bank-message.success {
+            background: #e8f7ee;
+            color: #176c42;
+            border: 1px solid #c9ecd6;
         }
 
-        .input-help {
-            display:block;
-            margin-top:7px;
-            color:var(--muted);
-            font-size:11px;
-            line-height:1.5;
+        .bank-message.error {
+            background: #fff0f0;
+            color: #a92c2c;
+            border: 1px solid #f4cece;
         }
 
-        .security-note {
-            background:#fff8e5;
-            border:1px solid #f5df9e;
-            padding:13px;
-            border-radius:9px;
-            font-size:12px;
-            line-height:1.6;
-            margin:20px 0;
-            color:#70520b;
+        .bank-message.info {
+            background: #eaf3ff;
+            color: #24558b;
+            border: 1px solid #cfe2fa;
         }
 
-        .save-button {
-            width:100%;
-            border:0;
-            background:var(--yellow);
-            color:var(--dark);
-            font-size:15px;
-            font-weight:800;
-            padding:15px;
-            border-radius:9px;
-            cursor:pointer;
+        .bank-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
-        .save-button:disabled {
-            opacity:.6;
-            cursor:not-allowed;
+        .bank-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--orange-dark);
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
         }
 
-        .message {
-            display:none;
-            padding:12px;
-            border-radius:8px;
-            font-size:13px;
-            line-height:1.5;
-            margin-bottom:17px;
+        .bank-back:hover {
+            text-decoration: underline;
         }
 
-        .message.success {
-            display:block;
-            color:#087748;
-            background:#e8f8ef;
+        .bank-loading {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 12px 0;
         }
 
-        .message.error {
-            display:block;
-            color:#b42323;
-            background:#fff0f0;
-        }
-
-        .saved-info {
-            margin-top:20px;
-            padding:16px;
-            border:1px solid var(--border);
-            background:#f8fafc;
-            border-radius:10px;
-        }
-
-        .saved-info h3 {
-            font-size:14px;
-            margin-bottom:13px;
-        }
-
-        .saved-row {
-            margin-top:12px;
-        }
-
-        .saved-row small {
-            display:block;
-            color:var(--muted);
-            margin-bottom:5px;
-        }
-
-        .saved-row strong {
-            display:block;
-            font-size:14px;
-            overflow-wrap:anywhere;
-        }
-
-        .status {
-            display:inline-block;
-            background:#e8f8ef;
-            color:#087748;
-            padding:5px 9px;
-            border-radius:20px;
-            font-size:11px;
-            font-weight:700;
-            margin-top:10px;
-        }
-
-        .hidden {
-            display:none;
-        }
-
-        footer {
-            text-align:center;
-            padding:25px 15px;
-            color:var(--muted);
-            font-size:11px;
-        }
-
-        @media(max-width:480px) {
-            main {
-                margin:25px auto;
+        @media (max-width: 600px) {
+            .bank-page {
+                margin-top: 20px;
             }
 
-            .card {
-                padding:18px;
+            .bank-card {
+                padding: 18px 16px;
             }
 
-            .page-heading h1 {
-                font-size:22px;
+            .bank-heading h1 {
+                font-size: 22px;
             }
         }
     </style>
@@ -268,331 +205,334 @@
 
 <body>
 
-<header>
-    <div class="header-content">
-        <div class="brand">ALBB <span>reevendas</span></div>
-        <a href="perfil.html" class="back-button">Voltar ao perfil</a>
-    </div>
-</header>
+    <main class="bank-page">
 
-<main>
-
-    <div class="page-heading">
-        <h1>Dados bancários</h1>
-        <p>
-            Registe os dados da conta bancária onde pretende
-            receber os seus levantamentos.
-        </p>
-    </div>
-
-    <section class="card">
-
-        <h2 class="section-title">Informações da conta</h2>
-
-        <p class="section-description">
-            Os dados registados serão utilizados nos seus pedidos
-            de levantamento e apresentados à administração para análise.
-        </p>
-
-        <div id="pageMessage" class="message"></div>
-
-        <form id="bankForm">
-
-            <div class="form-group">
-                <label for="accountHolderName">
-                    Nome do titular da conta
-                </label>
-
-                <input
-                    type="text"
-                    id="accountHolderName"
-                    maxlength="120"
-                    placeholder="Nome completo do titular"
-                    autocomplete="name"
-                    required
-                >
-
-                <small class="input-help">
-                    Introduza o nome associado à conta bancária.
-                </small>
-            </div>
-
-            <div class="form-group">
-                <label for="ibanInput">IBAN angolano</label>
-
-                <input
-                    type="text"
-                    id="ibanInput"
-                    maxlength="25"
-                    minlength="25"
-                    placeholder="AO00000000000000000000000"
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    required
-                >
-
-                <small class="input-help">
-                    O IBAN angolano possui 25 caracteres:
-                    AO seguido de 23 dígitos.
-                </small>
-            </div>
-
-            <div class="security-note">
-                <strong>Protecção dos seus dados</strong><br>
-                Os dados bancários ficam associados à sua conta.
-                Os pedidos de levantamento guardarão uma cópia dos
-                dados utilizados no momento da solicitação.
-            </div>
-
-            <button
-                type="submit"
-                class="save-button"
-                id="saveButton"
-            >
-                Guardar dados bancários
-            </button>
-
-        </form>
-
-        <div id="savedInfo" class="saved-info hidden">
-
-            <h3>Dados actualmente registados</h3>
-
-            <div class="saved-row">
-                <small>Titular da conta</small>
-                <strong id="savedHolder">-</strong>
-            </div>
-
-            <div class="saved-row">
-                <small>IBAN</small>
-                <strong id="savedIBAN">-</strong>
-            </div>
-
-            <span class="status">Dados registados</span>
-
+        <div class="bank-actions">
+            <a href="./perfil.html" class="bank-back">
+                ← Voltar ao perfil
+            </a>
         </div>
 
-    </section>
+        <div class="bank-heading">
+            <h1>Dados bancários</h1>
+            <p>Adicione ou actualize os dados da conta onde pretende receber os seus levantamentos.</p>
+        </div>
 
-</main>
+        <section class="bank-card">
 
-<footer>
-    ALBB REEVENDAS — Plataforma de compra e revenda.
-</footer>
+            <div class="bank-info">
+                <div class="bank-info-icon">🏦</div>
+                <p>
+                    <strong>Informação importante</strong><br>
+                    Confirme cuidadosamente o nome do titular e o IBAN.
+                    Estes dados serão utilizados para identificar a conta
+                    bancária associada aos seus pedidos de levantamento.
+                </p>
+            </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+            <div id="bankMessage" class="bank-message"></div>
 
-<script>
-const SUPABASE_URL =
-    "https://vkjflnijfmwihpqtredc.supabase.co";
+            <div id="bankLoading" class="bank-loading">
+                A carregar os seus dados bancários...
+            </div>
 
-const SUPABASE_KEY =
-    "sb_publishable_uxQwLgdhjjMYMYdx_DDEZA_qLSdBYoc";
+            <form id="bankForm" style="display:none;">
 
-const supabaseClient =
-    window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
+                <div class="bank-form-group">
+                    <label for="accountHolderName">
+                        Nome do titular da conta
+                    </label>
 
-const bankForm = document.getElementById("bankForm");
-const holderInput = document.getElementById("accountHolderName");
-const ibanInput = document.getElementById("ibanInput");
-const saveButton = document.getElementById("saveButton");
-const pageMessage = document.getElementById("pageMessage");
-const savedInfo = document.getElementById("savedInfo");
+                    <input
+                        type="text"
+                        id="accountHolderName"
+                        class="bank-input"
+                        placeholder="Nome completo do titular"
+                        minlength="3"
+                        maxlength="150"
+                        autocomplete="name"
+                        required
+                    >
 
-let currentUser = null;
+                    <small class="bank-help">
+                        Introduza o nome exactamente como aparece na conta bancária.
+                    </small>
+                </div>
 
-function showMessage(message, type) {
-    pageMessage.textContent = message;
-    pageMessage.className = "message " + type;
-}
+                <div class="bank-form-group">
+                    <label for="iban">
+                        IBAN
+                    </label>
 
-function displayBankDetails(details) {
-    if (!details) {
-        savedInfo.classList.add("hidden");
-        return;
-    }
+                    <input
+                        type="text"
+                        id="iban"
+                        class="bank-input"
+                        placeholder="AO00000000000000000000000"
+                        maxlength="25"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        required
+                    >
 
-    holderInput.value = details.account_holder_name || "";
-    ibanInput.value = details.iban || "";
+                    <small class="bank-help">
+                        O IBAN angolano deve começar por AO e conter 23 algarismos depois das letras.
+                    </small>
+                </div>
 
-    document.getElementById("savedHolder").textContent =
-        details.account_holder_name || "-";
+                <button
+                    type="submit"
+                    id="saveBankButton"
+                    class="bank-submit"
+                >
+                    Guardar dados bancários
+                </button>
 
-    document.getElementById("savedIBAN").textContent =
-        details.iban || "-";
+            </form>
 
-    savedInfo.classList.remove("hidden");
-}
+        </section>
 
-async function initializeBankPage() {
+    </main>
 
-    saveButton.disabled = true;
-    saveButton.textContent = "A verificar sessão...";
+    <footer class="site-footer">
+        <strong>ALBB REEVENDAS</strong>
+        <p>Plataforma de compra e revenda.</p>
+        <small>Todos os direitos reservados.</small>
+    </footer>
 
-    try {
+    <!-- Ligação principal da plataforma -->
+    <script src="./app.js?v=8"></script>
 
-        const {
-            data: authData,
-            error: authError
-        } = await supabaseClient.auth.getUser();
+    <script>
+    (() => {
 
-        if (authError || !authData.user) {
-            window.location.replace("login.html");
-            return;
+        const form = document.getElementById("bankForm");
+        const loading = document.getElementById("bankLoading");
+        const message = document.getElementById("bankMessage");
+        const holderInput = document.getElementById("accountHolderName");
+        const ibanInput = document.getElementById("iban");
+        const saveButton = document.getElementById("saveBankButton");
+
+        let authenticatedUser = null;
+        let bankClient = null;
+
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = "bank-message show " + type;
         }
 
-        currentUser = authData.user;
-
-        const {
-            data: profile,
-            error: profileError
-        } = await supabaseClient
-            .from("profiles")
-            .select("full_name")
-            .eq("id", currentUser.id)
-            .maybeSingle();
-
-        if (profileError) {
-            throw profileError;
+        function hideMessage() {
+            message.textContent = "";
+            message.className = "bank-message";
         }
 
-        const {
-            data: bank,
-            error: bankError
-        } = await supabaseClient
-            .from("user_bank_details")
-            .select("account_holder_name, iban")
-            .eq("user_id", currentUser.id)
-            .maybeSingle();
-
-        if (bankError) {
-            throw bankError;
+        function setLoading(text) {
+            loading.textContent = text;
+            loading.style.display = "block";
+            form.style.display = "none";
         }
 
-        if (bank) {
-            displayBankDetails(bank);
-        } else if (profile && profile.full_name) {
-            holderInput.value = profile.full_name;
+        function showForm() {
+            loading.style.display = "none";
+            form.style.display = "block";
         }
 
-        saveButton.disabled = false;
-        saveButton.textContent = bank
-            ? "Actualizar dados bancários"
-            : "Guardar dados bancários";
+        function normalizeIBAN(value) {
+            return value
+                .toUpperCase()
+                .replace(/\s+/g, "")
+                .replace(/[^A-Z0-9]/g, "");
+        }
 
-    } catch (error) {
+        ibanInput.addEventListener("input", () => {
+            const start = ibanInput.selectionStart;
+            const oldValue = ibanInput.value;
+            const newValue = normalizeIBAN(oldValue);
 
-        console.error("Erro ao carregar dados bancários:", error);
+            ibanInput.value = newValue;
 
-        showMessage(
-            "Não foi possível carregar os dados. Actualize a página e tente novamente.",
-            "error"
-        );
-
-        saveButton.disabled = true;
-        saveButton.textContent = "Indisponível";
-    }
-}
-
-ibanInput.addEventListener("input", function() {
-    this.value = this.value
-        .toUpperCase()
-        .replace(/\s/g, "")
-        .replace(/[^A-Z0-9]/g, "");
-});
-
-bankForm.addEventListener("submit", async function(event) {
-
-    event.preventDefault();
-
-    if (!currentUser) {
-        window.location.replace("login.html");
-        return;
-    }
-
-    const accountHolderName =
-        holderInput.value.trim();
-
-    const iban =
-        ibanInput.value.trim().toUpperCase();
-
-    if (accountHolderName.length < 3) {
-        showMessage(
-            "Introduza o nome completo do titular da conta.",
-            "error"
-        );
-        return;
-    }
-
-    if (!/^AO[0-9]{23}$/.test(iban)) {
-        showMessage(
-            "IBAN inválido. Introduza AO seguido de 23 dígitos.",
-            "error"
-        );
-        return;
-    }
-
-    saveButton.disabled = true;
-    saveButton.textContent = "A guardar...";
-
-    try {
-
-        const {
-            data,
-            error
-        } = await supabaseClient.rpc(
-            "save_user_bank_details",
-            {
-                p_account_holder_name: accountHolderName,
-                p_iban: iban
+            if (start !== null) {
+                ibanInput.setSelectionRange(
+                    Math.min(start, newValue.length),
+                    Math.min(start, newValue.length)
+                );
             }
-        );
-
-        if (error) {
-            throw error;
-        }
-
-        if (data !== true) {
-            throw new Error(
-                "O Supabase não confirmou a gravação dos dados."
-            );
-        }
-
-        displayBankDetails({
-            account_holder_name: accountHolderName,
-            iban: iban
         });
 
-        showMessage(
-            "Os seus dados bancários foram guardados com sucesso.",
-            "success"
-        );
+        async function initializeBankPage() {
+            try {
+                setLoading("A preparar a ligação segura...");
 
-        saveButton.textContent = "Actualizar dados bancários";
+                if (typeof initializeALBB !== "function") {
+                    throw new Error(
+                        "Não foi possível carregar o sistema principal da plataforma. Actualize a página."
+                    );
+                }
 
-    } catch (error) {
+                await initializeALBB();
 
-        console.error("Erro ao guardar dados bancários:", error);
+                bankClient = window.albbSupabase;
 
-        showMessage(
-            error.message ||
-            "Não foi possível guardar os dados bancários.",
-            "error"
-        );
+                if (!bankClient) {
+                    throw new Error(
+                        "A ligação ao Supabase não foi inicializada. Verifique o app.js."
+                    );
+                }
 
-        saveButton.textContent = "Tentar novamente";
+                const { data: authData, error: authError } =
+                    await bankClient.auth.getUser();
 
-    } finally {
+                if (authError) {
+                    throw authError;
+                }
 
-        saveButton.disabled = false;
-    }
-});
+                authenticatedUser = authData?.user;
 
-initializeBankPage();
-</script>
+                if (!authenticatedUser) {
+                    window.location.href = "./login.html";
+                    return;
+                }
+
+                setLoading("A consultar os dados bancários...");
+
+                const { data: bankData, error: bankError } =
+                    await bankClient
+                        .from("user_bank_details")
+                        .select("account_holder_name, iban")
+                        .eq("user_id", authenticatedUser.id)
+                        .maybeSingle();
+
+                if (bankError) {
+                    console.error("Erro ao consultar dados bancários:", bankError);
+                    throw bankError;
+                }
+
+                if (bankData) {
+                    holderInput.value = bankData.account_holder_name || "";
+                    ibanInput.value = bankData.iban || "";
+                } else {
+                    const currentUser = typeof getCurrentUser === "function"
+                        ? getCurrentUser()
+                        : null;
+
+                    holderInput.value = currentUser?.name || "";
+                    ibanInput.value = "";
+                }
+
+                showForm();
+
+                if (bankData) {
+                    showMessage(
+                        "Os seus dados bancários foram carregados. Pode actualizar as informações se necessário.",
+                        "info"
+                    );
+                }
+
+            } catch (error) {
+                console.error("Erro na página de dados bancários:", error);
+
+                setLoading("Não foi possível carregar os dados.");
+
+                showMessage(
+                    error?.message ||
+                    "Não foi possível carregar os dados bancários. Actualize a página e tente novamente.",
+                    "error"
+                );
+            }
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            hideMessage();
+
+            if (!bankClient || !authenticatedUser) {
+                showMessage(
+                    "A sessão não está disponível. Actualize a página e tente novamente.",
+                    "error"
+                );
+                return;
+            }
+
+            const accountHolderName = holderInput.value.trim();
+            const iban = normalizeIBAN(ibanInput.value);
+
+            if (accountHolderName.length < 3) {
+                showMessage(
+                    "Introduza o nome completo do titular da conta.",
+                    "error"
+                );
+                holderInput.focus();
+                return;
+            }
+
+            if (!/^AO[0-9]{23}$/.test(iban)) {
+                showMessage(
+                    "IBAN inválido. O IBAN angolano deve começar por AO e conter exactamente 23 algarismos depois das letras.",
+                    "error"
+                );
+                ibanInput.focus();
+                return;
+            }
+
+            saveButton.disabled = true;
+            saveButton.textContent = "A guardar...";
+
+            try {
+                const { data, error } = await bankClient.rpc(
+                    "save_user_bank_details",
+                    {
+                        p_account_holder_name: accountHolderName,
+                        p_iban: iban
+                    }
+                );
+
+                if (error) {
+                    throw error;
+                }
+
+                if (data !== true) {
+                    throw new Error(
+                        "O sistema não confirmou a gravação dos dados bancários."
+                    );
+                }
+
+                ibanInput.value = iban;
+
+                showMessage(
+                    "Dados bancários guardados com sucesso!",
+                    "success"
+                );
+
+                if (typeof loadCurrentUser === "function") {
+                    try {
+                        await loadCurrentUser();
+                    } catch (refreshError) {
+                        console.warn(
+                            "Não foi possível actualizar a informação em memória:",
+                            refreshError
+                        );
+                    }
+                }
+
+            } catch (error) {
+                console.error("Erro ao guardar dados bancários:", error);
+
+                showMessage(
+                    error?.message ||
+                    "Não foi possível guardar os dados. Tente novamente.",
+                    "error"
+                );
+
+            } finally {
+                saveButton.disabled = false;
+                saveButton.textContent = "Guardar dados bancários";
+            }
+        });
+
+        initializeBankPage();
+
+    })();
+    </script>
 
 </body>
 </html>
