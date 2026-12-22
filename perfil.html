@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-AO">
 <head>
@@ -49,7 +50,7 @@
             <span>Saldo disponível</span>
         </div>
 
-        <div class="balance-value" id="profileBalance">
+        <div class="balance-value" id="availableBalance">
             0,00 AOA
         </div>
 
@@ -58,8 +59,36 @@
         </p>
 
         <div class="balance-actions">
-            <a href="cliente-deposito.html" class="btn btn-light">＋ Depositar</a>
-            <a href="#withdrawSection" class="btn btn-outline">↗ Levantar</a>
+            <a href="cliente-deposito.html" class="btn btn-light">
+                ＋ Depositar
+            </a>
+
+            <a href="#withdrawSection" class="btn btn-outline">
+                ↗ Levantar
+            </a>
+        </div>
+
+    </section>
+
+    <!-- RESUMO DA CARTEIRA -->
+
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">CARTEIRA DIGITAL</p>
+                <h2>Resumo do saldo</h2>
+            </div>
+        </div>
+
+        <div class="settings-row">
+            <span>Saldo total</span>
+            <strong id="walletBalance">0,00 AOA</strong>
+        </div>
+
+        <div class="settings-row">
+            <span>Saldo reservado</span>
+            <strong id="reservedBalance">0,00 AOA</strong>
         </div>
 
     </section>
@@ -92,7 +121,7 @@
 
         <div class="settings-row">
             <span>IBAN registado</span>
-            <strong id="profileIBAN">Não registado</strong>
+            <strong id="profileIban">Não registado</strong>
         </div>
 
         <button
@@ -214,7 +243,7 @@
                 type="number"
                 min="2000"
                 max="20000000"
-                step="1"
+                step="0.01"
                 placeholder="Ex.: 5000"
                 required
             >
@@ -223,7 +252,11 @@
                 Solicitar levantamento
             </button>
 
-            <p id="withdrawMessage" class="form-message"></p>
+            <p
+                id="withdrawMessage"
+                class="form-message"
+                aria-live="polite">
+            </p>
 
         </form>
 
@@ -267,22 +300,28 @@
 
     </section>
 
-    <!-- HISTÓRICO -->
+    <!-- HISTÓRICO DE COMPRAS -->
 
     <section class="panel">
 
         <div class="section-head">
             <div>
                 <p class="eyebrow">ACTIVIDADE DA CONTA</p>
-                <h2>Histórico</h2>
+                <h2>Histórico de compras</h2>
             </div>
         </div>
 
         <p class="muted">
-            Consulte os seus pedidos, depósitos e levantamentos.
+            Consulte os produtos que comprou e o estado dos seus pedidos.
         </p>
 
-        <a href="pedidos.html" class="btn btn-primary">
+        <div id="ordersList">
+            <p class="empty-message">
+                A carregar histórico de compras...
+            </p>
+        </div>
+
+        <a href="pedidos.html" class="btn btn-outline">
             Consultar os meus pedidos
         </a>
 
@@ -300,7 +339,7 @@
 
         <button
             type="button"
-            id="logoutButton"
+            id="logoutBtn"
             class="btn btn-outline">
             Sair da minha conta
         </button>
@@ -371,17 +410,11 @@
 
 <script src="./app.js?v=12"></script>
 
-<!-- CONTROLO DO PERFIL -->
+<!-- CONTROLO COMPLEMENTAR DO PERFIL -->
 
 <script>
 
-document.addEventListener("DOMContentLoaded", async function () {
-
-    const profileName = document.getElementById("profileName");
-    const profileEmail = document.getElementById("profileEmail");
-    const profilePhone = document.getElementById("profilePhone");
-    const profileIBAN = document.getElementById("profileIBAN");
-    const profileBalance = document.getElementById("profileBalance");
+document.addEventListener("DOMContentLoaded", function () {
 
     const editButton = document.getElementById("editProfileButton");
     const editSection = document.getElementById("editProfileSection");
@@ -394,60 +427,37 @@ document.addEventListener("DOMContentLoaded", async function () {
     const cancelButton = document.getElementById("cancelProfileEdit");
     const editMessage = document.getElementById("profileEditMessage");
 
-    let currentProfile = null;
-
     function showEditMessage(message, type) {
         editMessage.textContent = message;
         editMessage.className = "form-message " + type;
     }
 
-    function displayProfile(user) {
+    function getProfile() {
+        return typeof ALBB !== "undefined" ? ALBB.getUser() : null;
+    }
 
-        currentProfile = user;
+    function fillEditFields() {
+        const user = getProfile();
 
-        profileName.textContent = user.name || "Não informado";
-        profileEmail.textContent = user.email || "Não informado";
-        profilePhone.textContent = user.phone || "Não informado";
-        profileIBAN.textContent = user.iban || "Não registado";
-
-        profileBalance.textContent =
-            ALBB.money(user.balance || 0);
+        if (!user) {
+            showEditMessage(
+                "Os dados da conta ainda não estão disponíveis.",
+                "error"
+            );
+            return false;
+        }
 
         nameInput.value = user.name || "";
         phoneInput.value = user.phone || "";
-    }
 
-    try {
-
-        await initializeALBB();
-
-        const user = await getCurrentUser();
-
-        if (!user) {
-            window.location.replace("login.html");
-            return;
-        }
-
-        displayProfile(user);
-
-    } catch (error) {
-
-        console.error("Erro ao carregar perfil:", error);
-
-        profileName.textContent =
-            "Não foi possível carregar o perfil.";
-
-        return;
+        return true;
     }
 
     // ABRIR EDIÇÃO
 
     editButton.addEventListener("click", function () {
 
-        if (!currentProfile) return;
-
-        nameInput.value = currentProfile.name || "";
-        phoneInput.value = currentProfile.phone || "";
+        if (!fillEditFields()) return;
 
         editMessage.textContent = "";
         editSection.hidden = false;
@@ -464,11 +474,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         editForm.reset();
         editMessage.textContent = "";
-
-        if (currentProfile) {
-            nameInput.value = currentProfile.name || "";
-            phoneInput.value = currentProfile.phone || "";
-        }
 
     });
 
@@ -491,7 +496,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const phoneDigits = phone.replace(/[^0-9]/g, "");
 
-        if (phoneDigits && (phoneDigits.length < 9 || phoneDigits.length > 15)) {
+        if (
+            phoneDigits &&
+            (phoneDigits.length < 9 || phoneDigits.length > 15)
+        ) {
             showEditMessage(
                 "Introduza um número de telefone válido.",
                 "error"
@@ -512,23 +520,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                 }
             );
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             if (data !== true) {
-                throw new Error("Não foi possível actualizar os dados.");
+                throw new Error(
+                    "Não foi possível confirmar a actualização dos dados."
+                );
             }
 
             await loadCurrentUser();
-
-            const updatedUser = await getCurrentUser();
-
-            if (!updatedUser) {
-                throw new Error("Não foi possível actualizar a sessão do utilizador.");
-            }
-
-            displayProfile(updatedUser);
+            await renderProfile();
 
             editSection.hidden = true;
             editButton.hidden = false;
