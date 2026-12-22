@@ -695,8 +695,13 @@ async function getCurrentUser() {
         await loadCurrentUser();
     }
 
-    return currentUserCache;
-}
+       user() 
+        return currentUserCache;
+    }
+
+    getUser() 
+        return currentUserCache;
+    }
 
 /* =========================================
    ACTUALIZAR PERFIL
