@@ -73,7 +73,7 @@
         </div>
 
         <p class="balance-note">
-            Saldo demonstrativo da sua conta.
+            Saldo disponível para as suas operações.
         </p>
 
         <div class="balance-actions">
@@ -310,6 +310,47 @@
     </section>
 
 
+    <!-- MINHAS REVENDAS -->
+
+    <section class="panel" id="resalesSection">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">ACTIVIDADE COMERCIAL</p>
+                <h2>Minhas revendas</h2>
+            </div>
+        </div>
+
+        <p class="muted">
+            Acompanhe os seus pedidos de revenda,
+            os valores reservados e as respectivas comissões.
+        </p>
+
+        <div class="resales-summary">
+
+            <div class="summary-card">
+                <span>Pedidos pendentes</span>
+                <strong id="resalesPendingCount">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Comissões pagas</span>
+                <strong id="resalesPaidCommission">0,00 AOA</strong>
+            </div>
+
+        </div>
+
+        <div id="resalesList">
+
+            <p class="empty-message">
+                A carregar histórico de revendas...
+            </p>
+
+        </div>
+
+    </section>
+
+
     <!-- HISTÓRICO -->
 
     <section class="panel">
@@ -469,7 +510,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         document.getElementById("headerLogin").textContent =
             "Minha conta";
 
-        // LINK DE REFERÊNCIA (APENAS IDENTIFICADOR)
+        // ACTUALIZAR HISTÓRICO DE REVENDAS
+
+        await renderResales();
+
+        // LINK DE REFERÊNCIA
 
         document.getElementById("referralLink").value =
             window.location.origin +
@@ -484,16 +529,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Não foi possível carregar o perfil.";
 
     }
-
-
-    // TERMINAR SESSÃO
-
-    document.getElementById("logoutButton")
-        .addEventListener("click", async function () {
-
-            await ALBB.logout();
-
-        });
 
 
     // GUARDAR IBAN
