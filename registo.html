@@ -7,162 +7,90 @@
     <meta name="theme-color" content="#172b4d">
     <meta name="description" content="Crie a sua conta na ALBB REEVENDAS.">
     <title>Criar conta | ALBB REEVENDAS</title>
-
     <link rel="stylesheet" href="./style.css?v=7">
 </head>
 <body>
-
     <header class="topbar">
-
         <a href="index.html" class="brand">
             <span class="brand-mark">A</span>
-
             <span class="brand-copy">
                 <strong>ALBB</strong>
                 <small>REEVENDAS</small>
             </span>
         </a>
-
         <div class="header-actions">
-            <a href="login.html" class="header-login">
-                Entrar
-            </a>
+            <a href="login.html" class="header-login">Entrar</a>
         </div>
-
     </header>
 
     <main class="page auth-container">
-
         <section class="auth-card">
-
             <div class="auth-icon">＋</div>
-
             <div class="page-heading">
                 <h1>Criar a minha conta</h1>
-                <p>
-                    Preencha os dados para começar a utilizar a plataforma.
-                </p>
+                <p>Preencha os dados para começar a utilizar a plataforma.</p>
             </div>
 
             <form id="registerForm">
-
-                <label for="registerName">
-                    Nome completo
-                </label>
-
-                <input
-                    id="registerName"
-                    type="text"
+                <label for="registerName">Nome completo</label>
+                <input id="registerName" type="text"
                     placeholder="O seu nome completo"
-                    autocomplete="name"
-                    required
-                >
+                    autocomplete="name" required>
 
-                <label for="registerPhone">
-                    E-mail ou número de telefone
-                </label>
-
-                <input
-                    id="registerPhone"
-                    type="text"
+                <label for="registerPhone">E-mail ou número de telefone</label>
+                <input id="registerPhone" type="text"
                     placeholder="Introduza o seu e-mail ou telefone"
-                    autocomplete="username"
-                    required
-                >
+                    autocomplete="username" required>
 
-                <label for="registerPassword">
-                    Palavra-passe
-                </label>
-
-                <input
-                    id="registerPassword"
-                    type="password"
+                <label for="registerPassword">Palavra-passe</label>
+                <input id="registerPassword" type="password"
                     placeholder="Mínimo de 6 caracteres"
-                    minlength="6"
-                    autocomplete="new-password"
-                    required
-                >
+                    minlength="6" autocomplete="new-password" required>
 
-                <label for="confirmPassword">
-                    Confirmar palavra-passe
-                </label>
-
-                <input
-                    id="confirmPassword"
-                    type="password"
+                <label for="confirmPassword">Confirmar palavra-passe</label>
+                <input id="confirmPassword" type="password"
                     placeholder="Repita a palavra-passe"
-                    minlength="6"
-                    autocomplete="new-password"
-                    required
-                >
+                    minlength="6" autocomplete="new-password" required>
 
                 <button type="submit" class="btn btn-primary">
                     Criar conta
                 </button>
 
-                <p
-                    id="registerMessage"
-                    class="form-message"
-                    aria-live="polite">
-                </p>
-
+                <p id="registerMessage" class="form-message" aria-live="polite"></p>
             </form>
 
             <p class="auth-footer">
                 Já tem uma conta?
                 <a href="login.html">Entrar</a>
             </p>
-
         </section>
 
         <footer class="footer">
-
-            <div class="footer-brand">
-                ALBB REEVENDAS
-            </div>
-
-            <p>
-                Comprar. Revender. Crescer.
-            </p>
-
-            <small>
-                © 2026 ALBB REEVENDAS. Todos os direitos reservados.
-            </small>
-
+            <div class="footer-brand">ALBB REEVENDAS</div>
+            <p>Comprar. Revender. Crescer.</p>
+            <small>© 2026 ALBB REEVENDAS. Todos os direitos reservados.</small>
         </footer>
-
     </main>
 
     <nav class="bottom-nav" aria-label="Navegação principal">
-
-        <a href="index.html" class="nav-item">
-            <span>⌂</span>
-            <small>Início</small>
-        </a>
-
-        <a href="produtos.html" class="nav-item">
-            <span>▦</span>
-            <small>Produtos</small>
-        </a>
-
-        <a href="carrinho.html" class="nav-item">
-            <span>🛒</span>
-            <small>Carrinho</small>
-        </a>
-
-        <a href="pedidos.html" class="nav-item">
-            <span>▤</span>
-            <small>Pedidos</small>
-        </a>
-
-        <a href="perfil.html" class="nav-item">
-            <span>♙</span>
-            <small>Perfil</small>
-        </a>
-
+        <a href="index.html" class="nav-item"><span>⌂</span><small>Início</small></a>
+        <a href="produtos.html" class="nav-item"><span>▦</span><small>Produtos</small></a>
+        <a href="carrinho.html" class="nav-item"><span>🛒</span><small>Carrinho</small></a>
+        <a href="pedidos.html" class="nav-item"><span>▤</span><small>Pedidos</small></a>
+        <a href="perfil.html" class="nav-item"><span>♙</span><small>Perfil</small></a>
     </nav>
 
-    <script src="./app.js?v=9"></script>
+    <script>
+        const registerParams = new URLSearchParams(window.location.search);
+        const nextPage = registerParams.get("next");
 
+        if (nextPage) {
+            document.querySelectorAll('a[href="login.html"]').forEach(link => {
+                link.href = "login.html?next=" + encodeURIComponent(nextPage);
+            });
+        }
+    </script>
+
+    <script src="./app.js?v=11"></script>
 </body>
 </html>
