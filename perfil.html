@@ -18,7 +18,6 @@
 
     <a href="index.html" class="brand">
         <span class="brand-mark">A</span>
-
         <span class="brand-copy">
             <strong>ALBB</strong>
             <small>REEVENDAS</small>
@@ -26,35 +25,22 @@
     </a>
 
     <div class="header-actions">
-
-        <a href="login.html" class="header-login" id="headerLogin">
-            Entrar
-        </a>
-
-        <a href="perfil.html" class="icon-btn" id="profileShortcut" aria-label="Minha conta">
-            ♙
-        </a>
-
+        <a href="login.html" class="header-login" id="headerLogin">Entrar</a>
+        <a href="perfil.html" class="icon-btn" id="profileShortcut" aria-label="Minha conta">♙</a>
     </div>
 
 </header>
 
-
 <main class="page" id="perfil">
 
     <section class="page-heading">
-
         <p class="eyebrow">ÁREA DO CLIENTE</p>
-
         <h1>Meu perfil</h1>
-
         <p class="muted">
             Consulte e actualize os dados da sua conta
             e acompanhe as suas operações.
         </p>
-
     </section>
-
 
     <!-- SALDO -->
 
@@ -62,10 +48,7 @@
 
         <div class="balance-heading">
             <span>Saldo disponível</span>
-
-            <span class="demo-tag">
-                CONTA EM CONFIGURAÇÃO
-            </span>
+            <span class="demo-tag">CONTA EM CONFIGURAÇÃO</span>
         </div>
 
         <div class="balance-value" id="profileBalance">
@@ -77,19 +60,11 @@
         </p>
 
         <div class="balance-actions">
-
-            <a href="#depositSection" class="btn btn-light">
-                ＋ Depositar
-            </a>
-
-            <a href="#withdrawSection" class="btn btn-outline">
-                ↗ Levantar
-            </a>
-
+            <a href="#depositSection" class="btn btn-light">＋ Depositar</a>
+            <a href="#withdrawSection" class="btn btn-outline">↗ Levantar</a>
         </div>
 
     </section>
-
 
     <!-- DADOS PESSOAIS -->
 
@@ -124,8 +99,7 @@
 
     </section>
 
-
-    <!-- DADOS BANCÁRIOS -->
+    <!-- ACESSO AOS DADOS BANCÁRIOS -->
 
     <section class="panel">
 
@@ -137,33 +111,15 @@
         </div>
 
         <p class="muted">
-            Registe o IBAN para indicar a conta de destino
-            dos levantamentos.
+            Registe ou actualize o nome do titular da conta
+            e o IBAN utilizado nos seus levantamentos.
         </p>
 
-        <form id="ibanForm">
-
-            <label for="ibanInput">IBAN</label>
-
-            <input
-                type="text"
-                id="ibanInput"
-                placeholder="Introduza o seu IBAN"
-                maxlength="29"
-                autocomplete="off"
-                required
-            >
-
-            <button type="submit" class="btn btn-primary">
-                Guardar dados bancários
-            </button>
-
-            <p id="ibanMessage" class="form-message"></p>
-
-        </form>
+        <a href="dados-bancarios.html" class="btn btn-primary">
+            Gerir dados bancários
+        </a>
 
     </section>
-
 
     <!-- DEPÓSITO -->
 
@@ -183,9 +139,7 @@
 
         <form id="depositForm">
 
-            <label for="depositAmount">
-                Valor do depósito (AOA)
-            </label>
+            <label for="depositAmount">Valor do depósito (AOA)</label>
 
             <input
                 id="depositAmount"
@@ -197,9 +151,7 @@
                 required
             >
 
-            <label for="depositProof">
-                Comprovativo
-            </label>
+            <label for="depositProof">Comprovativo</label>
 
             <input
                 id="depositProof"
@@ -217,7 +169,6 @@
         </form>
 
     </section>
-
 
     <!-- LEVANTAMENTO -->
 
@@ -237,9 +188,7 @@
 
         <form id="withdrawForm">
 
-            <label for="withdrawAmount">
-                Valor (AOA)
-            </label>
+            <label for="withdrawAmount">Valor (AOA)</label>
 
             <input
                 id="withdrawAmount"
@@ -261,7 +210,6 @@
 
     </section>
 
-
     <!-- REFERÊNCIAS -->
 
     <section class="panel">
@@ -277,9 +225,7 @@
             Partilhe o seu link de convite com novos utilizadores.
         </p>
 
-        <label for="referralLink">
-            O meu link de referência
-        </label>
+        <label for="referralLink">O meu link de referência</label>
 
         <div class="referral-box">
 
@@ -290,10 +236,7 @@
                 placeholder="O seu link aparecerá aqui"
             >
 
-            <button
-                type="button"
-                id="copyReferral"
-                class="btn btn-outline">
+            <button type="button" id="copyReferral" class="btn btn-outline">
                 Copiar
             </button>
 
@@ -308,7 +251,6 @@
         <p id="referralMessage" class="form-message"></p>
 
     </section>
-
 
     <!-- MINHAS REVENDAS -->
 
@@ -341,15 +283,12 @@
         </div>
 
         <div id="resalesList">
-
             <p class="empty-message">
                 A carregar histórico de revendas...
             </p>
-
         </div>
 
     </section>
-
 
     <!-- HISTÓRICO -->
 
@@ -372,7 +311,6 @@
 
     </section>
 
-
     <!-- TERMINAR SESSÃO -->
 
     <section class="panel">
@@ -392,29 +330,24 @@
 
     </section>
 
-
     <!-- RODAPÉ -->
 
     <footer class="footer">
 
         <div class="footer-brand">
-
             <span class="brand-mark">A</span>
 
             <div>
                 <strong>ALBB REEVENDAS</strong>
                 <p>Comprar. Revender. Crescer.</p>
             </div>
-
         </div>
 
         <div class="footer-links">
-
             <a href="index.html">Início</a>
             <a href="produtos.html">Produtos</a>
             <a href="carrinho.html">Carrinho</a>
             <a href="pedidos.html">Meus pedidos</a>
-
         </div>
 
         <small>
@@ -425,7 +358,6 @@
     </footer>
 
 </main>
-
 
 <!-- NAVEGAÇÃO INFERIOR -->
 
@@ -458,11 +390,9 @@
 
 </nav>
 
-
 <!-- APLICAÇÃO PRINCIPAL -->
 
 <script src="./app.js?v=8"></script>
-
 
 <!-- CONTROLO DO PERFIL -->
 
@@ -475,11 +405,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     try {
 
-        // AGUARDAR INICIALIZAÇÃO DO SUPABASE
-
         await initializeALBB();
-
-        // VERIFICAR SESSÃO
 
         const user = await getCurrentUser();
 
@@ -487,8 +413,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             window.location.replace("login.html");
             return;
         }
-
-        // MOSTRAR DADOS
 
         renderProfile();
 
@@ -510,11 +434,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         document.getElementById("headerLogin").textContent =
             "Minha conta";
 
-        // ACTUALIZAR HISTÓRICO DE REVENDAS
-
         await renderResales();
-
-        // LINK DE REFERÊNCIA
 
         document.getElementById("referralLink").value =
             window.location.origin +
@@ -530,44 +450,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     }
 
-
-    // GUARDAR IBAN
-
-    document.getElementById("ibanForm")
-        .addEventListener("submit", function (event) {
-
-            event.preventDefault();
-
-            const iban = document
-                .getElementById("ibanInput")
-                .value
-                .replace(/\s/g, "")
-                .toUpperCase();
-
-            const output =
-                document.getElementById("ibanMessage");
-
-            if (!/^[A-Z0-9]{21}$/.test(iban)) {
-
-                output.textContent =
-                    "Introduza um IBAN com 21 caracteres.";
-
-                output.className =
-                    "form-message error";
-
-                return;
-
-            }
-
-            output.textContent =
-                "A gravação do IBAN ainda não está activada.";
-
-            output.className =
-                "form-message error";
-
-        });
-
-
     // DEPÓSITO
 
     document.getElementById("depositForm")
@@ -581,30 +463,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             output.textContent =
                 "O sistema de depósitos ainda está em configuração.";
 
-            output.className =
-                "form-message error";
+            output.className = "form-message error";
 
         });
-
-
-    // LEVANTAMENTO
-
-    document.getElementById("withdrawForm")
-        .addEventListener("submit", function (event) {
-
-            event.preventDefault();
-
-            const output =
-                document.getElementById("withdrawMessage");
-
-            output.textContent =
-                "O sistema de levantamentos ainda está em configuração.";
-
-            output.className =
-                "form-message error";
-
-        });
-
 
     // COPIAR REFERÊNCIA
 
@@ -622,8 +483,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 output.textContent =
                     "Link de referência ainda indisponível.";
 
-                output.className =
-                    "form-message error";
+                output.className = "form-message error";
 
                 return;
 
@@ -634,9 +494,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 await navigator.clipboard.writeText(input.value);
 
                 output.textContent = "Link copiado.";
-
-                output.className =
-                    "form-message success";
+                output.className = "form-message success";
 
             } catch (error) {
 
@@ -646,8 +504,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 output.textContent =
                     "Copie o link manualmente.";
 
-                output.className =
-                    "form-message error";
+                output.className = "form-message error";
 
             }
 
