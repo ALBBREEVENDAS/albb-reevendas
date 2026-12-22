@@ -1,7 +1,7 @@
 
 /* =========================================
    ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V9
+   SISTEMA PRINCIPAL - V10
    ETAPA 1 DE 4
 ========================================= */
 
@@ -16,6 +16,10 @@ let currentUserCache = null;
 let productsCache = [];
 let albbInitialized = false;
 let albbInitPromise = null;
+
+/* =========================================
+   OBJECTO PRINCIPAL
+========================================= */
 
 const ALBB = {
     commission: 0.005,
@@ -32,7 +36,7 @@ const ALBB = {
 
     save(key, value) {
         try {
-            if (value === null) {
+            if (value === null || value === undefined) {
                 localStorage.removeItem(key);
             } else {
                 localStorage.setItem(key, JSON.stringify(value));
@@ -47,7 +51,9 @@ const ALBB = {
     },
 
     products() {
-        return productsCache.filter(product => product.active === true);
+        return productsCache.filter(
+            product => product.active === true
+        );
     },
 
     cart() {
@@ -135,12 +141,17 @@ function getSafeReturnPath() {
         if (page === "pedidos.html") {
             const token = destination.searchParams.get("token");
 
-            if (token && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) {
+            if (
+                token &&
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)
+            ) {
                 return "perfil.html";
             }
 
             return "pedidos.html" +
-                (token ? "?token=" + encodeURIComponent(token) : "");
+                (token
+                    ? "?token=" + encodeURIComponent(token)
+                    : "");
         }
 
         return page + destination.search;
@@ -171,12 +182,16 @@ function loadSupabaseLibrary() {
                 if (window.supabase) {
                     resolve();
                 } else {
-                    reject(new Error("Biblioteca Supabase indisponível."));
+                    reject(
+                        new Error("Biblioteca Supabase indisponível.")
+                    );
                 }
             }, { once: true });
 
             existingScript.addEventListener("error", () => {
-                reject(new Error("Falha ao carregar o Supabase."));
+                reject(
+                    new Error("Falha ao carregar o Supabase.")
+                );
             }, { once: true });
 
             return;
@@ -193,12 +208,16 @@ function loadSupabaseLibrary() {
             if (window.supabase) {
                 resolve();
             } else {
-                reject(new Error("Biblioteca Supabase indisponível."));
+                reject(
+                    new Error("Biblioteca Supabase indisponível.")
+                );
             }
         };
 
         script.onerror = () => {
-            reject(new Error("Não foi possível carregar o Supabase."));
+            reject(
+                new Error("Não foi possível carregar o Supabase.")
+            );
         };
 
         document.head.appendChild(script);
@@ -234,7 +253,7 @@ async function initializeALBB() {
 
             renderProducts();
             renderCart();
-            renderProfile();
+            await renderProfile();
 
             await renderOrders();
             await renderResales();
@@ -390,7 +409,9 @@ async function registerUser(
         if (error) {
             console.error("Erro de registo:", error);
 
-            const message = String(error.message || "").toLowerCase();
+            const message = String(
+                error.message || ""
+            ).toLowerCase();
 
             if (
                 message.includes("already") ||
@@ -425,8 +446,8 @@ async function registerUser(
             return {
                 success: false,
                 message:
-                    "A conta foi criada, mas não foi iniciada sessão. " +
-                    "Verifique a configuração de confirmação de e-mail."
+                    "A conta foi criada, mas precisa de confirmar " +
+                    "o registo antes de iniciar sessão."
             };
         }
 
@@ -436,7 +457,7 @@ async function registerUser(
             return {
                 success: false,
                 message:
-                    "A conta foi criada, mas o perfil não foi carregado."
+                    "A conta foi criada, mas o perfil ainda não foi carregado."
             };
         }
 
@@ -656,7 +677,8 @@ async function loadCurrentUser() {
         accountHolderName:
             bankDetails?.account_holder_name || "",
 
-        iban: bankDetails?.iban || "",
+        iban:
+            bankDetails?.iban || "",
 
         bankDetailsLoaded: !bankError
     };
@@ -692,7 +714,7 @@ async function updateCurrentUser(changes) {
 }
 
 /* =========================================
-   CARREGAR PRODUTOS
+   CARREGAR PRODUTOS DO CATÁLOGO
 ========================================= */
 
 async function loadProducts() {
@@ -702,6 +724,7 @@ async function loadProducts() {
         .from("products")
         .select("*")
         .eq("active", true)
+        .eq("product_type", "catalog")
         .order("created_at", { ascending: false });
 
     if (error) {
@@ -721,7 +744,7 @@ async function loadProducts() {
 
 /* =========================================
    ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V9
+   SISTEMA PRINCIPAL - V10
    ETAPA 2 DE 4
 ========================================= */
 
@@ -861,6 +884,12 @@ function initializeProductFilters() {
 ========================================= */
 
 async function getExclusiveProduct(linkToken) {
+    if (!albbSupabase) {
+        throw new Error(
+            "O sistema ainda não está ligado ao servidor."
+        );
+    }
+
     if (!linkToken) {
         throw new Error("O link exclusivo não é válido.");
     }
@@ -910,7 +939,8 @@ async function getExclusiveProduct(linkToken) {
         !Number.isFinite(margin) ||
         margin <= 0 ||
         margin > 100 ||
-        !Number.isFinite(gain)
+        !Number.isFinite(gain) ||
+        gain < 0
     ) {
         throw new Error(
             "Os dados deste produto exclusivo são inválidos."
@@ -1009,18 +1039,28 @@ async function requestResale(
                     "Este produto não está disponível."
                 );
             }
+
+            if (product.product_type !== "catalog") {
+                throw new Error(
+                    "Este produto não pertence ao catálogo."
+                );
+            }
         }
 
         const productPrice = Number(product.price || 0);
 
-        if (!Number.isFinite(productPrice) || productPrice <= 0) {
+        if (
+            !Number.isFinite(productPrice) ||
+            productPrice <= 0
+        ) {
             throw new Error("O preço deste produto é inválido.");
         }
 
         if (currentUserCache.balance < productPrice) {
             throw new Error(
                 "Saldo disponível insuficiente.\n\n" +
-                "Preço do produto: " + ALBB.money(productPrice) +
+                "Preço do produto: " +
+                ALBB.money(productPrice) +
                 "\nSaldo disponível: " +
                 ALBB.money(currentUserCache.balance)
             );
@@ -1035,9 +1075,20 @@ async function requestResale(
             pending.userId === currentUserCache.id &&
             String(pending.productId) === String(productId) &&
             pending.mode === mode &&
-            pending.linkToken === linkToken;
+            pending.linkToken === linkToken &&
+            pending.key;
 
         if (!sameRequest) {
+            if (
+                !window.crypto ||
+                typeof window.crypto.randomUUID !== "function"
+            ) {
+                throw new Error(
+                    "Não foi possível gerar uma identificação segura. " +
+                    "Actualize o navegador."
+                );
+            }
+
             pending = {
                 userId: currentUserCache.id,
                 productId,
@@ -1045,24 +1096,29 @@ async function requestResale(
                 linkToken,
                 key: "albb-resale-" +
                     currentUserCache.id + "-" +
-                    crypto.randomUUID()
+                    window.crypto.randomUUID()
             };
 
             ALBB.save(storageKey, pending);
         }
 
-        const { data: resaleId, error } = await albbSupabase.rpc(
-            "request_resale",
-            {
-                p_product_id: productId,
-                p_mode: mode,
-                p_link_token: linkToken,
-                p_idempotency_key: pending.key
-            }
-        );
+        const { data: resaleId, error } =
+            await albbSupabase.rpc(
+                "request_resale",
+                {
+                    p_product_id: productId,
+                    p_mode: mode,
+                    p_link_token: linkToken,
+                    p_idempotency_key: pending.key
+                }
+            );
 
         if (error) {
-            console.error("Erro ao solicitar revenda:", error);
+            console.error(
+                "Erro ao solicitar revenda:",
+                error
+            );
+
             throw error;
         }
 
@@ -1077,7 +1133,9 @@ async function requestResale(
         await loadCurrentUser();
         await renderResales();
 
-        renderProfile();
+        if (typeof renderProfile === "function") {
+            await renderProfile();
+        }
 
         const rewardDescription = mode === "exclusive"
             ? "\nMargem: " + product.margin_rate + "%" +
@@ -1088,7 +1146,8 @@ async function requestResale(
         alert(
             "Pedido de revenda enviado com sucesso!\n\n" +
             "Produto: " + product.name +
-            "\nValor reservado: " + ALBB.money(productPrice) +
+            "\nValor reservado: " +
+            ALBB.money(productPrice) +
             rewardDescription +
             "\n\nO pedido aguarda aprovação do administrador."
         );
@@ -1096,7 +1155,10 @@ async function requestResale(
         return true;
 
     } catch (error) {
-        console.error("Erro na solicitação de revenda:", error);
+        console.error(
+            "Erro na solicitação de revenda:",
+            error
+        );
 
         alert(
             error.message ||
@@ -1180,10 +1242,14 @@ function renderCart() {
 
         const quantity = Math.max(
             1,
-            Math.min(100, Math.floor(Number(item.quantity || 1)))
+            Math.min(
+                100,
+                Math.floor(Number(item.quantity || 1))
+            )
         );
 
-        const subtotal = Number(product.price || 0) * quantity;
+        const subtotal =
+            Number(product.price || 0) * quantity;
 
         total += subtotal;
         quantityTotal += quantity;
@@ -1228,7 +1294,7 @@ function renderCart() {
     }
 
     if (cartCount) {
-        cartCount.textContent = quantityTotal;
+        cartCount.textContent = String(quantityTotal);
     }
 
     const checkoutButton =
@@ -1297,7 +1363,9 @@ async function createOrder() {
         }
 
         if (!currentUserCache.walletLoaded) {
-            throw new Error("Não foi possível carregar a carteira.");
+            throw new Error(
+                "Não foi possível carregar a carteira."
+            );
         }
 
         const items = cart.map(item => ({
@@ -1311,7 +1379,9 @@ async function createOrder() {
             item.quantity < 1 ||
             item.quantity > 100
         )) {
-            throw new Error("O carrinho contém dados inválidos.");
+            throw new Error(
+                "O carrinho contém dados inválidos."
+            );
         }
 
         let pendingKey = ALBB.get(
@@ -1321,25 +1391,36 @@ async function createOrder() {
 
         if (
             !pendingKey ||
-            pendingKey.userId !== currentUserCache.id
+            pendingKey.userId !== currentUserCache.id ||
+            !pendingKey.key
         ) {
+            if (
+                !window.crypto ||
+                typeof window.crypto.randomUUID !== "function"
+            ) {
+                throw new Error(
+                    "Não foi possível gerar uma identificação segura."
+                );
+            }
+
             pendingKey = {
                 userId: currentUserCache.id,
                 key: "albb-" +
                     currentUserCache.id + "-" +
-                    crypto.randomUUID()
+                    window.crypto.randomUUID()
             };
 
             ALBB.save("albb_pending_purchase", pendingKey);
         }
 
-        const { data: orderId, error } = await albbSupabase.rpc(
-            "purchase_products",
-            {
-                p_items: items,
-                p_idempotency_key: pendingKey.key
-            }
-        );
+        const { data: orderId, error } =
+            await albbSupabase.rpc(
+                "purchase_products",
+                {
+                    p_items: items,
+                    p_idempotency_key: pendingKey.key
+                }
+            );
 
         if (error) {
             console.error("Erro na compra:", error);
@@ -1359,7 +1440,10 @@ async function createOrder() {
         await renderOrders();
 
         renderCart();
-        renderProfile();
+
+        if (typeof renderProfile === "function") {
+            await renderProfile();
+        }
 
         alert(
             "Compra concluída com sucesso!\n" +
@@ -1369,7 +1453,10 @@ async function createOrder() {
         return true;
 
     } catch (error) {
-        console.error("Erro ao finalizar compra:", error);
+        console.error(
+            "Erro ao finalizar compra:",
+            error
+        );
 
         alert(
             error.message ||
@@ -1389,841 +1476,815 @@ async function createOrder() {
 
 /* ===== FIM DA ETAPA 2 DE 4 ===== */
 
-/* =========================================
-   ALBB REEVENDAS
-   SISTEMA PRINCIPAL - SUPABASE V9
-   ETAPA 3 DE 4
-========================================= */
+/* =====================================================
+   ALBB REEVENDAS — APP.JS V10
+   ETAPA 3/4 — COMPRAS E HISTÓRICO DE REVENDAS
+===================================================== */
 
-/* =========================================
-   HISTÓRICO DE PEDIDOS
-========================================= */
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    }[char]));
+}
+
+function formatDate(value) {
+    if (!value) return "Data indisponível";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Data indisponível";
+    }
+
+    return date.toLocaleString("pt-PT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        pending: "Pendente",
+        confirmed: "Confirmado",
+        cancelled: "Cancelado",
+        completed: "Concluído",
+        paid: "Pago",
+        approved: "Aprovado",
+        rejected: "Rejeitado",
+        processing: "Em processamento"
+    };
+
+    return labels[status] || status || "Indefinido";
+}
+
+function getStatusClass(status) {
+    if (["confirmed", "completed", "paid", "approved"].includes(status)) {
+        return "success";
+    }
+
+    if (["cancelled", "rejected"].includes(status)) {
+        return "danger";
+    }
+
+    return "warning";
+}
+
+function findPageContainer(ids) {
+    for (const id of ids) {
+        const element = document.getElementById(id);
+
+        if (element) return element;
+    }
+
+    return null;
+}
+
+/* =========================
+   HISTÓRICO DE COMPRAS
+========================= */
 
 async function renderOrders() {
-    const container = document.getElementById("ordersList");
+    const container = findPageContainer([
+        "ordersList",
+        "ordersContainer",
+        "myOrders",
+        "pedidosList"
+    ]);
 
     if (!container) return;
 
-    if (!currentUserCache || !albbSupabase) {
-        container.innerHTML = `
-            <p class="empty-message">
-                Inicie sessão para consultar os seus pedidos.
-            </p>
-        `;
+    const user = ALBB.getUser();
+
+    if (!user || !user.id) {
+        container.innerHTML = "<p>Inicie sessão para consultar os seus pedidos.</p>";
         return;
     }
 
-    container.innerHTML = "<p>A carregar pedidos...</p>";
+    container.innerHTML = "<p>A carregar os seus pedidos...</p>";
 
     try {
-        const { data, error } = await albbSupabase
+        const { data: orders, error } = await albbSupabase
             .from("orders")
-            .select("id,status,total,currency,created_at")
-            .eq("buyer_id", currentUserCache.id)
+            .select(`
+                id,
+                status,
+                total,
+                currency,
+                payment_method,
+                created_at,
+                order_items (
+                    id,
+                    product_name,
+                    unit_price,
+                    quantity,
+                    subtotal
+                )
+            `)
+            .eq("buyer_id", user.id)
             .order("created_at", { ascending: false });
 
         if (error) throw error;
 
-        if (!data || data.length === 0) {
-            container.innerHTML = `
-                <p class="empty-message">
-                    Ainda não possui pedidos.
-                </p>
-            `;
+        if (!orders || orders.length === 0) {
+            container.innerHTML = "<p>Ainda não existem compras registadas.</p>";
             return;
         }
 
-        const statusLabels = {
-            pending: "Pendente",
-            paid: "Pago",
-            processing: "Em processamento",
-            completed: "Concluído",
-            cancelled: "Cancelado",
-            refunded: "Reembolsado"
-        };
-
-        container.innerHTML = data.map(order => {
-            const status =
-                statusLabels[order.status] || order.status;
-
-            const date = order.created_at
-                ? new Date(order.created_at).toLocaleDateString("pt-PT")
-                : "Data indisponível";
+        container.innerHTML = orders.map(order => {
+            const items = order.order_items || [];
 
             return `
-                <div class="order-card">
-                    <div>
-                        <strong>
-                            Pedido #${escapeHTML(String(order.id).slice(0, 8))}
-                        </strong>
-                        <p>${escapeHTML(date)}</p>
+                <article class="history-card">
+                    <div class="history-card-header">
+                        <strong>Pedido #${escapeHTML(order.id.slice(0, 8))}</strong>
+                        <span class="status ${getStatusClass(order.status)}">
+                            ${escapeHTML(getStatusLabel(order.status))}
+                        </span>
                     </div>
 
-                    <div>
-                        <strong>${ALBB.money(order.total)}</strong>
-                        <span>${escapeHTML(status)}</span>
+                    <p>Data: ${escapeHTML(formatDate(order.created_at))}</p>
+
+                    <div class="history-items">
+                        ${items.map(item => `
+                            <div class="history-item">
+                                <span>${escapeHTML(item.product_name)}</span>
+                                <span>
+                                    ${Number(item.quantity)} ×
+                                    ${ALBB.money(item.unit_price)}
+                                </span>
+                                <strong>${ALBB.money(item.subtotal)}</strong>
+                            </div>
+                        `).join("")}
                     </div>
-                </div>
+
+                    <div class="history-total">
+                        <strong>Total:</strong>
+                        <strong>${ALBB.money(order.total)}</strong>
+                    </div>
+
+                    ${order.payment_method ? `
+                        <p>Método de pagamento:
+                            ${escapeHTML(order.payment_method)}
+                        </p>
+                    ` : ""}
+                </article>
             `;
         }).join("");
 
     } catch (error) {
-        console.error("Erro ao carregar pedidos:", error);
-
-        container.innerHTML = `
-            <p class="error-message">
-                Não foi possível carregar os pedidos.
-            </p>
-        `;
+        console.error("Erro ao carregar compras:", error);
+        container.innerHTML =
+            "<p>Não foi possível carregar o histórico de compras.</p>";
     }
 }
 
-/* =========================================
+/* =========================
    HISTÓRICO DE REVENDAS
-========================================= */
+========================= */
 
 async function renderResales() {
-    const container = document.getElementById("resalesList");
-
-    const pendingElement =
-        document.getElementById("resalesPendingCount");
-
-    const commissionElement =
-        document.getElementById("resalesPaidCommission");
-
-    if (pendingElement) {
-        pendingElement.textContent = "0";
-    }
-
-    if (commissionElement) {
-        commissionElement.textContent = ALBB.money(0);
-    }
+    const container = findPageContainer([
+        "resalesList",
+        "resalesContainer",
+        "myResales",
+        "revendasList"
+    ]);
 
     if (!container) return;
 
-    if (!currentUserCache || !albbSupabase) {
-        container.innerHTML = `
-            <p class="empty-message">
-                Inicie sessão para consultar as suas revendas.
-            </p>
-        `;
+    const user = ALBB.getUser();
+
+    if (!user || !user.id) {
+        container.innerHTML = "<p>Inicie sessão para consultar as suas revendas.</p>";
         return;
     }
 
-    container.innerHTML = "<p>A carregar revendas...</p>";
+    container.innerHTML = "<p>A carregar o histórico de revendas...</p>";
 
     try {
-        const { data: resales, error: resaleError } =
-            await albbSupabase
-                .from("resales")
-                .select(`
-                    id,
-                    product_id,
-                    mode,
-                    product_price,
-                    commission_rate,
-                    commission_amount,
-                    status,
-                    created_at,
-                    confirmed_at
-                `)
-                .eq("seller_id", currentUserCache.id)
-                .order("created_at", { ascending: false });
+        const { data: resales, error } = await albbSupabase
+            .from("resales")
+            .select(`
+                id,
+                product_id,
+                mode,
+                product_price,
+                sale_price,
+                commission_rate,
+                commission_amount,
+                status,
+                created_at,
+                confirmed_at
+            `)
+            .eq("seller_id", user.id)
+            .order("created_at", { ascending: false });
 
-        if (resaleError) throw resaleError;
-
-        const { data: commissions, error: commissionError } =
-            await albbSupabase
-                .from("commissions")
-                .select("amount,status")
-                .eq("user_id", currentUserCache.id);
-
-        if (commissionError) throw commissionError;
-
-        const pendingCount = (resales || []).filter(
-            resale => resale.status === "pending"
-        ).length;
-
-        const paidCommission = (commissions || [])
-            .filter(item => item.status === "paid")
-            .reduce(
-                (total, item) => total + Number(item.amount || 0),
-                0
-            );
-
-        if (pendingElement) {
-            pendingElement.textContent = String(pendingCount);
-        }
-
-        if (commissionElement) {
-            commissionElement.textContent =
-                ALBB.money(paidCommission);
-        }
+        if (error) throw error;
 
         if (!resales || resales.length === 0) {
-            container.innerHTML = `
-                <p class="empty-message">
-                    Ainda não realizou nenhuma revenda.
-                </p>
-            `;
+            container.innerHTML = "<p>Ainda não existem revendas registadas.</p>";
             return;
         }
 
-        const statusLabels = {
-            pending: "Pendente de aprovação",
-            confirmed: "Aprovada",
-            cancelled: "Rejeitada"
-        };
+        const productIds = [
+            ...new Set(resales.map(item => item.product_id).filter(Boolean))
+        ];
+
+        let productNames = {};
+
+        if (productIds.length > 0) {
+            const { data: products, error: productsError } =
+                await albbSupabase
+                    .from("products")
+                    .select("id, name")
+                    .in("id", productIds);
+
+            if (!productsError && products) {
+                products.forEach(product => {
+                    productNames[product.id] = product.name;
+                });
+            }
+        }
+
+        const resaleIds = resales.map(item => item.id);
+
+        let paidCommissions = {};
+
+        if (resaleIds.length > 0) {
+            const { data: commissions, error: commissionError } =
+                await albbSupabase
+                    .from("commissions")
+                    .select("resale_id, amount, status")
+                    .in("resale_id", resaleIds)
+                    .eq("user_id", user.id);
+
+            if (!commissionError && commissions) {
+                commissions.forEach(commission => {
+                    if (commission.status === "paid") {
+                        paidCommissions[commission.resale_id] =
+                            Number(paidCommissions[commission.resale_id] || 0) +
+                            Number(commission.amount || 0);
+                    }
+                });
+            }
+        }
 
         container.innerHTML = resales.map(resale => {
-            const product = productsCache.find(
-                item =>
-                    String(item.id) === String(resale.product_id)
-            );
+            const modeLabels = {
+                catalog: "Catálogo",
+                link: "Link personalizado",
+                exclusive: "Produto exclusivo"
+            };
 
-            const productName = product
-                ? product.name
-                : (
-                    resale.mode === "exclusive"
-                        ? "Produto exclusivo"
-                        : "Produto"
-                );
+            const name = productNames[resale.product_id] ||
+                (resale.mode === "exclusive"
+                    ? "Produto exclusivo"
+                    : "Produto");
 
-            const status =
-                statusLabels[resale.status] || resale.status;
-
-            let modeLabel = "Revenda de catálogo";
-            let rewardLabel = "Comissão";
-            let rateLabel = "Comissão";
-
-            if (resale.mode === "link") {
-                modeLabel = "Revenda por link";
-            }
-
-            if (resale.mode === "exclusive") {
-                modeLabel = "Revenda de produto exclusivo";
-                rewardLabel = "Ganho previsto";
-                rateLabel = "Margem definida";
-            }
-
-            const date = resale.created_at
-                ? new Date(resale.created_at).toLocaleDateString("pt-PT")
-                : "Data indisponível";
-
-            /*
-             * A base de dados guarda a taxa em percentagem.
-             * Exemplo: 0.50 significa 0,50%, não 50%.
-             */
-            const percentage =
-                Number(resale.commission_rate || 0);
+            const rate = Number(resale.commission_rate || 0);
+            const gain = Number(resale.commission_amount || 0);
+            const paid = Number(paidCommissions[resale.id] || 0);
 
             return `
-                <div class="resale-card">
-                    <div class="resale-card-header">
-                        <strong>${escapeHTML(productName)}</strong>
-                        <span>${escapeHTML(status)}</span>
+                <article class="history-card">
+                    <div class="history-card-header">
+                        <strong>${escapeHTML(name)}</strong>
+
+                        <span class="status ${getStatusClass(resale.status)}">
+                            ${escapeHTML(getStatusLabel(resale.status))}
+                        </span>
                     </div>
 
-                    <p>${escapeHTML(modeLabel)}</p>
-
-                    <p>
-                        Data:
-                        ${escapeHTML(date)}
+                    <p>Modalidade:
+                        ${escapeHTML(modeLabels[resale.mode] || resale.mode)}
                     </p>
 
-                    <p>
-                        Preço do produto:
-                        ${ALBB.money(resale.product_price)}
+                    <p>Data: ${escapeHTML(formatDate(resale.created_at))}</p>
+
+                    <p>Preço do produto:
+                        <strong>${ALBB.money(resale.product_price)}</strong>
                     </p>
 
-                    <p>
-                        ${escapeHTML(rateLabel)}:
-                        ${percentage.toLocaleString("pt-AO", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                        })}%
+                    <p>Taxa de ganho:
+                        <strong>${rate.toLocaleString("pt-PT")}%</strong>
                     </p>
 
-                    <p>
-                        ${escapeHTML(rewardLabel)}:
-                        ${ALBB.money(resale.commission_amount)}
+                    <p>Ganho previsto:
+                        <strong>${ALBB.money(gain)}</strong>
                     </p>
-                </div>
+
+                    ${paid > 0 ? `
+                        <p>Ganho já pago:
+                            <strong>${ALBB.money(paid)}</strong>
+                        </p>
+                    ` : ""}
+
+                    ${resale.confirmed_at ? `
+                        <p>Confirmada em:
+                            ${escapeHTML(formatDate(resale.confirmed_at))}
+                        </p>
+                    ` : ""}
+                </article>
             `;
         }).join("");
 
     } catch (error) {
         console.error("Erro ao carregar revendas:", error);
 
-        container.innerHTML = `
-            <p class="error-message">
-                Não foi possível carregar o histórico de revendas.
-            </p>
-        `;
+        container.innerHTML =
+            "<p>Não foi possível carregar o histórico de revendas.</p>";
     }
 }
 
-/* =========================================
+/* ===== FIM DA ETAPA 3 DE 4 ===== */
+
+/* =====================================================
+   ALBB REEVENDAS — APP.JS V10
+   ETAPA 4/4 — PERFIL, AUTENTICAÇÃO E FINANÇAS
+===================================================== */
+
+function getElement(...ids) {
+    for (const id of ids) {
+        const element = document.getElementById(id);
+        if (element) return element;
+    }
+    return null;
+}
+
+function generateIdempotencyKey() {
+    if (window.crypto && window.crypto.randomUUID) {
+        return window.crypto.randomUUID();
+    }
+
+    return "albb-" + Date.now() + "-" +
+        Math.random().toString(36).slice(2, 15);
+}
+
+function showFormMessage(element, message, type = "info") {
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = "form-message " + type;
+}
+
+/* =========================
+   PERFIL DO UTILIZADOR
+========================= */
+
+async function renderProfile() {
+    const user = ALBB.getUser();
+
+    if (!user) return;
+
+    const name = getElement("profileName", "userName", "accountName");
+    const email = getElement("profileEmail", "userEmail");
+    const phone = getElement("profilePhone", "userPhone");
+    const balance = getElement("walletBalance", "profileBalance");
+    const available = getElement("availableBalance");
+    const reserved = getElement("reservedBalance");
+    const holder = getElement("profileAccountHolder", "accountHolderName");
+    const iban = getElement("profileIban", "accountIban");
+
+    if (name) name.textContent = user.name || "Utilizador";
+    if (email) email.textContent = user.email || "—";
+    if (phone) phone.textContent = user.phone || "—";
+
+    if (balance) {
+        balance.textContent = ALBB.money(user.totalBalance ?? user.balance);
+    }
+
+    if (available) {
+        available.textContent = ALBB.money(user.balance);
+    }
+
+    if (reserved) {
+        reserved.textContent = ALBB.money(user.reservedBalance || 0);
+    }
+
+    if (holder) {
+        holder.textContent = user.accountHolderName || "Não registado";
+    }
+
+    if (iban) {
+        iban.textContent = user.iban || "Não registado";
+    }
+}
+
+/* =========================
    DEPÓSITOS
-========================================= */
+========================= */
 
-async function submitDeposit() {
-    alert(
-        "A funcionalidade de depósitos ainda não está disponível."
-    );
-}
+async function submitDeposit(event) {
+    if (event) event.preventDefault();
 
-/* =========================================
-   GERAR CHAVE DE SOLICITAÇÃO
-========================================= */
+    const form = getElement("depositForm", "depositsForm");
+    const amountInput = getElement("depositAmount", "amountDeposit");
+    const proofInput = getElement("depositProof", "depositFile", "proofFile");
+    const message = getElement("depositMessage", "depositFormMessage");
+    const button = form?.querySelector('button[type="submit"]');
 
-function generateRequestKey(prefix, userId) {
-    if (
-        !window.crypto ||
-        typeof window.crypto.randomUUID !== "function"
-    ) {
-        throw new Error(
-            "Não foi possível gerar uma identificação segura. " +
-            "Actualize o navegador."
-        );
-    }
+    const user = ALBB.getUser();
 
-    return prefix + "-" + userId + "-" +
-        window.crypto.randomUUID();
-}
-
-/* =========================================
-   SOLICITAR LEVANTAMENTO
-========================================= */
-
-async function submitWithdrawal() {
-    if (!ALBB.requireLogin()) return false;
-
-    const amountInput =
-        document.getElementById("withdrawAmount");
-
-    const messageElement =
-        document.getElementById("withdrawMessage");
-
-    const button =
-        document.querySelector(
-            '#withdrawForm [type="submit"]'
-        );
-
-    const amount = Number(
-        String(amountInput?.value || "").replace(",", ".")
-    );
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-        showFormMessage(
-            messageElement,
-            "Introduza um valor de levantamento válido.",
-            "error"
-        );
-
+    if (!user) {
+        alert("Inicie sessão para solicitar um depósito.");
         return false;
     }
 
-    const originalText = button
-        ? button.textContent
-        : "";
+    const amount = Number(amountInput?.value);
+    const file = proofInput?.files?.[0];
 
-    if (button) {
-        button.disabled = true;
-        button.textContent = "A processar...";
+    if (!Number.isFinite(amount) || amount < 3000 || amount > 2500000) {
+        showFormMessage(
+            message,
+            "O depósito deve estar entre 3.000 e 2.500.000 AOA.",
+            "error"
+        );
+        return false;
     }
 
+    if (!file) {
+        showFormMessage(message, "Seleccione o comprovativo do depósito.", "error");
+        return false;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "application/pdf"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        showFormMessage(
+            message,
+            "Envie uma imagem JPG, PNG, WEBP ou um PDF.",
+            "error"
+        );
+        return false;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+        showFormMessage(message, "O ficheiro não pode ultrapassar 8 MB.", "error");
+        return false;
+    }
+
+    if (button) button.disabled = true;
+
+    showFormMessage(message, "A enviar o comprovativo...", "info");
+
     try {
-        await loadCurrentUser();
+        const extension = file.name.split(".").pop().toLowerCase();
+        const safeExtension = /^[a-z0-9]{1,8}$/.test(extension)
+            ? extension
+            : "file";
 
-        if (!currentUserCache) {
-            throw new Error(
-                "Não foi possível validar a sua sessão."
-            );
-        }
+        const proofPath =
+            user.id + "/" +
+            Date.now() + "-" +
+            generateIdempotencyKey().replace(/[^a-zA-Z0-9-]/g, "") +
+            "." + safeExtension;
 
-        if (currentUserCache.status !== "active") {
-            throw new Error(
-                "A sua conta está suspensa."
-            );
-        }
+        const { error: uploadError } = await albbSupabase
+            .storage
+            .from("albb-deposit-proofs")
+            .upload(proofPath, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
 
-        if (!currentUserCache.walletLoaded) {
-            throw new Error(
-                "Não foi possível carregar a carteira."
-            );
-        }
+        if (uploadError) throw uploadError;
 
-        if (!currentUserCache.bankDetailsLoaded) {
-            throw new Error(
-                "Não foi possível verificar os seus dados bancários."
-            );
-        }
-
-        if (
-            !currentUserCache.accountHolderName ||
-            !currentUserCache.iban
-        ) {
-            throw new Error(
-                "Antes de solicitar um levantamento, " +
-                "deve guardar o nome do titular e o IBAN."
-            );
-        }
-
-        if (amount > currentUserCache.balance) {
-            throw new Error(
-                "Saldo disponível insuficiente.\n\n" +
-                "Saldo disponível: " +
-                ALBB.money(currentUserCache.balance)
-            );
-        }
-
-        const idempotencyKey = generateRequestKey(
-            "albb-withdrawal",
-            currentUserCache.id
+        const { data, error } = await albbSupabase.rpc(
+            "request_deposit",
+            {
+                p_amount: amount,
+                p_proof_path: proofPath,
+                p_idempotency_key: generateIdempotencyKey()
+            }
         );
 
-        const { data: requestId, error } =
-            await albbSupabase.rpc(
-                "request_withdrawal",
-                {
-                    p_amount: amount,
-                    p_idempotency_key: idempotencyKey
-                }
-            );
+        if (error) throw error;
 
-        if (error) {
-            console.error(
-                "Erro ao solicitar levantamento:",
-                error
-            );
-
-            throw error;
+        if (!data) {
+            throw new Error("Não foi possível confirmar o pedido de depósito.");
         }
 
-        if (!requestId) {
-            throw new Error(
-                "O sistema não devolveu a identificação do pedido."
-            );
-        }
-
-        await loadCurrentUser();
-
-        renderProfile();
-
-        if (amountInput) {
-            amountInput.value = "";
-        }
+        form?.reset();
 
         showFormMessage(
-            messageElement,
-            "Pedido de levantamento enviado com sucesso! " +
-            "O valor ficou reservado e aguarda análise administrativa. " +
-            "Referência: " + requestId,
+            message,
+            "Pedido de depósito enviado. Aguarde a análise administrativa.",
             "success"
         );
 
-        alert(
-            "PEDIDO DE LEVANTAMENTO ENVIADO\n\n" +
-            "Valor: " + ALBB.money(amount) +
-            "\nTitular: " +
-            currentUserCache.accountHolderName +
-            "\nIBAN: " + currentUserCache.iban +
-            "\n\nO pedido aguarda aprovação administrativa."
-        );
+        if (typeof loadCurrentUser === "function") {
+            await loadCurrentUser();
+        }
+
+        await renderProfile();
 
         return true;
 
     } catch (error) {
-        console.error(
-            "Erro no levantamento:",
-            error
-        );
+        console.error("Erro ao solicitar depósito:", error);
 
         showFormMessage(
-            messageElement,
-            error.message ||
-            "Não foi possível solicitar o levantamento.",
+            message,
+            error.message || "Não foi possível enviar o pedido de depósito.",
             "error"
         );
 
         return false;
 
     } finally {
-        if (button) {
-            button.disabled = false;
-            button.textContent =
-                originalText || "Solicitar levantamento";
-        }
+        if (button) button.disabled = false;
     }
 }
 
-/* =========================================
-   HISTÓRICO DE LEVANTAMENTOS
-========================================= */
+/* =========================
+   LEVANTAMENTOS
+========================= */
 
-async function renderWithdrawals() {
-    const container =
-        document.getElementById("withdrawalsList");
+async function submitWithdrawal(event) {
+    if (event) event.preventDefault();
 
-    if (!container) return;
+    const form = getElement("withdrawForm", "withdrawalForm");
+    const amountInput = getElement("withdrawAmount", "withdrawalAmount");
+    const message = getElement("withdrawMessage", "withdrawalMessage");
+    const button = form?.querySelector('button[type="submit"]');
 
-    if (!currentUserCache || !albbSupabase) {
-        container.innerHTML = `
-            <p class="empty-message">
-                Inicie sessão para consultar os levantamentos.
-            </p>
-        `;
-        return;
+    const user = ALBB.getUser();
+
+    if (!user) {
+        alert("Inicie sessão para solicitar um levantamento.");
+        return false;
     }
 
-    container.innerHTML =
-        "<p>A carregar levantamentos...</p>";
+    const amount = Number(amountInput?.value);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        showFormMessage(message, "Introduza um montante válido.", "error");
+        return false;
+    }
+
+    if (!user.bankDetailsLoaded || !user.iban || !user.accountHolderName) {
+        showFormMessage(
+            message,
+            "Registe primeiro os seus dados bancários.",
+            "error"
+        );
+        return false;
+    }
+
+    if (amount > Number(user.balance || 0)) {
+        showFormMessage(
+            message,
+            "O montante ultrapassa o saldo disponível.",
+            "error"
+        );
+        return false;
+    }
+
+    if (button) button.disabled = true;
+
+    showFormMessage(message, "A enviar o pedido de levantamento...", "info");
 
     try {
-        const { data, error } = await albbSupabase
-            .from("withdrawal_requests")
-            .select(`
-                id,
-                amount,
-                account_holder_name,
-                iban,
-                status,
-                admin_note,
-                created_at,
-                reviewed_at,
-                paid_at
-            `)
-            .eq("user_id", currentUserCache.id)
-            .order("created_at", { ascending: false });
+        const { data, error } = await albbSupabase.rpc(
+            "request_withdrawal",
+            {
+                p_amount: amount,
+                p_idempotency_key: generateIdempotencyKey()
+            }
+        );
 
         if (error) throw error;
 
-        if (!data || data.length === 0) {
-            container.innerHTML = `
-                <p class="empty-message">
-                    Ainda não possui pedidos de levantamento.
-                </p>
-            `;
+        if (!data) {
+            throw new Error("Não foi possível confirmar o pedido de levantamento.");
+        }
 
+        form?.reset();
+
+        showFormMessage(
+            message,
+            "Pedido enviado com sucesso. Aguarde a análise, normalmente entre 10 e 30 minutos.",
+            "success"
+        );
+
+        if (typeof loadCurrentUser === "function") {
+            await loadCurrentUser();
+        }
+
+        await renderProfile();
+
+        return true;
+
+    } catch (error) {
+        console.error("Erro no levantamento:", error);
+
+        showFormMessage(
+            message,
+            error.message || "Não foi possível solicitar o levantamento.",
+            "error"
+        );
+
+        return false;
+
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+/* =========================
+   AUTENTICAÇÃO — LOGIN
+========================= */
+
+function setupLoginForm() {
+    const form = getElement("loginForm");
+
+    if (!form) return;
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const contact = getElement(
+            "loginContact",
+            "loginEmail",
+            "loginIdentifier"
+        )?.value.trim();
+
+        const password = getElement("loginPassword")?.value || "";
+        const message = getElement("loginMessage", "loginFormMessage");
+        const button = form.querySelector('button[type="submit"]');
+
+        if (!contact || !password) {
+            showFormMessage(
+                message,
+                "Preencha os dados de acesso.",
+                "error"
+            );
             return;
         }
 
-        const labels = {
-            pending: "Pendente de análise",
-            approved: "Aprovado",
-            rejected: "Rejeitado",
-            paid: "Pago"
-        };
+        if (button) button.disabled = true;
 
-        container.innerHTML = data.map(item => {
-            const date = item.created_at
-                ? new Date(item.created_at).toLocaleString("pt-PT")
-                : "Data indisponível";
+        showFormMessage(message, "A iniciar sessão...", "info");
 
-            const status =
-                labels[item.status] || item.status;
+        try {
+            const result = await loginUser(contact, password);
 
-            return `
-                <article class="withdrawal-card">
-                    <div class="withdrawal-card-header">
-                        <strong>${ALBB.money(item.amount)}</strong>
-                        <span>${escapeHTML(status)}</span>
-                    </div>
+            if (!result || result.success !== true) {
+                throw new Error(result?.message || "Não foi possível iniciar sessão.");
+            }
 
-                    <p>
-                        Titular:
-                        ${escapeHTML(item.account_holder_name)}
-                    </p>
+            const params = new URLSearchParams(window.location.search);
+            const next = params.get("next");
 
-                    <p>
-                        IBAN:
-                        ${escapeHTML(item.iban)}
-                    </p>
+            const safePages = [
+                "pedidos.html",
+                "perfil.html",
+                "index.html",
+                "produtos.html",
+                "carrinho.html"
+            ];
 
-                    <p>
-                        Data do pedido:
-                        ${escapeHTML(date)}
-                    </p>
+            if (next && safePages.includes(next.split("?")[0])) {
+                window.location.href = "./" + next;
+            } else {
+                window.location.href = "./perfil.html";
+            }
 
-                    ${
-                        item.admin_note
-                            ? `<p>Observação: ${escapeHTML(item.admin_note)}</p>`
-                            : ""
-                    }
-                </article>
-            `;
-        }).join("");
+        } catch (error) {
+            showFormMessage(
+                message,
+                error.message || "Erro ao iniciar sessão.",
+                "error"
+            );
+        } finally {
+            if (button) button.disabled = false;
+        }
+    });
+}
 
-    } catch (error) {
-        console.error(
-            "Erro ao carregar levantamentos:",
-            error
-        );
+/* =========================
+   AUTENTICAÇÃO — REGISTO
+========================= */
 
-        container.innerHTML = `
-            <p class="error-message">
-                Não foi possível carregar os levantamentos.
-            </p>
-        `;
+function setupRegisterForm() {
+    const form = getElement("registerForm");
+
+    if (!form) return;
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const name = getElement("registerName", "fullName")?.value.trim();
+        const contact = getElement(
+            "registerContact",
+            "registerEmail",
+            "registerPhone"
+        )?.value.trim();
+
+        const password = getElement("registerPassword")?.value || "";
+        const confirmation = getElement(
+            "registerConfirmPassword",
+            "confirmPassword",
+            "registerPasswordConfirm"
+        )?.value || "";
+
+        const message = getElement("registerMessage", "registerFormMessage");
+        const button = form.querySelector('button[type="submit"]');
+
+        if (button) button.disabled = true;
+
+        showFormMessage(message, "A criar a sua conta...", "info");
+
+        try {
+            const result = await registerUser(
+                name,
+                contact,
+                password,
+                confirmation
+            );
+
+            if (!result || result.success !== true) {
+                throw new Error(result?.message || "Não foi possível criar a conta.");
+            }
+
+            showFormMessage(
+                message,
+                result.message || "Registo efectuado com sucesso.",
+                "success"
+            );
+
+            if (result.session) {
+                window.location.href = "./perfil.html";
+            }
+
+        } catch (error) {
+            showFormMessage(
+                message,
+                error.message || "Erro ao criar a conta.",
+                "error"
+            );
+        } finally {
+            if (button) button.disabled = false;
+        }
+    });
+}
+
+/* =========================
+   NAVEGAÇÃO E EVENTOS
+========================= */
+
+function setupAppEvents() {
+    setupLoginForm();
+    setupRegisterForm();
+
+    const depositForm = getElement("depositForm", "depositsForm");
+    if (depositForm) {
+        depositForm.addEventListener("submit", submitDeposit);
+    }
+
+    const withdrawalForm = getElement("withdrawForm", "withdrawalForm");
+    if (withdrawalForm) {
+        withdrawalForm.addEventListener("submit", submitWithdrawal);
+    }
+
+    document.querySelectorAll("[data-logout], #logoutBtn").forEach(button => {
+        button.addEventListener("click", async event => {
+            event.preventDefault();
+            await ALBB.logout();
+        });
+    });
+
+    if (typeof initializeProductFilters === "function") {
+        initializeProductFilters();
     }
 }
 
-/* ===== FIM DA ETAPA 3 DE 4 ===== */
-// ==========================================
-// ALBB REEVENDAS - SISTEMA PRINCIPAL V9
-// ETAPA 4 DE 4
-// ==========================================
-
-async function renderProfile() {
-    const user = await getCurrentUser();
-
-    if (!user) return;
-
-    const nameElement = document.getElementById("profileName");
-    const phoneElement = document.getElementById("profilePhone");
-    const balanceElement = document.getElementById("profileBalance");
-
-    if (nameElement) {
-        nameElement.textContent = user.full_name || "Utilizador";
-    }
-
-    if (phoneElement) {
-        phoneElement.textContent = user.phone || "";
-    }
-
-    if (balanceElement) {
-        balanceElement.textContent = ALBB.money(user.balance || 0);
-    }
-}
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
-}
-
-function showFormMessage(element, message, type = "error") {
-    if (!element) return;
-
-    element.textContent = message;
-    element.className = `form-message ${type}`;
-    element.style.display = "block";
-}
-
-function getFormValue(id) {
-    const element = document.getElementById(id);
-    return element ? element.value.trim() : "";
-}
-
-// ==========================================
-// EVENTOS DOS FORMULÁRIOS
-// ==========================================
+/* =========================
+   INICIALIZAÇÃO FINAL
+========================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const registerForm = document.getElementById("registerForm");
-
-    if (registerForm) {
-        registerForm.addEventListener("submit", async event => {
-            event.preventDefault();
-
-            const name = getFormValue("registerName");
-            const phone = getFormValue("registerPhone");
-            const password = getFormValue("registerPassword");
-            const confirmPassword = getFormValue("confirmPassword");
-            const message = document.getElementById("registerMessage");
-
-            if (!name || !phone || !password || !confirmPassword) {
-                showFormMessage(message, "Preencha todos os campos.");
-                return;
-            }
-
-            if (password.length < 6) {
-                showFormMessage(message, "A palavra-passe deve ter pelo menos 6 caracteres.");
-                return;
-            }
-
-            if (password !== confirmPassword) {
-                showFormMessage(message, "As palavras-passe não coincidem.");
-                return;
-            }
-
-            const button = registerForm.querySelector('button[type="submit"]');
-
-            if (button) {
-                button.disabled = true;
-                button.textContent = "A criar conta...";
-            }
-
-            try {
-                const result = await registerUser(name, phone, password);
-
-                if (!result) {
-                    showFormMessage(message, "Não foi possível criar a conta.");
-                    return;
-                }
-
-                showFormMessage(
-                    message,
-                    "Conta criada com sucesso. A redireccionar...",
-                    "success"
-                );
-
-                window.location.href = getSafeReturnPath();
-
-            } catch (error) {
-                console.error("Erro no registo:", error);
-                showFormMessage(
-                    message,
-                    error.message || "Ocorreu um erro ao criar a conta."
-                );
-            } finally {
-                if (button) {
-                    button.disabled = false;
-                    button.textContent = "Criar conta";
-                }
-            }
-        });
-    }
-
-    const loginForm = document.getElementById("loginForm");
-
-    if (loginForm) {
-        loginForm.addEventListener("submit", async event => {
-            event.preventDefault();
-
-            const phone = getFormValue("loginPhone");
-            const password = getFormValue("loginPassword");
-            const message = document.getElementById("loginMessage");
-
-            if (!phone || !password) {
-                showFormMessage(message, "Informe o telefone e a palavra-passe.");
-                return;
-            }
-
-            const button = loginForm.querySelector('button[type="submit"]');
-
-            if (button) {
-                button.disabled = true;
-                button.textContent = "A entrar...";
-            }
-
-            try {
-                const result = await loginUser(phone, password);
-
-                if (!result) {
-                    showFormMessage(message, "Não foi possível iniciar sessão.");
-                    return;
-                }
-
-                showFormMessage(
-                    message,
-                    "Sessão iniciada. A redireccionar...",
-                    "success"
-                );
-
-                window.location.href = getSafeReturnPath();
-
-            } catch (error) {
-                console.error("Erro no início de sessão:", error);
-                showFormMessage(
-                    message,
-                    error.message || "Telefone ou palavra-passe incorrectos."
-                );
-            } finally {
-                if (button) {
-                    button.disabled = false;
-                    button.textContent = "Entrar";
-                }
-            }
-        });
-    }
-
-    // ==========================================
-    // FINALIZAÇÃO DE COMPRAS
-    // ==========================================
-
-    const checkoutButton = document.getElementById("checkoutButton");
-
-    if (checkoutButton) {
-        checkoutButton.addEventListener("click", async () => {
-            await createOrder(checkoutButton);
-        });
-    }
-
-    // ==========================================
-    // FORMULÁRIO DE LEVANTAMENTO
-    // ==========================================
-
-    const withdrawalForm = document.getElementById("withdrawalForm");
-
-    if (withdrawalForm) {
-        withdrawalForm.addEventListener("submit", async event => {
-            event.preventDefault();
-
-            const amount = Number(getFormValue("withdrawalAmount"));
-            const message = document.getElementById("withdrawalMessage");
-
-            if (!amount || amount <= 0) {
-                showFormMessage(message, "Informe um valor válido.");
-                return;
-            }
-
-            const button = withdrawalForm.querySelector('button[type="submit"]');
-
-            if (button) {
-                button.disabled = true;
-                button.textContent = "A enviar...";
-            }
-
-            try {
-                const result = await submitWithdrawal(amount);
-
-                if (result) {
-                    withdrawalForm.reset();
-
-                    showFormMessage(
-                        message,
-                        "Pedido enviado com sucesso. Aguarde a análise, normalmente entre 10 e 30 minutos.",
-                        "success"
-                    );
-
-                    if (typeof renderWithdrawals === "function") {
-                        await renderWithdrawals();
-                    }
-                }
-
-            } catch (error) {
-                console.error("Erro no levantamento:", error);
-                showFormMessage(
-                    message,
-                    error.message || "Não foi possível enviar o pedido."
-                );
-            } finally {
-                if (button) {
-                    button.disabled = false;
-                    button.textContent = "Solicitar levantamento";
-                }
-            }
-        });
-    }
-
-    // ==========================================
-    // INICIALIZAÇÃO GERAL
-    // ==========================================
+    setupAppEvents();
 
     try {
         await initializeALBB();
-
-        if (typeof renderProfile === "function") {
-            await renderProfile();
-        }
-
     } catch (error) {
-        console.error("Erro ao inicializar ALBB REEVENDAS:", error);
+        console.error("Erro ao iniciar ALBB REEVENDAS:", error);
     }
 });
+
+/* ===== FIM DA ETAPA 4 DE 4 ===== */
+/* ===== FIM DO APP.JS V10 ===== */
