@@ -1,25 +1,20 @@
+
 <!DOCTYPE html>
 <html lang="pt-AO">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="theme-color" content="#172b4d">
-    <meta name="description" content="Acompanhe as suas compras, depósitos e levantamentos na ALBB REEVENDAS.">
-
+    <meta name="description" content="Acompanhe as suas compras, revendas, depósitos e levantamentos na ALBB REEVENDAS.">
     <title>Meus pedidos | ALBB REEVENDAS</title>
-
     <link rel="stylesheet" href="./style.css?v=7">
 </head>
 
 <body>
 
-<!-- CABEÇALHO -->
 <header class="topbar">
-
     <a href="index.html" class="brand">
         <span class="brand-mark">A</span>
-
         <span class="brand-copy">
             <strong>ALBB</strong>
             <small>REEVENDAS</small>
@@ -27,62 +22,87 @@
     </a>
 
     <div class="header-actions">
-
-        <a href="login.html" class="header-login" id="headerLogin">
-            Entrar
-        </a>
-
-        <a href="perfil.html"
-           class="icon-btn"
-           id="profileShortcut"
-           aria-label="Minha conta">
-            ♙
-        </a>
-
+        <a href="login.html" class="header-login" id="headerLogin">Entrar</a>
+        <a href="perfil.html" class="icon-btn" id="profileShortcut"
+           aria-label="Minha conta">♙</a>
     </div>
-
 </header>
 
-<!-- CONTEÚDO PRINCIPAL -->
 <main class="page" id="pedidos">
 
-    <!-- TÍTULO -->
     <section class="page-heading">
-
         <p class="eyebrow">MINHA CONTA</p>
-
         <h1>Meus pedidos</h1>
-
         <p class="muted">
             Acompanhe as suas compras e operações financeiras
             na ALBB REEVENDAS.
         </p>
+    </section>
+
+    <!-- CONFIRMAÇÃO DE PRODUTO EXCLUSIVO -->
+    <section class="panel" id="exclusiveResalePanel" style="display:none;">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">OPORTUNIDADE DE REVENDA</p>
+                <h2>Revender produto exclusivo</h2>
+            </div>
+        </div>
+
+        <div id="exclusiveProductContent">
+            <div class="empty-products">
+                <strong>A carregar produto...</strong>
+                <p>Aguarde enquanto consultamos os dados.</p>
+            </div>
+        </div>
+
+        <p id="exclusiveResaleMessage"
+           class="form-message"
+           aria-live="polite"></p>
 
     </section>
 
-    <!-- COMPRAS E REVENDAS -->
+    <!-- COMPRAS -->
     <section class="panel">
 
         <div class="section-head">
             <div>
                 <p class="eyebrow">ACTIVIDADE COMERCIAL</p>
-                <h2>Compras e revendas</h2>
+                <h2>As minhas compras</h2>
             </div>
         </div>
 
         <div id="ordersList">
-
             <div class="empty-products">
                 <div class="empty-icon">▤</div>
                 <strong>A carregar pedidos...</strong>
                 <p>Aguarde enquanto consultamos as suas operações.</p>
             </div>
-
         </div>
 
     </section>
 
-    <!-- HISTÓRICO DE DEPÓSITOS E CRÉDITOS -->
+    <!-- REVENDAS -->
+    <section class="panel">
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">ACTIVIDADE COMERCIAL</p>
+                <h2>As minhas revendas</h2>
+            </div>
+        </div>
+
+        <div id="resalesList">
+            <div class="empty-products">
+                <div class="empty-icon">↗</div>
+                <strong>A carregar revendas...</strong>
+                <p>Aguarde enquanto consultamos as suas operações.</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- DEPÓSITOS E CRÉDITOS -->
     <section class="panel">
 
         <div class="section-head">
@@ -93,18 +113,16 @@
         </div>
 
         <div id="depositsList">
-
             <div class="empty-products">
                 <div class="empty-icon">＋</div>
                 <strong>A carregar créditos...</strong>
                 <p>Aguarde enquanto consultamos o histórico.</p>
             </div>
-
         </div>
 
     </section>
 
-    <!-- HISTÓRICO DE LEVANTAMENTOS E DÉBITOS -->
+    <!-- LEVANTAMENTOS E DÉBITOS -->
     <section class="panel">
 
         <div class="section-head">
@@ -115,54 +133,43 @@
         </div>
 
         <div id="withdrawalsList">
-
             <div class="empty-products">
                 <div class="empty-icon">↗</div>
                 <strong>A carregar débitos...</strong>
                 <p>Aguarde enquanto consultamos o histórico.</p>
             </div>
-
         </div>
 
     </section>
 
     <!-- INFORMAÇÃO -->
     <section class="notice">
-
         <div class="notice-icon">ⓘ</div>
-
         <div>
             <strong>Informação sobre as operações</strong>
-
             <p>
                 Consulte regularmente esta área para acompanhar
-                o estado das suas compras, depósitos e levantamentos.
+                o estado das suas compras, revendas, depósitos e levantamentos.
             </p>
         </div>
-
     </section>
 
     <!-- RODAPÉ -->
     <footer class="footer">
 
         <div class="footer-brand">
-
             <span class="brand-mark">A</span>
-
             <div>
                 <strong>ALBB REEVENDAS</strong>
                 <p>Comprar. Revender. Crescer.</p>
             </div>
-
         </div>
 
         <div class="footer-links">
-
             <a href="index.html">Início</a>
             <a href="produtos.html">Produtos</a>
             <a href="carrinho.html">Carrinho</a>
             <a href="perfil.html">Minha conta</a>
-
         </div>
 
         <small>
@@ -178,47 +185,48 @@
 <nav class="bottom-nav" aria-label="Navegação principal">
 
     <a href="index.html" class="nav-item">
-        <span>⌂</span>
-        <small>Início</small>
+        <span>⌂</span><small>Início</small>
     </a>
 
     <a href="produtos.html" class="nav-item">
-        <span>▦</span>
-        <small>Produtos</small>
+        <span>▦</span><small>Produtos</small>
     </a>
 
     <a href="carrinho.html" class="nav-item">
-        <span>🛒</span>
-        <small>Carrinho</small>
+        <span>🛒</span><small>Carrinho</small>
     </a>
 
     <a href="pedidos.html" class="nav-item active">
-        <span>▤</span>
-        <small>Pedidos</small>
+        <span>▤</span><small>Pedidos</small>
     </a>
 
     <a href="perfil.html" class="nav-item">
-        <span>♙</span>
-        <small>Perfil</small>
+        <span>♙</span><small>Perfil</small>
     </a>
 
 </nav>
 
 <!-- JAVASCRIPT PRINCIPAL -->
-<script src="./app.js?v=5"></script>
+<script src="./app.js?v=11"></script>
 
-<!-- O SCRIPT DE HISTÓRICO CONTINUA NA PARTE 2 --><script>
+<!-- ETAPA 2: CONTINUA AQUI -->
+
+<script>
 document.addEventListener("DOMContentLoaded", async function () {
 
     const ordersList = document.getElementById("ordersList");
+    const resalesList = document.getElementById("resalesList");
     const depositsList = document.getElementById("depositsList");
     const withdrawalsList = document.getElementById("withdrawalsList");
 
-    function escapeHTML(value) {
-        if (typeof window.escapeHTML === "function") {
-            return window.escapeHTML(String(value ?? ""));
-        }
+    const exclusivePanel = document.getElementById("exclusiveResalePanel");
+    const exclusiveContent = document.getElementById("exclusiveProductContent");
+    const exclusiveMessage = document.getElementById("exclusiveResaleMessage");
 
+    const params = new URLSearchParams(window.location.search);
+    const resaleToken = params.get("token");
+
+    function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, function (char) {
             return {
                 "&": "&amp;",
@@ -239,6 +247,14 @@ document.addEventListener("DOMContentLoaded", async function () {
                 <p>${escapeHTML(description)}</p>
             </div>
         `;
+    }
+
+    function showExclusiveMessage(message, type = "error") {
+        if (!exclusiveMessage) return;
+
+        exclusiveMessage.textContent = message;
+        exclusiveMessage.className = "form-message " + type;
+        exclusiveMessage.style.display = "block";
     }
 
     function formatAmount(value) {
@@ -280,24 +296,28 @@ document.addEventListener("DOMContentLoaded", async function () {
         return labels[type] || "Movimento financeiro";
     }
 
+    // ==========================================
+    // HISTÓRICO FINANCEIRO
+    // ==========================================
+
     function renderMovements(container, movements, incoming) {
 
         if (!container) return;
 
+        const incomingTypes = [
+            "deposit",
+            "admin_credit",
+            "refund",
+            "commission"
+        ];
+
+        const outgoingTypes = [
+            "withdrawal",
+            "admin_debit",
+            "purchase"
+        ];
+
         const filtered = movements.filter(function (movement) {
-            const incomingTypes = [
-                "deposit",
-                "admin_credit",
-                "refund",
-                "commission"
-            ];
-
-            const outgoingTypes = [
-                "withdrawal",
-                "admin_debit",
-                "purchase"
-            ];
-
             return incoming
                 ? incomingTypes.includes(movement.type)
                 : outgoingTypes.includes(movement.type);
@@ -306,7 +326,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!filtered.length) {
             showMessage(
                 container,
-                incoming ? "Nenhum crédito encontrado" : "Nenhum débito encontrado",
+                incoming
+                    ? "Nenhum crédito encontrado"
+                    : "Nenhum débito encontrado",
                 "Ainda não existem movimentos registados nesta categoria."
             );
             return;
@@ -314,15 +336,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         container.innerHTML = filtered.map(function (movement) {
 
-            const isIncoming = [
-                "deposit",
-                "admin_credit",
-                "refund",
-                "commission"
-            ].includes(movement.type);
-
+            const isIncoming = incomingTypes.includes(movement.type);
             const sign = isIncoming ? "+" : "−";
-            const amount = formatAmount(movement.amount);
 
             const description = movement.description ||
                 movementLabel(movement.type);
@@ -357,7 +372,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                             color:${isIncoming ? "var(--green)" : "var(--red)"};
                             white-space:nowrap;
                         ">
-                            ${sign} ${amount}
+                            ${sign} ${formatAmount(movement.amount)}
                         </strong>
 
                     </div>
@@ -399,20 +414,210 @@ document.addEventListener("DOMContentLoaded", async function () {
         }).join("");
     }
 
+    // ==========================================
+    // PRODUTO EXCLUSIVO
+    // ==========================================
+
+    async function loadExclusiveProduct(token) {
+
+        if (!token) return;
+
+        exclusivePanel.style.display = "block";
+
+        showMessage(
+            exclusiveContent,
+            "A carregar produto exclusivo...",
+            "Aguarde enquanto consultamos os dados."
+        );
+
+        try {
+
+            const product = await getExclusiveProduct(token);
+
+            if (!product) {
+                throw new Error(
+                    "Produto exclusivo não encontrado ou indisponível."
+                );
+            }
+
+            const price = Number(product.price || 0);
+            const margin = Number(product.margin_rate || 0);
+            const gain = Number(product.estimated_gain || 0);
+
+            exclusiveContent.innerHTML = `
+                <div style="
+                    display:flex;
+                    gap:18px;
+                    flex-wrap:wrap;
+                    align-items:flex-start;
+                ">
+
+                    ${product.image_url ? `
+                        <img
+                            src="${escapeHTML(product.image_url)}"
+                            alt="${escapeHTML(product.name)}"
+                            style="
+                                width:100%;
+                                max-width:220px;
+                                height:180px;
+                                object-fit:cover;
+                                border-radius:12px;
+                            "
+                        >
+                    ` : ""}
+
+                    <div style="flex:1;min-width:220px;">
+
+                        <h3 style="margin:0 0 10px;">
+                            ${escapeHTML(product.name)}
+                        </h3>
+
+                        <p class="muted">
+                            ${escapeHTML(product.description || "")}
+                        </p>
+
+                        <div style="
+                            margin-top:16px;
+                            padding:15px;
+                            border:1px solid var(--border);
+                            border-radius:12px;
+                        ">
+
+                            <p style="margin:0 0 12px;">
+                                <strong>Preço do produto:</strong><br>
+                                ${formatAmount(price)}
+                            </p>
+
+                            <p style="margin:0 0 12px;">
+                                <strong>Margem de ganho:</strong><br>
+                                ${margin.toLocaleString("pt-AO", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                })}%
+                            </p>
+
+                            <p style="margin:0;color:var(--green);">
+                                <strong>Ganho previsto:</strong><br>
+                                ${formatAmount(gain)}
+                            </p>
+
+                        </div>
+
+                        <p class="muted" style="margin-top:14px;font-size:13px;">
+                            Ao confirmar, o preço integral do produto será
+                            reservado na sua carteira. A revenda ficará
+                            pendente de aprovação administrativa. O ganho
+                            será creditado após a aprovação.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            id="confirmExclusiveResale"
+                            style="margin-top:12px;"
+                        >
+                            Confirmar revenda
+                        </button>
+
+                    </div>
+                </div>
+            `;
+
+            const confirmButton = document.getElementById(
+                "confirmExclusiveResale"
+            );
+
+            confirmButton.addEventListener("click", async function () {
+
+                confirmButton.disabled = true;
+                confirmButton.textContent = "A processar...";
+
+                try {
+
+                    const result = await requestResale(
+                        product.id,
+                        "exclusive",
+                        token,
+                        confirmButton
+                    );
+
+                    if (result) {
+
+                        showExclusiveMessage(
+                            "Pedido de revenda enviado com sucesso. Aguarde a aprovação administrativa.",
+                            "success"
+                        );
+
+                        confirmButton.textContent = "Pedido enviado";
+                        confirmButton.disabled = true;
+
+                        if (typeof renderResales === "function") {
+                            await renderResales();
+                        }
+
+                    } else {
+
+                        confirmButton.disabled = false;
+                        confirmButton.textContent = "Tentar novamente";
+
+                    }
+
+                } catch (error) {
+
+                    console.error("Erro na revenda exclusiva:", error);
+
+                    showExclusiveMessage(
+                        error.message ||
+                        "Não foi possível enviar o pedido."
+                    );
+
+                    confirmButton.disabled = false;
+                    confirmButton.textContent = "Tentar novamente";
+                }
+            });
+
+        } catch (error) {
+
+            console.error("Erro ao consultar produto exclusivo:", error);
+
+            showMessage(
+                exclusiveContent,
+                "Produto indisponível",
+                error.message ||
+                "Este link pode estar inválido ou desactivado."
+            );
+        }
+    }
+
+    // ==========================================
+    // INICIALIZAÇÃO DA PÁGINA
+    // ==========================================
+
     try {
 
-        // 1. Inicializar a plataforma
         const initialized = await initializeALBB();
 
         if (!initialized) {
-            throw new Error("Não foi possível inicializar a plataforma.");
+            throw new Error(
+                "Não foi possível inicializar a plataforma."
+            );
         }
 
-        // 2. Verificar utilizador autenticado
+        // Verificar sessão do cliente
         const user = await getCurrentUser();
 
         if (!user) {
-            window.location.replace("login.html");
+
+            const destination = "pedidos.html" +
+                (resaleToken
+                    ? "?token=" + encodeURIComponent(resaleToken)
+                    : "");
+
+            window.location.replace(
+                "login.html?next=" +
+                encodeURIComponent(destination)
+            );
+
             return;
         }
 
@@ -421,7 +626,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        // 3. Actualizar cabeçalho
+        // Actualizar cabeçalho
         const headerLogin = document.getElementById("headerLogin");
 
         if (headerLogin) {
@@ -435,10 +640,20 @@ document.addEventListener("DOMContentLoaded", async function () {
             profileShortcut.style.display = "inline-flex";
         }
 
-        // 4. Carregar compras
+        // Carregar compras
         await renderOrders();
 
-        // 5. Consultar movimentos financeiros reais
+        // Carregar revendas
+        if (typeof renderResales === "function") {
+            await renderResales();
+        }
+
+        // Carregar produto exclusivo quando existe token
+        if (resaleToken) {
+            await loadExclusiveProduct(resaleToken);
+        }
+
+        // Consultar movimentos financeiros
         const { data: movements, error } = await albbSupabase
             .from("wallet_transactions")
             .select(`
@@ -457,18 +672,26 @@ document.addEventListener("DOMContentLoaded", async function () {
             throw error;
         }
 
-        // 6. Mostrar créditos e débitos
         renderMovements(depositsList, movements || [], true);
         renderMovements(withdrawalsList, movements || [], false);
 
     } catch (error) {
 
-        console.error("Erro ao carregar os pedidos e movimentos:", error);
+        console.error(
+            "Erro ao carregar pedidos e movimentos:",
+            error
+        );
 
         showMessage(
             ordersList,
             "Não foi possível carregar os pedidos",
             "Verifique a ligação à internet e tente novamente."
+        );
+
+        showMessage(
+            resalesList,
+            "Não foi possível carregar as revendas",
+            "Não foi possível consultar o histórico de revendas."
         );
 
         showMessage(
