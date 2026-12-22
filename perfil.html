@@ -48,7 +48,6 @@
 
         <div class="balance-heading">
             <span>Saldo disponível</span>
-            <span class="demo-tag">CONTA EM CONFIGURAÇÃO</span>
         </div>
 
         <div class="balance-value" id="profileBalance">
@@ -97,9 +96,79 @@
             <strong id="profileIBAN">Não registado</strong>
         </div>
 
+        <button
+            type="button"
+            id="editProfileButton"
+            class="btn btn-primary">
+            Editar dados pessoais
+        </button>
+
+        <!-- FORMULÁRIO DE EDIÇÃO -->
+
+        <div id="editProfileSection" hidden>
+
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">ACTUALIZAÇÃO DA CONTA</p>
+                    <h2>Editar informações</h2>
+                </div>
+            </div>
+
+            <form id="updateProfileForm">
+
+                <label for="editProfileName">Nome completo</label>
+
+                <input
+                    type="text"
+                    id="editProfileName"
+                    minlength="3"
+                    maxlength="120"
+                    placeholder="Introduza o seu nome completo"
+                    required
+                >
+
+                <label for="editProfilePhone">Número de telefone</label>
+
+                <input
+                    type="tel"
+                    id="editProfilePhone"
+                    maxlength="20"
+                    placeholder="Ex.: 923456789"
+                >
+
+                <p class="muted">
+                    O e-mail não pode ser alterado nesta versão.
+                    Para alterar o e-mail, será necessário actualizar
+                    também os dados de autenticação.
+                </p>
+
+                <button
+                    type="submit"
+                    id="saveProfileButton"
+                    class="btn btn-primary">
+                    Guardar alterações
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelProfileEdit"
+                    class="btn btn-outline">
+                    Cancelar
+                </button>
+
+                <p
+                    id="profileEditMessage"
+                    class="form-message"
+                    aria-live="polite">
+                </p>
+
+            </form>
+
+        </div>
+
     </section>
 
-    <!-- ACESSO AOS DADOS BANCÁRIOS -->
+    <!-- DADOS BANCÁRIOS -->
 
     <section class="panel">
 
@@ -207,48 +276,6 @@
             <p id="withdrawMessage" class="form-message"></p>
 
         </form>
-
-    </section>
-
-    <!-- REFERÊNCIAS -->
-
-    <section class="panel">
-
-        <div class="section-head">
-            <div>
-                <p class="eyebrow">PARTILHE E GANHE</p>
-                <h2>Programa de referências</h2>
-            </div>
-        </div>
-
-        <p class="muted">
-            Partilhe o seu link de convite com novos utilizadores.
-        </p>
-
-        <label for="referralLink">O meu link de referência</label>
-
-        <div class="referral-box">
-
-            <input
-                id="referralLink"
-                type="text"
-                readonly
-                placeholder="O seu link aparecerá aqui"
-            >
-
-            <button type="button" id="copyReferral" class="btn btn-outline">
-                Copiar
-            </button>
-
-        </div>
-
-        <p class="muted">
-            Comissão de indicação: 10% do primeiro depósito
-            validado do convidado, de acordo com as regras
-            da plataforma.
-        </p>
-
-        <p id="referralMessage" class="form-message"></p>
 
     </section>
 
@@ -400,8 +427,45 @@
 
 document.addEventListener("DOMContentLoaded", async function () {
 
-    const profileName =
-        document.getElementById("profileName");
+    const profileName = document.getElementById("profileName");
+    const profileEmail = document.getElementById("profileEmail");
+    const profilePhone = document.getElementById("profilePhone");
+    const profileIBAN = document.getElementById("profileIBAN");
+    const profileBalance = document.getElementById("profileBalance");
+
+    const editButton = document.getElementById("editProfileButton");
+    const editSection = document.getElementById("editProfileSection");
+    const editForm = document.getElementById("updateProfileForm");
+
+    const nameInput = document.getElementById("editProfileName");
+    const phoneInput = document.getElementById("editProfilePhone");
+
+    const saveButton = document.getElementById("saveProfileButton");
+    const cancelButton = document.getElementById("cancelProfileEdit");
+    const editMessage = document.getElementById("profileEditMessage");
+
+    let currentProfile = null;
+
+    function showEditMessage(message, type) {
+        editMessage.textContent = message;
+        editMessage.className = "form-message " + type;
+    }
+
+    function displayProfile(user) {
+
+        currentProfile = user;
+
+        profileName.textContent = user.name || "Não informado";
+        profileEmail.textContent = user.email || "Não informado";
+        profilePhone.textContent = user.phone || "Não informado";
+        profileIBAN.textContent = user.iban || "Não registado";
+
+        profileBalance.textContent =
+            ALBB.money(user.balance || 0);
+
+        nameInput.value = user.name || "";
+        phoneInput.value = user.phone || "";
+    }
 
     try {
 
@@ -414,32 +478,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        renderProfile();
-
-        profileName.textContent =
-            user.name || "Não informado";
-
-        document.getElementById("profileEmail").textContent =
-            user.email || "Não informado";
-
-        document.getElementById("profilePhone").textContent =
-            user.phone || "Não informado";
-
-        document.getElementById("profileIBAN").textContent =
-            user.iban || "Não registado";
-
-        document.getElementById("profileBalance").textContent =
-            ALBB.money(user.balance || 0);
-
-        document.getElementById("headerLogin").textContent =
-            "Minha conta";
-
-        await renderResales();
-
-        document.getElementById("referralLink").value =
-            window.location.origin +
-            window.location.pathname.replace(/[^/]*$/, "") +
-            "registo.html?ref=" + encodeURIComponent(user.id);
+        displayProfile(user);
 
     } catch (error) {
 
@@ -448,7 +487,126 @@ document.addEventListener("DOMContentLoaded", async function () {
         profileName.textContent =
             "Não foi possível carregar o perfil.";
 
+        return;
     }
+
+    // ABRIR EDIÇÃO
+
+    editButton.addEventListener("click", function () {
+
+        if (!currentProfile) return;
+
+        nameInput.value = currentProfile.name || "";
+        phoneInput.value = currentProfile.phone || "";
+
+        editMessage.textContent = "";
+        editSection.hidden = false;
+        editButton.hidden = true;
+
+    });
+
+    // CANCELAR EDIÇÃO
+
+    cancelButton.addEventListener("click", function () {
+
+        editSection.hidden = true;
+        editButton.hidden = false;
+
+        editForm.reset();
+        editMessage.textContent = "";
+
+        if (currentProfile) {
+            nameInput.value = currentProfile.name || "";
+            phoneInput.value = currentProfile.phone || "";
+        }
+
+    });
+
+    // GUARDAR ALTERAÇÕES
+
+    editForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const fullName = nameInput.value.trim();
+        const phone = phoneInput.value.trim();
+
+        if (fullName.length < 3) {
+            showEditMessage(
+                "O nome deve ter pelo menos 3 caracteres.",
+                "error"
+            );
+            return;
+        }
+
+        const phoneDigits = phone.replace(/[^0-9]/g, "");
+
+        if (phoneDigits && (phoneDigits.length < 9 || phoneDigits.length > 15)) {
+            showEditMessage(
+                "Introduza um número de telefone válido.",
+                "error"
+            );
+            return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = "A guardar...";
+
+        try {
+
+            const { data, error } = await albbSupabase.rpc(
+                "update_my_profile",
+                {
+                    p_full_name: fullName,
+                    p_phone: phone || null
+                }
+            );
+
+            if (error) {
+                throw error;
+            }
+
+            if (data !== true) {
+                throw new Error("Não foi possível actualizar os dados.");
+            }
+
+            // ACTUALIZAR OS DADOS LOCAIS
+
+            await loadCurrentUser();
+
+            const updatedUser = await getCurrentUser();
+
+            if (!updatedUser) {
+                throw new Error("Não foi possível actualizar a sessão do utilizador.");
+            }
+
+            displayProfile(updatedUser);
+
+            editSection.hidden = true;
+            editButton.hidden = false;
+
+            showEditMessage(
+                "Os seus dados foram actualizados com sucesso.",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error("Erro ao actualizar perfil:", error);
+
+            showEditMessage(
+                error.message || "Ocorreu um erro ao guardar os dados.",
+                "error"
+            );
+
+        } finally {
+
+            saveButton.disabled = false;
+            saveButton.textContent = "Guardar alterações";
+
+        }
+
+    });
 
     // DEPÓSITO
 
@@ -464,49 +622,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                 "O sistema de depósitos ainda está em configuração.";
 
             output.className = "form-message error";
-
-        });
-
-    // COPIAR REFERÊNCIA
-
-    document.getElementById("copyReferral")
-        .addEventListener("click", async function () {
-
-            const input =
-                document.getElementById("referralLink");
-
-            const output =
-                document.getElementById("referralMessage");
-
-            if (!input.value) {
-
-                output.textContent =
-                    "Link de referência ainda indisponível.";
-
-                output.className = "form-message error";
-
-                return;
-
-            }
-
-            try {
-
-                await navigator.clipboard.writeText(input.value);
-
-                output.textContent = "Link copiado.";
-                output.className = "form-message success";
-
-            } catch (error) {
-
-                input.focus();
-                input.select();
-
-                output.textContent =
-                    "Copie o link manualmente.";
-
-                output.className = "form-message error";
-
-            }
 
         });
 
