@@ -2,19 +2,17 @@
 <!DOCTYPE html>
 <html lang="pt-AO">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração | ALBB REEVENDAS</title>
+
     <style>
         body.admin-page {
             visibility: hidden;
         }
     </style>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101827">
-
-    <title>ADM | ALBB REEVENDAS</title>
-
-    <link rel="stylesheet" href="./admin.css?v=5">
+    <link rel="stylesheet" href="./admin.css?v=6">
 </head>
 
 <body class="admin-page">
@@ -44,49 +42,47 @@
             <span class="menu-label">PRINCIPAL</span>
 
             <button class="menu-item active" data-section="dashboard">
-                ▦ Dashboard
+                <span>▦</span> Dashboard
             </button>
 
-            <span class="menu-label">GESTÃO</span>
-
             <button class="menu-item" data-section="products">
-                ▣ Produtos
+                <span>▣</span> Produtos
             </button>
 
             <button class="menu-item" data-section="users">
-                ♙ Utilizadores
+                <span>♙</span> Utilizadores
             </button>
 
             <button class="menu-item" data-section="orders">
-                ▤ Compras e vendas
+                <span>▤</span> Pedidos e compras
             </button>
 
             <span class="menu-label">FINANÇAS</span>
 
             <button class="menu-item" data-section="deposits">
-                ↙ Depósitos
+                <span>↙</span> Depósitos
             </button>
 
             <button class="menu-item" data-section="withdrawals">
-                ↗ Levantamentos
+                <span>↗</span> Levantamentos
             </button>
 
             <button class="menu-item" data-section="commissions">
-                % Comissões
+                <span>%</span> Revendas e comissões
             </button>
 
-            <span class="menu-label">FERRAMENTAS</span>
+            <span class="menu-label">PLATAFORMA</span>
 
             <button class="menu-item" data-section="offers">
-                ◇ Ofertas especiais
+                <span>◇</span> Ofertas
             </button>
 
             <button class="menu-item" data-section="reports">
-                ▥ Relatórios
+                <span>▥</span> Relatórios
             </button>
 
             <button class="menu-item" data-section="settings">
-                ⚙ Configurações
+                <span>⚙</span> Configurações
             </button>
 
         </nav>
@@ -94,29 +90,46 @@
         <div class="sidebar-bottom">
 
             <a href="./index.html" class="back-link">
-                ← Voltar ao site
+                ← Voltar à plataforma
             </a>
 
-            <button id="logoutButton" class="logout-button">
-                Terminar sessão
+            <button
+                type="button"
+                id="logoutButton"
+                class="logout-button">
+                Sair da administração
             </button>
 
         </div>
 
     </aside>
 
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <main class="admin-main">
 
         <header class="topbar">
 
-            <button id="menuToggle" class="menu-toggle">☰</button>
+            <button
+                type="button"
+                class="menu-toggle"
+                id="menuToggle"
+                aria-label="Abrir menu">
+                ☰
+            </button>
 
             <div>
                 <h1 id="pageTitle">Dashboard</h1>
-                <p>Centro de controlo da ALBB REEVENDAS</p>
+                <p id="pageSubtitle">
+                    Visão geral da plataforma ALBB REEVENDAS
+                </p>
             </div>
 
-            <span class="admin-status">● ADMINISTRAÇÃO</span>
+            <div class="topbar-right">
+                <span class="admin-status">
+                    ● Administração activa
+                </span>
+            </div>
 
         </header>
 
@@ -127,68 +140,66 @@
             <section class="admin-section active" id="dashboard">
 
                 <div class="welcome-heading">
-                    <h2>Painel administrativo</h2>
-                    <p>Bem-vindo à área de gestão da ALBB REEVENDAS.</p>
+                    <h2>Painel geral</h2>
+                    <p>Acompanhe a actividade da plataforma.</p>
                 </div>
 
                 <div class="stats-grid">
 
-                    <article class="stat-card">
+                    <div class="stat-card">
                         <span>Total de produtos</span>
-                        <strong id="statProducts">0</strong>
-                        <small>Produtos cadastrados</small>
-                    </article>
+                        <strong id="statProducts">...</strong>
+                        <small>Produtos registados</small>
+                    </div>
 
-                    <article class="stat-card">
+                    <div class="stat-card">
                         <span>Produtos activos</span>
-                        <strong id="statActiveProducts">0</strong>
-                        <small>Produtos publicados</small>
-                    </article>
+                        <strong id="statActiveProducts">...</strong>
+                        <small>Disponíveis na plataforma</small>
+                    </div>
 
-                    <article class="stat-card">
+                    <div class="stat-card">
                         <span>Utilizadores</span>
-                        <strong id="statUsers">—</strong>
+                        <strong id="statUsers">...</strong>
                         <small>Contas registadas</small>
-                    </article>
+                    </div>
 
-                    <article class="stat-card">
+                    <div class="stat-card">
                         <span>Depósitos pendentes</span>
-                        <strong id="statDeposits">—</strong>
-                        <small>Aguardando aprovação</small>
-                    </article>
+                        <strong id="statDeposits">...</strong>
+                        <small>Aguardam análise</small>
+                    </div>
 
-                    <article class="stat-card">
+                    <div class="stat-card">
                         <span>Levantamentos pendentes</span>
-                        <strong id="statWithdrawals">—</strong>
-                        <small>Aguardando processamento</small>
-                    </article>
+                        <strong id="statWithdrawals">...</strong>
+                        <small>Aguardam análise</small>
+                    </div>
 
-                    <article class="stat-card">
-                        <span>Vendas realizadas</span>
-                        <strong id="statSales">—</strong>
-                        <small>Operações concluídas</small>
-                    </article>
-
-                </div>
-
-                <div class="panel">
-
-                    <h3>Estado da plataforma</h3>
-
-                    <p>
-                        O Dashboard apresenta indicadores provenientes
-                        dos dados reais da plataforma.
-                    </p>
-
-                    <div class="notice">
-                        Os indicadores financeiros ainda não integrados
-                        não apresentarão valores fictícios.
+                    <div class="stat-card">
+                        <span>Total de vendas</span>
+                        <strong id="statSales">...</strong>
+                        <small>Vendas concluídas</small>
                     </div>
 
                 </div>
 
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Actividade administrativa</h3>
+                            <p>Resumo dos indicadores da plataforma.</p>
+                        </div>
+                    </div>
+
+                    <p>
+                        Os indicadores apresentados são carregados
+                        a partir dos dados disponíveis no Supabase.
+                    </p>
+                </div>
+
             </section>
-            
+
             <!-- PRODUTOS -->
 
             <section class="admin-section" id="products">
@@ -196,384 +207,675 @@
                 <div class="section-heading">
                     <h2>Gestão de produtos</h2>
                     <p>
-                        Gerir produtos do catálogo e produtos exclusivos
-                        destinados à revenda por link.
+                        Crie, edite, active, desactive e organize os produtos.
                     </p>
                 </div>
 
                 <div class="panel">
 
-                    <h3 id="productFormTitle">Adicionar produto</h3>
+                    <div class="panel-heading">
+                        <div>
+                            <h3 id="productFormTitle">Adicionar produto</h3>
+                            <p>Preencha os dados do produto.</p>
+                        </div>
+                    </div>
 
-                    <form id="productForm">
+                    <form id="productForm" class="admin-form">
 
                         <input type="hidden" id="productId">
+                        <input type="hidden" id="productImageUrl">
 
                         <div class="form-grid">
 
                             <label>
                                 Nome do produto
-
                                 <input
-                                    id="productName"
                                     type="text"
-                                    maxlength="150"
+                                    id="productName"
                                     placeholder="Nome do produto"
-                                    required
-                                >
+                                    required>
                             </label>
 
                             <label>
-                                Preço em AOA
-
+                                Preço (AOA)
                                 <input
-                                    id="productPrice"
                                     type="number"
-                                    min="120"
-                                    max="20000000"
+                                    id="productPrice"
+                                    min="1"
                                     step="0.01"
-                                    placeholder="Ex.: 200000"
-                                    required
-                                >
+                                    placeholder="Ex.: 10000"
+                                    required>
                             </label>
 
                             <label>
-                                Modalidade do produto
-
+                                Tipo de produto
                                 <select id="productType" required>
                                     <option value="catalog">
                                         Produto do catálogo
                                     </option>
-
                                     <option value="exclusive">
                                         Produto exclusivo
                                     </option>
                                 </select>
                             </label>
 
-                            <label id="marginField">
+                            <label id="marginField" style="display:none;">
                                 Margem de ganho (%)
-
                                 <input
-                                    id="productMargin"
                                     type="number"
+                                    id="productMargin"
                                     min="0.01"
                                     max="100"
                                     step="0.01"
-                                    placeholder="Ex.: 15"
-                                >
+                                    placeholder="Ex.: 15">
                             </label>
 
                             <div
                                 id="marginInformation"
-                                class="full-width notice"
-                            >
-                                A margem é utilizada apenas nos produtos
-                                exclusivos. O ganho será calculado
-                                automaticamente sobre o preço do produto.
+                                class="notice full-width">
+                                Os produtos do catálogo continuam a usar
+                                a comissão de revenda de 0,50%.
                             </div>
 
                             <label class="full-width">
                                 Descrição
-
                                 <textarea
                                     id="productDescription"
                                     rows="4"
-                                    placeholder="Descrição do produto"
-                                ></textarea>
+                                    placeholder="Descrição do produto"></textarea>
                             </label>
 
                             <label>
                                 Categoria
-
                                 <input
-                                    id="productCategory"
                                     type="text"
-                                    placeholder="Ex.: Tecnologia"
-                                >
+                                    id="productCategory"
+                                    placeholder="Ex.: Tecnologia">
                             </label>
 
                             <label>
-                                Imagem
-
+                                Imagem do produto
                                 <input
-                                    id="productImage"
                                     type="file"
-                                    accept="image/*"
-                                >
+                                    id="productImage"
+                                    accept="image/*">
                             </label>
 
-                            <label class="checkbox-label">
+                            <label class="checkbox-label full-width">
                                 <input
-                                    id="productActive"
                                     type="checkbox"
-                                    checked
-                                >
-
+                                    id="productActive"
+                                    checked>
                                 Produto activo
                             </label>
 
                         </div>
 
-                        <div id="imagePreview" class="image-preview"></div>
+                        <div
+                            class="image-preview"
+                            id="imagePreview">
+                        </div>
 
                         <div class="form-actions">
 
                             <button
                                 type="submit"
                                 class="primary-btn"
-                                id="saveBtn"
-                            >
-                                Guardar produto
+                                id="saveBtn">
+                                Adicionar produto
                             </button>
 
                             <button
                                 type="button"
                                 class="secondary-btn"
                                 id="cancelEdit"
-                            >
-                                Limpar
+                                style="display:none;">
+                                Cancelar edição
                             </button>
 
                         </div>
 
-                        <p id="formMessage" class="form-message"></p>
+                        <div
+                            class="form-message"
+                            id="formMessage">
+                        </div>
 
                     </form>
 
                 </div>
 
-                <!-- LINK DO PRODUTO EXCLUSIVO -->
+                <!-- LINK EXCLUSIVO -->
 
                 <div
                     class="panel"
                     id="exclusiveLinkPanel"
-                    style="display:none;"
-                >
+                    style="display:none;">
 
-                    <h3>Link de revenda exclusiva</h3>
-
-                    <p>
-                        Gere o link público para divulgar este produto
-                        e permitir que os clientes solicitem a revenda.
-                    </p>
-
-                    <div class="form-actions">
-
-                        <button
-                            type="button"
-                            class="primary-btn"
-                            id="generateExclusiveLink"
-                        >
-                            Gerar link exclusivo
-                        </button>
-
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Link de revenda exclusivo</h3>
+                            <p>
+                                Gere um link público para divulgar este produto.
+                            </p>
+                        </div>
                     </div>
+
+                    <div class="notice">
+                        O link apresenta o produto, o preço, a margem
+                        percentual e o ganho estimado. O cliente deverá
+                        iniciar sessão para solicitar a revenda.
+                    </div>
+
+                    <button
+                        type="button"
+                        class="primary-btn"
+                        id="generateExclusiveLink">
+                        Gerar link exclusivo
+                    </button>
 
                     <div
                         id="exclusiveLinkResult"
-                        style="display:none;"
-                    >
+                        style="display:none; margin-top:15px;">
 
                         <label>
                             Link público do produto
-
                             <input
                                 type="text"
                                 id="exclusiveLinkUrl"
                                 readonly
-                            >
+                                class="search-input"
+                                style="max-width:100%; margin-top:8px;">
                         </label>
 
                         <div class="form-actions">
-
                             <button
                                 type="button"
                                 class="secondary-btn"
-                                id="copyExclusiveLink"
-                            >
+                                id="copyExclusiveLink">
                                 Copiar link
                             </button>
-
                         </div>
+
+                        <p
+                            id="exclusiveLinkMessage"
+                            class="form-message">
+                        </p>
 
                     </div>
 
-                    <p
-                        id="exclusiveLinkMessage"
-                        class="form-message"
-                    ></p>
-
                 </div>
 
-                <!-- LISTAGEM DE PRODUTOS -->
+                <!-- LISTA DE PRODUTOS -->
 
                 <div class="panel">
 
                     <div class="panel-heading">
 
                         <div>
-                            <h3>Produtos cadastrados</h3>
-
+                            <h3>Produtos registados</h3>
                             <p>
-                                Produtos do catálogo e produtos exclusivos.
+                                Consulte e administre os produtos existentes.
                             </p>
                         </div>
 
                         <input
-                            id="searchProducts"
                             type="search"
+                            id="searchProducts"
                             class="search-input"
-                            placeholder="Pesquisar produto"
-                        >
+                            placeholder="Pesquisar produto...">
 
                     </div>
 
-                    <div id="adminProducts" class="products-grid">
-                        <p class="empty-state">
-                            A carregar produtos...
-                        </p>
+                    <div
+                        class="products-grid"
+                        id="adminProducts">
+                        <p>A carregar produtos...</p>
                     </div>
 
                 </div>
 
             </section>
-
+            
             <!-- UTILIZADORES -->
 
             <section class="admin-section" id="users">
 
                 <div class="section-heading">
-                    <h2>Utilizadores</h2>
-                    <p>Gestão das contas dos clientes.</p>
+                    <h2>Gestão de utilizadores</h2>
+                    <p>
+                        Consulte contas, informações e saldos dos clientes.
+                    </p>
                 </div>
 
                 <div class="panel">
 
-                    <div class="notice">
-                        Esta área será integrada com os dados reais
-                        dos utilizadores, incluindo consulta de contas,
-                        saldos e operações administrativas.
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Utilizadores registados</h3>
+                            <p>Pesquisa e consulta de contas.</p>
+                        </div>
+
+                        <input
+                            type="search"
+                            id="searchUsers"
+                            class="search-input"
+                            placeholder="Pesquisar utilizador...">
                     </div>
+
+                    <div class="table-wrap">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Utilizador</th>
+                                    <th>Contacto</th>
+                                    <th>Saldo</th>
+                                    <th>Estado</th>
+                                    <th>Acções</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="adminUsers">
+                                <tr>
+                                    <td colspan="5" class="empty-cell">
+                                        Aguardando carregamento dos utilizadores.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <div id="usersMessage" class="form-message"></div>
+
+                </div>
+
+                <div
+                    class="panel"
+                    id="userDetailsPanel"
+                    style="display:none;">
+
+                    <h3>Detalhes do utilizador</h3>
+
+                    <div id="userDetailsContent"></div>
+
+                    <div class="form-grid">
+
+                        <label>
+                            Operação de saldo
+
+                            <select id="walletOperation">
+                                <option value="credit">Adicionar saldo</option>
+                                <option value="debit">Retirar saldo</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Valor (AOA)
+
+                            <input
+                                type="number"
+                                id="walletAmount"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="Valor">
+                        </label>
+
+                        <label class="full-width">
+                            Motivo da operação
+
+                            <input
+                                type="text"
+                                id="walletReason"
+                                placeholder="Descreva o motivo">
+                        </label>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <button
+                            type="button"
+                            class="primary-btn"
+                            id="adjustWalletButton">
+                            Confirmar ajuste
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-btn"
+                            id="closeUserDetails">
+                            Fechar
+                        </button>
+
+                    </div>
+
+                    <div id="walletMessage" class="form-message"></div>
 
                 </div>
 
             </section>
 
-            <!-- COMPRAS E VENDAS -->
+
+            <!-- PEDIDOS E COMPRAS -->
 
             <section class="admin-section" id="orders">
 
                 <div class="section-heading">
-                    <h2>Compras e vendas</h2>
-                    <p>Acompanhamento das operações dos clientes.</p>
+                    <h2>Pedidos e compras</h2>
+                    <p>
+                        Consulte as compras efectuadas na plataforma.
+                    </p>
                 </div>
 
                 <div class="panel">
 
-                    <div class="notice">
-                        Esta área permitirá consultar as compras,
-                        pedidos de revenda, aprovações e operações
-                        concluídas.
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Histórico de pedidos</h3>
+                            <p>Pedidos registados pelos clientes.</p>
+                        </div>
+
+                        <select
+                            id="orderStatusFilter"
+                            class="search-input">
+
+                            <option value="">Todos os estados</option>
+                            <option value="pending">Pendentes</option>
+                            <option value="completed">Concluídos</option>
+                            <option value="cancelled">Cancelados</option>
+
+                        </select>
+
                     </div>
+
+                    <div class="table-wrap">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Referência</th>
+                                    <th>Cliente</th>
+                                    <th>Valor</th>
+                                    <th>Estado</th>
+                                    <th>Data</th>
+                                    <th>Detalhes</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="adminOrders">
+                                <tr>
+                                    <td colspan="6" class="empty-cell">
+                                        Aguardando carregamento dos pedidos.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <div id="ordersMessage" class="form-message"></div>
 
                 </div>
 
             </section>
+
 
             <!-- DEPÓSITOS -->
 
             <section class="admin-section" id="deposits">
 
                 <div class="section-heading">
-                    <h2>Depósitos</h2>
-                    <p>Verificação e aprovação dos depósitos.</p>
+                    <h2>Gestão de depósitos</h2>
+                    <p>
+                        Analise os pedidos de carregamento de carteira.
+                    </p>
                 </div>
 
                 <div class="panel">
 
-                    <div class="notice">
-                        Os comprovativos e pedidos de depósito serão
-                        apresentados nesta área após a integração
-                        com os dados reais.
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Pedidos de depósito</h3>
+                            <p>
+                                Consulte os comprovativos e tome decisões.
+                            </p>
+                        </div>
+
+                        <select
+                            id="depositStatusFilter"
+                            class="search-input">
+
+                            <option value="">Todos os estados</option>
+                            <option value="pending">Pendentes</option>
+                            <option value="approved">Aprovados</option>
+                            <option value="rejected">Rejeitados</option>
+
+                        </select>
+
                     </div>
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Valor</th>
+                                    <th>Comprovativo</th>
+                                    <th>Estado</th>
+                                    <th>Data</th>
+                                    <th>Acções</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="adminDeposits">
+                                <tr>
+                                    <td colspan="6" class="empty-cell">
+                                        Aguardando carregamento dos depósitos.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div id="depositsMessage" class="form-message"></div>
 
                 </div>
 
             </section>
+
 
             <!-- LEVANTAMENTOS -->
 
             <section class="admin-section" id="withdrawals">
 
                 <div class="section-heading">
-                    <h2>Levantamentos</h2>
-                    <p>Gestão dos pedidos de levantamento.</p>
+                    <h2>Gestão de levantamentos</h2>
+                    <p>
+                        Analise e processe os pedidos de levantamento.
+                    </p>
                 </div>
 
                 <div class="panel">
 
-                    <div class="notice">
-                        Os pedidos serão apresentados com os valores,
-                        dados bancários e estado de processamento.
-                        Não serão exigidos depósitos adicionais
-                        para libertar o saldo dos clientes.
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Pedidos de levantamento</h3>
+                            <p>
+                                Consulte os dados bancários dos clientes.
+                            </p>
+                        </div>
+
+                        <select
+                            id="withdrawalStatusFilter"
+                            class="search-input">
+
+                            <option value="">Todos os estados</option>
+                            <option value="pending">Pendentes</option>
+                            <option value="approved">Aprovados</option>
+                            <option value="rejected">Rejeitados</option>
+
+                        </select>
+
                     </div>
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Valor</th>
+                                    <th>Titular da conta</th>
+                                    <th>IBAN</th>
+                                    <th>Estado</th>
+                                    <th>Acções</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="adminWithdrawals">
+                                <tr>
+                                    <td colspan="6" class="empty-cell">
+                                        Aguardando carregamento dos levantamentos.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div id="withdrawalsMessage" class="form-message"></div>
 
                 </div>
 
             </section>
-
-            <!-- COMISSÕES -->
+            
+            <!-- REVENDAS E COMISSÕES -->
 
             <section class="admin-section" id="commissions">
 
                 <div class="section-heading">
-                    <h2>Comissões</h2>
-                    <p>Regras de remuneração das operações.</p>
+                    <h2>Revendas e comissões</h2>
+                    <p>
+                        Acompanhe os pedidos de revenda e os ganhos dos clientes.
+                    </p>
                 </div>
 
                 <div class="panel">
 
-                    <h3>Comissão de revenda pública do catálogo</h3>
+                    <div class="panel-heading">
 
-                    <strong class="commission-value">0,50%</strong>
+                        <div>
+                            <h3>Pedidos de revenda</h3>
+                            <p>
+                                Analise e aprove ou rejeite os pedidos.
+                            </p>
+                        </div>
+
+                        <select
+                            id="resaleStatusFilter"
+                            class="search-input">
+
+                            <option value="">Todos os estados</option>
+                            <option value="pending">Pendentes</option>
+                            <option value="confirmed">Confirmados</option>
+                            <option value="cancelled">Cancelados</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Produto</th>
+                                    <th>Modalidade</th>
+                                    <th>Preço</th>
+                                    <th>Comissão / ganho</th>
+                                    <th>Estado</th>
+                                    <th>Acções</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="adminResales">
+                                <tr>
+                                    <td colspan="7" class="empty-cell">
+                                        Aguardando carregamento das revendas.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div id="resalesMessage" class="form-message"></div>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>Regras de comissão</h3>
+
+                    <div class="commission-value">0,50%</div>
 
                     <p>
-                        Calculada sobre o preço do produto nas revendas
-                        do catálogo aprovadas pelo administrador.
+                        Comissão aplicada às revendas efectuadas através
+                        do catálogo, conforme as regras da plataforma.
                     </p>
 
                     <div class="notice">
-                        Os produtos exclusivos utilizam a margem
-                        percentual configurada individualmente
-                        pelo administrador em cada produto.
+                        Os produtos exclusivos utilizam a margem percentual
+                        definida pelo administrador em cada produto.
+                        Os links personalizados utilizam a comissão
+                        configurada no respectivo link.
                     </div>
 
                 </div>
 
             </section>
+
 
             <!-- OFERTAS -->
 
             <section class="admin-section" id="offers">
 
                 <div class="section-heading">
-                    <h2>Ofertas especiais</h2>
-                    <p>Gestão de campanhas e ofertas.</p>
+                    <h2>Ofertas</h2>
+                    <p>
+                        Área reservada à gestão de ofertas da plataforma.
+                    </p>
                 </div>
 
                 <div class="panel">
 
-                    <div class="notice">
-                        As condições, valores, prazos e riscos de cada
-                        oferta deverão ser apresentados de forma
-                        transparente.
-                    </div>
+                    <h3>Gestão de ofertas</h3>
+
+                    <p>
+                        Esta área será ligada às configurações e aos
+                        recursos de ofertas existentes na base de dados,
+                        depois de confirmarmos a estrutura correspondente.
+                    </p>
+
+                    <div id="adminOffers"></div>
 
                 </div>
 
             </section>
+
 
             <!-- RELATÓRIOS -->
 
@@ -581,19 +883,27 @@
 
                 <div class="section-heading">
                     <h2>Relatórios</h2>
-                    <p>Indicadores e resultados da plataforma.</p>
+                    <p>
+                        Consulta dos indicadores financeiros e operacionais.
+                    </p>
                 </div>
 
                 <div class="panel">
 
-                    <div class="notice">
-                        Os relatórios serão disponibilizados após
-                        a integração com os dados reais da plataforma.
-                    </div>
+                    <h3>Relatórios da plataforma</h3>
+
+                    <p>
+                        Os relatórios serão apresentados com base nas
+                        compras, depósitos, levantamentos e revendas
+                        registados no Supabase.
+                    </p>
+
+                    <div id="adminReports"></div>
 
                 </div>
 
             </section>
+
 
             <!-- CONFIGURAÇÕES -->
 
@@ -601,45 +911,58 @@
 
                 <div class="section-heading">
                     <h2>Configurações</h2>
-                    <p>Informações gerais da plataforma.</p>
+                    <p>
+                        Informações gerais da plataforma.
+                    </p>
                 </div>
 
                 <div class="panel">
 
+                    <h3>Informações da plataforma</h3>
+
                     <div class="settings-row">
-                        <span>Plataforma</span>
+                        <span>Nome da plataforma</span>
                         <strong>ALBB REEVENDAS</strong>
                     </div>
 
                     <div class="settings-row">
-                        <span>Moeda</span>
+                        <span>Moeda utilizada</span>
                         <strong>AOA</strong>
                     </div>
 
                     <div class="settings-row">
-                        <span>Comissão pública do catálogo</span>
+                        <span>Comissão do catálogo</span>
                         <strong>0,50%</strong>
                     </div>
 
                     <div class="settings-row">
-                        <span>Base de dados</span>
-                        <strong class="warning-text">
-                            Supabase
-                        </strong>
+                        <span>Produtos exclusivos</span>
+                        <strong>Margem definida pelo ADM</strong>
                     </div>
 
                     <div class="settings-row">
-                        <span>Autenticação administrativa</span>
-                        <strong class="warning-text">
-                            Protegida
-                        </strong>
+                        <span>Base de dados</span>
+                        <strong>Supabase</strong>
+                    </div>
+
+                    <div class="settings-row">
+                        <span>Protecção administrativa</span>
+                        <strong>Autenticação e permissões</strong>
+                    </div>
+
+                    <div class="notice">
+                        As operações financeiras e administrativas devem
+                        ser executadas através das funções autorizadas
+                        e das políticas de segurança do Supabase.
                     </div>
 
                 </div>
 
             </section>
-            
+
         </div>
+
+        <!-- RODAPÉ -->
 
         <footer class="admin-footer">
             ALBB REEVENDAS © 2026 — Administração
@@ -647,13 +970,27 @@
 
     </main>
 
-    <div id="adminToast" class="admin-toast"></div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- MENSAGENS -->
 
-    <script src="./admin-guard.js?v=2"></script>
-    <script src="./admin-dashboard.js?v=1"></script>
-    <script src="./admin.js?v=10"></script>
+<div id="adminToast" class="admin-toast"></div>
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- AUTENTICAÇÃO ADMINISTRATIVA -->
+
+<script src="./admin-guard.js?v=2"></script>
+
+<!-- DASHBOARD -->
+
+<script src="./admin-dashboard.js?v=1"></script>
+
+<!-- GESTÃO ADMINISTRATIVA -->
+
+<script src="./admin.js?v=10"></script>
 
 </body>
 </html>
