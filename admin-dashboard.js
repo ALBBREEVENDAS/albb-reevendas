@@ -1,18 +1,16 @@
-
-/* =========================================
-   ALBB REEVENDAS
-   MÓDULO DO DASHBOARD ADMINISTRATIVO
-========================================= */
+/* ALBB REEVENDAS - DASHBOARD ADMINISTRATIVO
+   Dados reais do Supabase
+*/
 
 (function () {
     "use strict";
 
-    const formatKz = (value) => {
+    function formatAOA(value) {
         return Number(value || 0).toLocaleString("pt-AO", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-        }) + " Kz";
-    };
+        }) + " AOA";
+    }
 
     function setValue(id, value) {
         const element = document.getElementById(id);
@@ -30,26 +28,27 @@
                 throw new Error("Administrador não autorizado.");
             }
 
-            /* TOTAL DE PRODUTOS */
-
+            // TOTAL DE PRODUTOS
             const productsResult = await client
                 .from("products")
-                .select("id", { count: "exact", head: true });
+                .select("id", {
+                    count: "exact",
+                    head: true
+                });
 
             if (productsResult.error) {
                 throw productsResult.error;
             }
 
-            setValue(
-                "statProducts",
-                productsResult.count ?? 0
-            );
+            setValue("statProducts", productsResult.count ?? 0);
 
-            /* PRODUTOS ACTIVOS */
-
+            // PRODUTOS ACTIVOS
             const activeProductsResult = await client
                 .from("products")
-                .select("id", { count: "exact", head: true })
+                .select("id", {
+                    count: "exact",
+                    head: true
+                })
                 .eq("active", true);
 
             if (activeProductsResult.error) {
@@ -61,32 +60,29 @@
                 activeProductsResult.count ?? 0
             );
 
-            /* TOTAL DE UTILIZADORES */
-
+            // TOTAL DE UTILIZADORES
             const usersResult = await client
                 .from("profiles")
-                .select("id", { count: "exact", head: true });
+                .select("id", {
+                    count: "exact",
+                    head: true
+                });
 
             if (usersResult.error) {
                 throw usersResult.error;
             }
 
-            setValue(
-                "statUsers",
-                usersResult.count ?? 0
-            );
+            setValue("statUsers", usersResult.count ?? 0);
 
-            /* VENDAS CONCLUÍDAS */
-
+            // TOTAL DE VENDAS CONCLUÍDAS
             let totalSales = 0;
-            let completedOrders = 0;
             let offset = 0;
             const pageSize = 1000;
 
             while (true) {
                 const ordersResult = await client
                     .from("orders")
-                    .select("total", { count: "exact" })
+                    .select("total")
                     .eq("status", "completed")
                     .range(offset, offset + pageSize - 1);
 
@@ -96,9 +92,7 @@
 
                 const orders = ordersResult.data || [];
 
-                completedOrders += orders.length;
-
-                orders.forEach(order => {
+                orders.forEach(function (order) {
                     totalSales += Number(order.total || 0);
                 });
 
@@ -109,37 +103,22 @@
                 offset += pageSize;
             }
 
-            setValue(
-                "statSales",
-                formatKz(totalSales)
-            );
+            setValue("statSales", formatAOA(totalSales));
 
-            /* DEPÓSITOS E LEVANTAMENTOS */
+            // Indicadores ainda não ligados às consultas definitivas.
+            setValue("statDeposits", "Não configurado");
+            setValue("statWithdrawals", "Não configurado");
 
-            setValue(
-                "statDeposits",
-                "Não configurado"
-            );
-
-            setValue(
-                "statWithdrawals",
-                "Não configurado"
-            );
-
-            console.log(
-                "Dashboard actualizado:",
-                {
-                    produtos: productsResult.count,
-                    produtosActivos: activeProductsResult.count,
-                    utilizadores: usersResult.count,
-                    vendasConcluidas: completedOrders,
-                    valorVendas: totalSales
-                }
-            );
+            console.log("ALBB Dashboard actualizado:", {
+                totalProducts: productsResult.count ?? 0,
+                activeProducts: activeProductsResult.count ?? 0,
+                totalUsers: usersResult.count ?? 0,
+                totalSales: totalSales
+            });
 
         } catch (error) {
             console.error(
-                "Erro ao actualizar Dashboard:",
+                "Erro ao actualizar o dashboard ALBB:",
                 error
             );
 
@@ -150,8 +129,7 @@
         }
     }
 
-    /* DISPONIBILIZAR FUNÇÃO */
-
+    // Disponibiliza a actualização para o admin.js
     window.updateALBBDashboard = updateDashboard;
 
 })();
