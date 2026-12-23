@@ -347,113 +347,118 @@ document.addEventListener("DOMContentLoaded", async () => {
         // GUARDAR PRODUTO
         // ==========================================
 
-        async function saveProduct(event) {
-            event.preventDefault();
-            clearMessage();
+async function saveProduct(event) {
+    event.preventDefault();
+    clearMessage();
 
-            const name = $("productName")?.value.trim();
-            const price = Number($("productPrice")?.value);
-            const description = $("productDescription")?.value.trim() || "";
-            const category = $("productCategory")?.value.trim() || "Geral";
-            const active = $("productActive")?.checked ?? true;
-            const type = productType?.value || "catalog";
+    const name = $("productName")?.value.trim();
+    const price = Number($("productPrice")?.value);
+    const description = $("productDescription")?.value.trim() || "";
+    const category = $("productCategory")?.value.trim() || "Geral";
+    const active = $("productActive")?.checked ?? true;
+    const type = productType?.value || "catalog";
 
-            const margin = type === "exclusive"
-                ? Number(productMargin?.value)
-                : 0;
+    const margin = type === "exclusive"
+        ? Number(productMargin?.value)
+        : 0;
 
-            if (!name || !Number.isFinite(price) || price <= 0) {
-                showMessage("Preencha correctamente o nome e o preço.", "error");
-                return;
-            }
+    if (!name || !Number.isFinite(price) || price <= 0) {
+        showMessage("Preencha correctamente o nome e o preço.", "error");
+        return;
+    }
 
-            if (type === "exclusive" &&
-                (!Number.isFinite(margin) || margin <= 0 || margin > 100)) {
-                showMessage("Defina uma margem superior a 0% e até 100%.", "error");
-                return;
-            }
+    if (type === "exclusive" &&
+        (!Number.isFinite(margin) || margin <= 0 || margin > 100)) {
+        showMessage("Defina uma margem superior a 0% e até 100%.", "error");
+        return;
+    }
 
-            setButtonLoading(
-                saveBtn,
-                true,
-                "A guardar...",
-                editingProductId ? "Guardar alterações" : "Adicionar produto"
-            );
+    const productBeingEdited = editingProductId;
+    const wasEditing = Boolean(productBeingEdited);
 
-            try {
-                let imageUrl = $("productImageUrl")?.value || "";
+    setButtonLoading(
+        saveBtn,
+        true,
+        "A guardar...",
+        wasEditing ? "Guardar alterações" : "Adicionar produto"
+    );
 
-                if (selectedImageFile) {
-                    imageUrl = await uploadProductImage(selectedImageFile);
-                }
+    try {
+        let imageUrl = $("productImageUrl")?.value || "";
 
-                const productData = {
-                    name,
-                    price,
-                    description,
-                    category,
-                    image_url: imageUrl,
-                    active,
-                    product_type: type,
-                    margin_rate: margin,
-                    updated_at: new Date().toISOString()
-                };
+        if (selectedImageFile) {
+            imageUrl = await uploadProductImage(selectedImageFile);
+        }
 
-                let result;
+        const productData = {
+            name,
+            price,
+            description,
+            category,
+            image_url: imageUrl,
+            active,
+            product_type: type,
+            margin_rate: margin,
+            updated_at: new Date().toISOString()
+        };
 
-                if (editingProductId) {
-                    result = await supabase
-                        .from("products")
-                        .update(productData)
-                        .eq("id", editingProductId)
-                        .select()
-                        .single();
-                } else {
-                    result = await supabase
-                        .from("products")
-                        .insert(productData)
-                        .select()
-                        .single();
-                }
+        let result;
 
-                if (result.error) throw result.error;
+        if (wasEditing) {
+            result = await supabase
+                .from("products")
+                .update(productData)
+                .eq("id", productBeingEdited)
+                .select("*");
+        } else {
+            result = await supabase
+                .from("products")
+                .insert(productData)
+                .select("*");
+        }
 
-                const wasEditing = Boolean(editingProductId);
-                const savedProduct = result.data;
+        if (result.error) {
+            throw result.error;
+        }
 
-                resetProductForm();
-                await loadProducts();
+        const savedProduct = Array.isArray(result.data)
+            ? result.data[0]
+            : result.data;
 
-                showMessage(
-                    wasEditing
-                        ? "Produto actualizado com sucesso."
-                        : "Produto criado com sucesso."
-                );
+        resetProductForm();
 
-                if (savedProduct?.product_type === "exclusive") {
-                    editProduct(savedProduct.id);
-                }
+        await loadProducts();
 
-                window.updateALBBDashboard?.();
+        showMessage(
+            wasEditing
+                ? "Produto actualizado com sucesso."
+                : "Produto criado com sucesso."
+        );
 
-            } catch (error) {
-                console.error("Erro ao guardar produto:", error);
+        if (savedProduct?.product_type === "exclusive") {
+            editProduct(savedProduct.id);
+        }
 
-                showMessage(
-                    error.message || "Não foi possível guardar o produto.",
-                    "error"
-                );
+        window.updateALBBDashboard?.();
 
-            } finally {
-                if (saveBtn) {
-                    saveBtn.disabled = false;
+    } catch (error) {
+        console.error("Erro ao guardar produto:", error);
 
-                    if (!editingProductId) {
-                        saveBtn.textContent = "Adicionar produto";
-                    }
-                }
+        showMessage(
+            error.message || "Não foi possível guardar o produto.",
+            "error"
+        );
+
+    } finally {
+        if (saveBtn) {
+            saveBtn.disabled = false;
+
+            if (!editingProductId) {
+                saveBtn.textContent = "Adicionar produto";
             }
         }
+    }
+}
 
         // ==========================================
         // EDITAR PRODUTO
