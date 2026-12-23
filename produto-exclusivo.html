@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Produto Exclusivo | ALBB REEVENDAS</title>
+
+    <meta name="description" content="Conheça este produto exclusivo e tenha a oportunidade de o revender através da ALBB REEVENDAS.">
+
+    <style>
+        :root {
+            --orange: #f36b21;
+            --orange-dark: #df5814;
+            --navy: #172b4d;
+            --ink: #202b3c;
+            --muted: #718096;
+            --line: #e5eaf0;
+            --bg: #f4f6fa;
+            --white: #ffffff;
+            --success: #168653;
+            --shadow: 0 8px 25px rgba(23,43,77,.08);
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--line);
+            padding: 16px 20px;
+        }
+
+        .header-content {
+            max-width: 1050px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            color: var(--orange);
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: var(--navy);
+            font-weight: 500;
+        }
+
+        .header-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 0 16px;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 340px;
+            object-fit: contain;
+            background: #f8fafc;
+            display: none;
+        }
+
+        .product-content {
+            padding: 25px;
+        }
+
+        .exclusive-label {
+            display: inline-block;
+            background: #fff0e7;
+            color: var(--orange-dark);
+            padding: 7px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--navy);
+            font-size: 27px;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 24px;
+            white-space: pre-line;
+        }
+
+        .price-box {
+            background: #f7f9fc;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .info-label {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .price {
+            color: var(--navy);
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .gain-box {
+            background: #effaf4;
+            border: 1px solid #cdebd9;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .gain-box .info-label {
+            color: #28764e;
+        }
+
+        .gain {
+            color: var(--success);
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .margin {
+            display: block;
+            color: #28764e;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .resale-button {
+            width: 100%;
+            border: 0;
+            background: var(--orange);
+            color: white;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .resale-button:hover {
+            background: var(--orange-dark);
+        }
+
+        .resale-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .notice {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .page-message {
+            background: var(--white);
+            padding: 35px 22px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .page-message h2 {
+            color: var(--navy);
+            margin-bottom: 10px;
+        }
+
+        .page-message p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin: 20px auto;
+            }
+
+            .product-image {
+                height: 250px;
+            }
+
+            .product-content {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .price {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <a href="./index.html" class="brand">
+                ALBB <span>reevendas</span>
+            </a>
+
+            <span class="header-label">
+                Produto exclusivo
+            </span>
+        </div>
+    </header>
+
+    <main>
+
+        <div id="loadingMessage" class="loading">
+            A carregar informações do produto...
+        </div>
+
+        <div id="errorMessage" class="page-message" hidden>
+            <h2>Produto indisponível</h2>
+            <p id="errorText">
+                Não foi possível carregar este produto.
+            </p>
+        </div>
+
+        <article id="productCard" class="product-card" hidden>
+
+            <img
+                id="productImage"
+                class="product-image"
+                src=""
+                alt="Imagem do produto"
+            >
+
+            <div class="product-content">
+
+                <span class="exclusive-label">
+                    PRODUTO EXCLUSIVO
+                </span>
+
+                <h1 id="productName">
+                    Produto
+                </h1>
+
+                <p id="productDescription" class="description"></p>
+
+                <div class="price-box">
+                    <span class="info-label">
+                        Preço do produto
+                    </span>
+
+                    <div id="productPrice" class="price">
+                        0,00 AOA
+                    </div>
+                </div>
+
+                <div class="gain-box">
+                    <span class="info-label">
+                        O seu ganho estimado por revenda
+                    </span>
+
+                    <div id="productGain" class="gain">
+                        0,00 AOA
+                    </div>
+
+                    <span id="productMargin" class="margin">
+                        Margem: 0%
+                    </span>
+                </div>
+
+                <button
+                    type="button"
+                    id="resaleButton"
+                    class="resale-button"
+                    disabled
+                >
+                    Revender este produto
+                </button>
+
+                <p class="notice">
+                    A solicitação de revenda está sujeita à aprovação
+                    administrativa e à disponibilidade de saldo suficiente
+                    na sua carteira.
+                </p>
+
+            </div>
+        </article>
+
+    </main>
+
+    <footer>
+        ALBB REEVENDAS — Compra e revenda de produtos.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./produto-exclusivo.js?v=1"></script>
+
+</body>
+</html>
