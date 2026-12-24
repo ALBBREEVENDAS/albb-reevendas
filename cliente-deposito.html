@@ -131,7 +131,7 @@
                 type="number"
                 id="depositAmount"
                 min="3000"
-                max="2500000"
+                max="10000000"
                 step="1"
                 placeholder="Ex.: 5000"
                 required
@@ -139,7 +139,7 @@
 
             <p class="muted">
                 Valor mínimo: 3.000,00 AOA.
-                Valor máximo: 2.500.000,00 AOA.
+                Valor máximo: 10.000.000,00 AOA.
             </p>
 
             <!-- PAGAMENTO -->
@@ -427,7 +427,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!Number.isFinite(amount) || amount < 3000 || amount > 2500000) {
             showMessage(
-                "O montante deve estar entre 3.000 e 2.500.000 AOA.",
+                "O montante deve estar entre 3.000 e 10.000.000 AOA.",
                 "error"
             );
             return;
