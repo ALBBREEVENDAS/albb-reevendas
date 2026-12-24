@@ -425,7 +425,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const amount = Number(amountInput.value);
         const file = proofInput.files[0];
 
-        if (!Number.isFinite(amount) || amount < 3000 || amount > 2500000) {
+        if (!Number.isFinite(amount) || amount < 3000 || amount > 10000000) {
             showMessage(
                 "O montante deve estar entre 3.000 e 10.000.000 AOA.",
                 "error"
