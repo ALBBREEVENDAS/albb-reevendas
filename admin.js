@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", async () => {
     "use strict";
 
@@ -347,118 +346,113 @@ document.addEventListener("DOMContentLoaded", async () => {
         // GUARDAR PRODUTO
         // ==========================================
 
-async function saveProduct(event) {
-    event.preventDefault();
-    clearMessage();
+        async function saveProduct(event) {
+            event.preventDefault();
+            clearMessage();
 
-    const name = $("productName")?.value.trim();
-    const price = Number($("productPrice")?.value);
-    const description = $("productDescription")?.value.trim() || "";
-    const category = $("productCategory")?.value.trim() || "Geral";
-    const active = $("productActive")?.checked ?? true;
-    const type = productType?.value || "catalog";
+            const name = $("productName")?.value.trim();
+            const price = Number($("productPrice")?.value);
+            const description = $("productDescription")?.value.trim() || "";
+            const category = $("productCategory")?.value.trim() || "Geral";
+            const active = $("productActive")?.checked ?? true;
+            const type = productType?.value || "catalog";
 
-    const margin = type === "exclusive"
-        ? Number(productMargin?.value)
-        : 0;
+            const margin = type === "exclusive"
+                ? Number(productMargin?.value)
+                : 0;
 
-    if (!name || !Number.isFinite(price) || price <= 0) {
-        showMessage("Preencha correctamente o nome e o preço.", "error");
-        return;
-    }
+            if (!name || !Number.isFinite(price) || price <= 0) {
+                showMessage("Preencha correctamente o nome e o preço.", "error");
+                return;
+            }
 
-    if (type === "exclusive" &&
-        (!Number.isFinite(margin) || margin <= 0 || margin > 100)) {
-        showMessage("Defina uma margem superior a 0% e até 100%.", "error");
-        return;
-    }
+            if (type === "exclusive" &&
+                (!Number.isFinite(margin) || margin <= 0 || margin > 100)) {
+                showMessage("Defina uma margem superior a 0% e até 100%.", "error");
+                return;
+            }
 
-    const productBeingEdited = editingProductId;
-    const wasEditing = Boolean(productBeingEdited);
+            setButtonLoading(
+                saveBtn,
+                true,
+                "A guardar...",
+                editingProductId ? "Guardar alterações" : "Adicionar produto"
+            );
 
-    setButtonLoading(
-        saveBtn,
-        true,
-        "A guardar...",
-        wasEditing ? "Guardar alterações" : "Adicionar produto"
-    );
+            try {
+                let imageUrl = $("productImageUrl")?.value || "";
 
-    try {
-        let imageUrl = $("productImageUrl")?.value || "";
+                if (selectedImageFile) {
+                    imageUrl = await uploadProductImage(selectedImageFile);
+                }
 
-        if (selectedImageFile) {
-            imageUrl = await uploadProductImage(selectedImageFile);
-        }
+                const productData = {
+                    name,
+                    price,
+                    description,
+                    category,
+                    image_url: imageUrl,
+                    active,
+                    product_type: type,
+                    margin_rate: margin,
+                    updated_at: new Date().toISOString()
+                };
 
-        const productData = {
-            name,
-            price,
-            description,
-            category,
-            image_url: imageUrl,
-            active,
-            product_type: type,
-            margin_rate: margin,
-            updated_at: new Date().toISOString()
-        };
+                let result;
 
-        let result;
+                if (editingProductId) {
+                    result = await supabase
+                        .from("products")
+                        .update(productData)
+                        .eq("id", editingProductId)
+                        .select()
+                        .single();
+                } else {
+                    result = await supabase
+                        .from("products")
+                        .insert(productData)
+                        .select()
+                        .single();
+                }
 
-        if (wasEditing) {
-            result = await supabase
-                .from("products")
-                .update(productData)
-                .eq("id", productBeingEdited)
-                .select("*");
-        } else {
-            result = await supabase
-                .from("products")
-                .insert(productData)
-                .select("*");
-        }
+                if (result.error) throw result.error;
 
-        if (result.error) {
-            throw result.error;
-        }
+                const wasEditing = Boolean(editingProductId);
+                const savedProduct = result.data;
 
-        const savedProduct = Array.isArray(result.data)
-            ? result.data[0]
-            : result.data;
+                resetProductForm();
+                await loadProducts();
 
-        resetProductForm();
+                showMessage(
+                    wasEditing
+                        ? "Produto actualizado com sucesso."
+                        : "Produto criado com sucesso."
+                );
 
-        await loadProducts();
+                if (savedProduct?.product_type === "exclusive") {
+                    editProduct(savedProduct.id);
+                }
 
-        showMessage(
-            wasEditing
-                ? "Produto actualizado com sucesso."
-                : "Produto criado com sucesso."
-        );
+                window.updateALBBDashboard?.();
 
-        if (savedProduct?.product_type === "exclusive") {
-            editProduct(savedProduct.id);
-        }
+            } catch (error) {
+                console.error("Erro ao guardar produto:", error);
 
-        window.updateALBBDashboard?.();
+                showMessage(
+                    error.message || "Não foi possível guardar o produto.",
+                    "error"
+                );
 
-    } catch (error) {
-        console.error("Erro ao guardar produto:", error);
+            } finally {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
 
-        showMessage(
-            error.message || "Não foi possível guardar o produto.",
-            "error"
-        );
-
-    } finally {
-        if (saveBtn) {
-            saveBtn.disabled = false;
-
-            if (!editingProductId) {
-                saveBtn.textContent = "Adicionar produto";
+                    if (!editingProductId) {
+                        saveBtn.textContent = "Adicionar produto";
+                    }
+                }
             }
         }
-    }
-}
 
         // ==========================================
         // EDITAR PRODUTO
@@ -513,9 +507,7 @@ async function saveProduct(event) {
             showExclusiveLinkPanel(product.product_type === "exclusive");
 
             $("products")?.scrollIntoView({ behavior: "smooth" });
-        }
-
-// ==========================================
+        }// ==========================================
 // 7. ACTIVAR / DESACTIVAR PRODUTOS
 // ==========================================
 
@@ -628,28 +620,47 @@ async function generateExclusiveLink() {
     );
 
     try {
-        const { data, error } = await supabase.rpc(
+        // 1. Criar o link exclusivo através do RPC
+        const { data: linkId, error: createError } = await supabase.rpc(
             "admin_create_exclusive_link",
             {
                 p_product_id: productId
             }
         );
 
-        if (error) throw error;
+        if (createError) throw createError;
 
-        if (!data) {
+        if (!linkId) {
             throw new Error(
                 "O Supabase não devolveu o identificador do link."
             );
         }
 
+        // 2. Consultar o verdadeiro token através do ID devolvido
+        const { data: linkData, error: tokenError } = await supabase
+            .from("resale_links")
+            .select("token")
+            .eq("id", linkId)
+            .eq("link_type", "exclusive")
+            .maybeSingle();
+
+        if (tokenError) throw tokenError;
+
+        if (!linkData?.token) {
+            throw new Error(
+                "O link foi criado, mas não foi possível obter o token público."
+            );
+        }
+
+        // 3. Construir o endereço público usando o token correcto
         const link = new URL(
             "./produto-exclusivo.html",
             window.location.href
         );
 
-        link.searchParams.set("token", data);
+        link.searchParams.set("token", linkData.token);
 
+        // 4. Mostrar o endereço no painel
         if (urlField) {
             urlField.value = link.toString();
         }
@@ -1165,9 +1176,7 @@ async function renderDeposits(deposits) {
     }));
 
     table.innerHTML = rows.join("");
-}
-
-// ==========================================
+}// ==========================================
 // 18. ANALISAR DEPÓSITO
 // ==========================================
 
@@ -1683,9 +1692,7 @@ async function loadOrders() {
             </tr>
         `;
     }).join("");
-}
-
-// ==========================================
+}// ==========================================
 // 26. NAVEGAÇÃO DO PAINEL ADMINISTRATIVO
 // ==========================================
 
