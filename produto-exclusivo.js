@@ -1,7 +1,6 @@
-
 /* =========================================
    ALBB REEVENDAS
-   PRODUTO EXCLUSIVO - V1
+   PRODUTO EXCLUSIVO - V2
 ========================================= */
 
 (function () {
@@ -53,9 +52,12 @@
         elements.errorText.textContent = message;
     }
 
-    function validUUID(value) {
-        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-            .test(String(value || ""));
+    // Os tokens exclusivos têm 32 caracteres hexadecimais,
+    // sem hífens. Não são UUIDs.
+    function validToken(value) {
+        return /^[0-9a-f]{32}$/i.test(
+            String(value || "").trim()
+        );
     }
 
     function getToken() {
@@ -63,7 +65,7 @@
             window.location.search
         );
 
-        return params.get("token");
+        return (params.get("token") || "").trim();
     }
 
     function initializeSupabase() {
@@ -82,7 +84,7 @@
     async function loadProduct() {
         linkToken = getToken();
 
-        if (!linkToken || !validUUID(linkToken)) {
+        if (!linkToken || !validToken(linkToken)) {
             throw new Error(
                 "O link do produto é inválido ou está incompleto."
             );
@@ -109,7 +111,7 @@
 
         if (!product || !product.product_id) {
             throw new Error(
-                "Este produto não existe, foi desactivado ou o link deixou de estar disponível."
+                "Este produto não existe, foi desactivado ou o link expirou."
             );
         }
 
@@ -172,14 +174,15 @@
             elements.image.onerror = function () {
                 this.style.display = "none";
             };
+        } else {
+            elements.image.style.display = "none";
         }
 
         elements.button.disabled = false;
+        elements.button.textContent =
+            "Revender este produto";
 
-        elements.button.addEventListener(
-            "click",
-            proceedToResale
-        );
+        elements.button.onclick = proceedToResale;
 
         elements.card.hidden = false;
         showLoading(false);
@@ -187,12 +190,15 @@
 
     async function proceedToResale() {
         if (!currentProduct || !linkToken) {
-            showError("Não foi possível identificar o produto.");
+            showError(
+                "Não foi possível identificar o produto."
+            );
             return;
         }
 
         elements.button.disabled = true;
-        elements.button.textContent = "A preparar revenda...";
+        elements.button.textContent =
+            "A preparar revenda...";
 
         try {
             const {
