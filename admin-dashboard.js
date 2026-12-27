@@ -2,7 +2,7 @@
 /* =========================================
    ALBB REEVENDAS
    DASHBOARD ADMINISTRATIVO
-   VERSÃO 2
+   VERSÃO 3
 ========================================= */
 
 (function () {
@@ -45,9 +45,7 @@
 
         const { count, error } = await consulta;
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         return Number(count || 0);
     }
@@ -67,9 +65,7 @@
                 })
                 .range(inicio, inicio + limite - 1);
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             const pedidos = data || [];
 
@@ -77,14 +73,38 @@
                 total += Number(pedido.total || 0);
             }
 
-            if (pedidos.length < limite) {
-                break;
-            }
+            if (pedidos.length < limite) break;
 
             inicio += limite;
         }
 
         return total;
+    }
+
+    async function executarIndicador(id, operacao, formatar = false) {
+        try {
+            const valor = await operacao();
+
+            mostrar(
+                id,
+                formatar ? formatarAOA(valor) : valor
+            );
+
+            return {
+                sucesso: true,
+                valor
+            };
+
+        } catch (error) {
+            console.error("Erro no indicador " + id + ":", error);
+
+            mostrar(id, "Erro");
+
+            return {
+                sucesso: false,
+                erro: error
+            };
+        }
     }
 
     async function atualizarDashboard() {
@@ -102,63 +122,84 @@
             }
 
             const resultados = await Promise.all([
-                contarTabela(supabase, "products"),
+                executarIndicador(
+                    "statProducts",
+                    () => contarTabela(supabase, "products")
+                ),
 
-                contarTabela(supabase, "products", [
-                    {
-                        coluna: "active",
-                        valor: true
-                    }
-                ]),
+                executarIndicador(
+                    "statActiveProducts",
+                    () => contarTabela(supabase, "products", [
+                        {
+                            coluna: "active",
+                            valor: true
+                        }
+                    ])
+                ),
 
-                contarTabela(supabase, "profiles"),
+                executarIndicador(
+                    "statUsers",
+                    () => contarTabela(supabase, "profiles")
+                ),
 
-                contarTabela(supabase, "deposit_requests", [
-                    {
-                        coluna: "status",
-                        valor: "pending"
-                    }
-                ]),
+                executarIndicador(
+                    "statDeposits",
+                    () => contarTabela(supabase, "deposit_requests", [
+                        {
+                            coluna: "status",
+                            valor: "pending"
+                        }
+                    ])
+                ),
 
-                contarTabela(supabase, "withdrawal_requests", [
-                    {
-                        coluna: "status",
-                        valor: "pending"
-                    }
-                ]),
+                executarIndicador(
+                    "statWithdrawals",
+                    () => contarTabela(supabase, "withdrawal_requests", [
+                        {
+                            coluna: "status",
+                            valor: "pending"
+                        }
+                    ])
+                ),
 
-                calcularTotalVendas(supabase)
+                executarIndicador(
+                    "statSales",
+                    () => calcularTotalVendas(supabase),
+                    true
+                )
             ]);
 
-            const [
-                produtos,
-                produtosActivos,
-                utilizadores,
-                depositosPendentes,
-                levantamentosPendentes,
-                totalVendas
-            ] = resultados;
+            const falhas = resultados.filter(
+                resultado => !resultado.sucesso
+            );
 
-            mostrar("statProducts", produtos);
-            mostrar("statActiveProducts", produtosActivos);
-            mostrar("statUsers", utilizadores);
-            mostrar("statDeposits", depositosPendentes);
-            mostrar("statWithdrawals", levantamentosPendentes);
-            mostrar("statSales", formatarAOA(totalVendas));
+            if (falhas.length > 0) {
+                console.warn(
+                    "Alguns indicadores do dashboard não foram carregados:",
+                    falhas.length
+                );
+            } else {
+                console.log(
+                    "Dashboard ALBB REEVENDAS actualizado com sucesso."
+                );
+            }
 
-            console.log("Dashboard ALBB REEVENDAS actualizado.");
-
-            return true;
+            return falhas.length === 0;
 
         } catch (error) {
             console.error(
-                "Erro ao actualizar dashboard:",
+                "Erro geral ao actualizar dashboard:",
                 error
             );
 
-            mostrar("statDeposits", "Erro");
-            mostrar("statWithdrawals", "Erro");
-            mostrar("statSales", "Erro");
+            [
+                "statProducts",
+                "statActiveProducts",
+                "statUsers",
+                "statDeposits",
+                "statWithdrawals",
+                "statSales"
+            ].forEach(id => mostrar(id, "Erro"));
 
             return false;
         }
