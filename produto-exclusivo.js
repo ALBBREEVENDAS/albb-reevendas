@@ -1,6 +1,7 @@
+
 /* =========================================
    ALBB REEVENDAS
-   PRODUTO EXCLUSIVO - V2
+   PRODUTO EXCLUSIVO - V3
 ========================================= */
 
 (function () {
@@ -30,6 +31,28 @@
         elements.gain = document.getElementById("productGain");
         elements.margin = document.getElementById("productMargin");
         elements.button = document.getElementById("resaleButton");
+
+        const required = [
+            "loading",
+            "error",
+            "errorText",
+            "card",
+            "image",
+            "name",
+            "description",
+            "price",
+            "gain",
+            "margin",
+            "button"
+        ];
+
+        for (const key of required) {
+            if (!elements[key]) {
+                throw new Error(
+                    "Não foi possível localizar um elemento da página: " + key
+                );
+            }
+        }
     }
 
     function formatAOA(value) {
@@ -52,11 +75,19 @@
         elements.errorText.textContent = message;
     }
 
-    // Os tokens exclusivos têm 32 caracteres hexadecimais,
-    // sem hífens. Não são UUIDs.
+    // Aceita UUID com hífens ou token hexadecimal de 32 caracteres.
     function validToken(value) {
-        return /^[0-9a-f]{32}$/i.test(
-            String(value || "").trim()
+        const token = String(value || "").trim();
+
+        const tokenWithoutHyphens =
+            /^[0-9a-f]{32}$/i;
+
+        const uuidToken =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        return (
+            tokenWithoutHyphens.test(token) ||
+            uuidToken.test(token)
         );
     }
 
@@ -69,7 +100,10 @@
     }
 
     function initializeSupabase() {
-        if (!window.supabase || !window.supabase.createClient) {
+        if (
+            !window.supabase ||
+            !window.supabase.createClient
+        ) {
             throw new Error(
                 "Não foi possível carregar o serviço de ligação."
             );
@@ -98,7 +132,10 @@
         );
 
         if (error) {
-            console.error("Erro Supabase:", error);
+            console.error(
+                "Erro ao consultar produto exclusivo:",
+                error
+            );
 
             throw new Error(
                 "Não foi possível consultar este produto. Tente novamente mais tarde."
@@ -138,9 +175,9 @@
             name: product.product_name || "Produto exclusivo",
             description: product.product_description || "",
             image: product.product_image_url || "",
-            price,
-            margin,
-            gain
+            price: price,
+            margin: margin,
+            gain: gain
         };
 
         renderProduct();
@@ -149,7 +186,8 @@
     function renderProduct() {
         if (!currentProduct) return;
 
-        elements.name.textContent = currentProduct.name;
+        elements.name.textContent =
+            currentProduct.name;
 
         elements.description.textContent =
             currentProduct.description ||
@@ -167,8 +205,12 @@
             "%";
 
         if (currentProduct.image) {
-            elements.image.src = currentProduct.image;
-            elements.image.alt = currentProduct.name;
+            elements.image.src =
+                currentProduct.image;
+
+            elements.image.alt =
+                currentProduct.name;
+
             elements.image.style.display = "block";
 
             elements.image.onerror = function () {
@@ -179,12 +221,17 @@
         }
 
         elements.button.disabled = false;
+
         elements.button.textContent =
             "Revender este produto";
 
-        elements.button.onclick = proceedToResale;
+        elements.button.onclick =
+            proceedToResale;
 
         elements.card.hidden = false;
+
+        elements.error.hidden = true;
+
         showLoading(false);
     }
 
@@ -197,6 +244,7 @@
         }
 
         elements.button.disabled = true;
+
         elements.button.textContent =
             "A preparar revenda...";
 
@@ -206,9 +254,14 @@
                 error: sessionError
             } = await supabaseClient.auth.getSession();
 
-            if (sessionError) throw sessionError;
+            if (sessionError) {
+                throw sessionError;
+            }
 
-            const session = sessionData?.session;
+            const session =
+                sessionData && sessionData.session
+                    ? sessionData.session
+                    : null;
 
             const target =
                 "./pedidos.html?mode=exclusive&token=" +
@@ -225,7 +278,10 @@
             window.location.href = target;
 
         } catch (error) {
-            console.error("Erro ao continuar:", error);
+            console.error(
+                "Erro ao continuar:",
+                error
+            );
 
             alert(
                 error.message ||
@@ -233,16 +289,18 @@
             );
 
             elements.button.disabled = false;
+
             elements.button.textContent =
                 "Revender este produto";
         }
     }
 
     async function initialize() {
-        getElements();
-
         try {
+            getElements();
+
             initializeSupabase();
+
             await loadProduct();
 
         } catch (error) {
