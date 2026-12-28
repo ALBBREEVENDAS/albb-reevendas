@@ -14,14 +14,12 @@
         }
     </style>
 
-    <link rel="stylesheet" href="./admin.css?v=6">
+    <link rel="stylesheet" href="./admin.css?v=7">
 </head>
 
 <body class="admin-page">
 
 <div class="admin-layout">
-
-    <!-- MENU LATERAL -->
 
     <aside class="sidebar" id="sidebar">
 
@@ -45,70 +43,43 @@
 
             <span class="menu-label">PRINCIPAL</span>
 
-            <button
-                type="button"
-                class="menu-item active"
-                data-section="products">
+            <button type="button" class="menu-item active" data-section="products">
                 <span>▣</span> Produtos
             </button>
 
-            <button
-                type="button"
-                class="menu-item"
-                data-section="users">
+            <button type="button" class="menu-item" data-section="users">
                 <span>♙</span> Utilizadores
             </button>
 
-            <button
-                type="button"
-                class="menu-item"
-                data-section="orders">
+            <button type="button" class="menu-item" data-section="orders">
                 <span>▤</span> Pedidos e compras
             </button>
 
             <span class="menu-label">FINANÇAS</span>
 
-            <button
-                type="button"
-                class="menu-item"
-                data-section="deposits">
+            <button type="button" class="menu-item" data-section="deposits">
                 <span>↙</span> Depósitos
             </button>
 
-            <button
-                type="button"
-                class="menu-item"
-                data-section="withdrawals">
+            <button type="button" class="menu-item" data-section="withdrawals">
                 <span>↗</span> Levantamentos
             </button>
 
-            <button
-                type="button"
-                class="menu-item"
-                data-section="commissions">
+            <button type="button" class="menu-item" data-section="commissions">
                 <span>%</span> Revendas e comissões
             </button>
 
             <span class="menu-label">PLATAFORMA</span>
 
-            <button
-                type="button"
-                class="menu-item"
-                data-section="offers">
+            <button type="button" class="menu-item" data-section="offers">
                 <span>◇</span> Ofertas
             </button>
 
-            <button
-                type="button"
-                class="menu-item"
-                data-section="reports">
+            <button type="button" class="menu-item" data-section="reports">
                 <span>▥</span> Relatórios
             </button>
 
-            <button
-                type="button"
-                class="menu-item"
-                data-section="settings">
+            <button type="button" class="menu-item" data-section="settings">
                 <span>⚙</span> Configurações
             </button>
 
@@ -120,10 +91,7 @@
                 ← Voltar à plataforma
             </a>
 
-            <button
-                type="button"
-                id="logoutButton"
-                class="logout-button">
+            <button type="button" id="logoutButton" class="logout-button">
                 Sair da administração
             </button>
 
@@ -131,21 +99,13 @@
 
     </aside>
 
-    <!-- FUNDO DO MENU MOBILE -->
-
-    <div
-        class="sidebar-overlay"
-        id="sidebarOverlay">
-    </div>
-
-    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <main class="admin-main">
 
         <header class="topbar">
 
-            <button
-                type="button"
+            <button type="button"
                 class="menu-toggle"
                 id="menuToggle"
                 aria-label="Abrir menu"
@@ -171,9 +131,7 @@
 
         <div class="admin-content">
 
-            <!-- ==================================
-                 PRODUTOS
-            =================================== -->
+            <!-- PRODUTOS -->
 
             <section class="admin-section active" id="products">
 
@@ -183,8 +141,6 @@
                         Crie, edite, active, desactive e organize os produtos.
                     </p>
                 </div>
-
-                <!-- FORMULÁRIO DE PRODUTOS -->
 
                 <div class="panel">
 
@@ -204,8 +160,7 @@
 
                             <label>
                                 Nome do produto
-                                <input
-                                    type="text"
+                                <input type="text"
                                     id="productName"
                                     placeholder="Nome do produto"
                                     required>
@@ -213,8 +168,7 @@
 
                             <label>
                                 Preço (AOA)
-                                <input
-                                    type="number"
+                                <input type="number"
                                     id="productPrice"
                                     min="1"
                                     step="0.01"
@@ -225,23 +179,14 @@
                             <label>
                                 Tipo de produto
                                 <select id="productType" required>
-                                    <option value="catalog">
-                                        Produto do catálogo
-                                    </option>
-                                    <option value="exclusive">
-                                        Produto exclusivo
-                                    </option>
+                                    <option value="catalog">Produto do catálogo</option>
+                                    <option value="exclusive">Produto exclusivo</option>
                                 </select>
                             </label>
 
-                            <label
-                                id="marginField"
-                                style="display:none;">
-
+                            <label id="marginField" style="display:none;">
                                 Margem de ganho (%)
-
-                                <input
-                                    type="number"
+                                <input type="number"
                                     id="productMargin"
                                     min="0.01"
                                     max="100"
@@ -249,72 +194,48 @@
                                     placeholder="Ex.: 15">
                             </label>
 
-                            <div
-                                id="marginInformation"
-                                class="notice full-width">
-
-                                Os produtos do catálogo continuam a usar
+                            <div id="marginInformation" class="notice full-width">
+                                Os produtos do catálogo continuam a utilizar
                                 a comissão de revenda de 0,50%.
-
                             </div>
 
                             <label class="full-width">
                                 Descrição
-
-                                <textarea
-                                    id="productDescription"
+                                <textarea id="productDescription"
                                     rows="4"
-                                    placeholder="Descrição do produto">
-                                </textarea>
+                                    placeholder="Descrição do produto"></textarea>
                             </label>
 
                             <label>
                                 Categoria
-
-                                <input
-                                    type="text"
+                                <input type="text"
                                     id="productCategory"
                                     placeholder="Ex.: Tecnologia">
                             </label>
 
                             <label>
                                 Imagem do produto
-
-                                <input
-                                    type="file"
+                                <input type="file"
                                     id="productImage"
                                     accept="image/*">
                             </label>
 
                             <label class="checkbox-label full-width">
-
-                                <input
-                                    type="checkbox"
-                                    id="productActive"
-                                    checked>
-
+                                <input type="checkbox" id="productActive" checked>
                                 Produto activo
-
                             </label>
 
                         </div>
 
-                        <div
-                            class="image-preview"
-                            id="imagePreview">
-                        </div>
+                        <div class="image-preview" id="imagePreview"></div>
 
                         <div class="form-actions">
 
-                            <button
-                                type="submit"
-                                class="primary-btn"
-                                id="saveBtn">
+                            <button type="submit" class="primary-btn" id="saveBtn">
                                 Adicionar produto
                             </button>
 
-                            <button
-                                type="button"
+                            <button type="button"
                                 class="secondary-btn"
                                 id="cancelEdit"
                                 style="display:none;">
@@ -323,21 +244,13 @@
 
                         </div>
 
-                        <div
-                            class="form-message"
-                            id="formMessage">
-                        </div>
+                        <div class="form-message" id="formMessage"></div>
 
                     </form>
 
                 </div>
 
-                <!-- LINK EXCLUSIVO -->
-
-                <div
-                    class="panel"
-                    id="exclusiveLinkPanel"
-                    style="display:none;">
+                <div class="panel" id="exclusiveLinkPanel" style="display:none;">
 
                     <div class="panel-heading">
                         <div>
@@ -354,22 +267,18 @@
                         iniciar sessão para solicitar a revenda.
                     </div>
 
-                    <button
-                        type="button"
+                    <button type="button"
                         class="primary-btn"
                         id="generateExclusiveLink">
                         Gerar link exclusivo
                     </button>
 
-                    <div
-                        id="exclusiveLinkResult"
+                    <div id="exclusiveLinkResult"
                         style="display:none; margin-top:15px;">
 
                         <label>
                             Link público do produto
-
-                            <input
-                                type="text"
+                            <input type="text"
                                 id="exclusiveLinkUrl"
                                 readonly
                                 class="search-input"
@@ -377,31 +286,22 @@
                         </label>
 
                         <div class="form-actions">
-
-                            <button
-                                type="button"
+                            <button type="button"
                                 class="secondary-btn"
                                 id="copyExclusiveLink">
                                 Copiar link
                             </button>
-
                         </div>
 
-                        <p
-                            id="exclusiveLinkMessage"
-                            class="form-message">
-                        </p>
+                        <p id="exclusiveLinkMessage" class="form-message"></p>
 
                     </div>
 
                 </div>
 
-                <!-- LISTA DE PRODUTOS -->
-
                 <div class="panel">
 
                     <div class="panel-heading">
-
                         <div>
                             <h3>Produtos registados</h3>
                             <p>
@@ -409,29 +309,21 @@
                             </p>
                         </div>
 
-                        <input
-                            type="search"
+                        <input type="search"
                             id="searchProducts"
                             class="search-input"
                             placeholder="Pesquisar produto...">
-
                     </div>
 
-                    <div
-                        class="products-grid"
-                        id="adminProducts">
-
+                    <div class="products-grid" id="adminProducts">
                         <p>A carregar produtos...</p>
-
                     </div>
 
                 </div>
 
             </section>
 
-            <!-- ==================================
-                 UTILIZADORES
-            =================================== -->
+            <!-- UTILIZADORES -->
 
             <section class="admin-section" id="users">
 
@@ -445,24 +337,19 @@
                 <div class="panel">
 
                     <div class="panel-heading">
-
                         <div>
                             <h3>Utilizadores registados</h3>
                             <p>Pesquisa e consulta de contas.</p>
                         </div>
 
-                        <input
-                            type="search"
+                        <input type="search"
                             id="searchUsers"
                             class="search-input"
                             placeholder="Pesquisar utilizador...">
-
                     </div>
 
                     <div class="table-wrap">
-
                         <table>
-
                             <thead>
                                 <tr>
                                     <th>Utilizador</th>
@@ -480,22 +367,14 @@
                                     </td>
                                 </tr>
                             </tbody>
-
                         </table>
-
                     </div>
 
-                    <div
-                        id="usersMessage"
-                        class="form-message">
-                    </div>
+                    <div id="usersMessage" class="form-message"></div>
 
                 </div>
 
-                <!-- DETALHES E CARTEIRA -->
-
-                <div
-                    class="panel"
+                <div class="panel"
                     id="userDetailsPanel"
                     style="display:none;">
 
@@ -507,7 +386,6 @@
 
                         <label>
                             Operação de saldo
-
                             <select id="walletOperation">
                                 <option value="credit">Adicionar saldo</option>
                                 <option value="debit">Retirar saldo</option>
@@ -516,9 +394,7 @@
 
                         <label>
                             Valor (AOA)
-
-                            <input
-                                type="number"
+                            <input type="number"
                                 id="walletAmount"
                                 min="0.01"
                                 step="0.01"
@@ -527,9 +403,7 @@
 
                         <label class="full-width">
                             Motivo da operação
-
-                            <input
-                                type="text"
+                            <input type="text"
                                 id="walletReason"
                                 placeholder="Descreva o motivo">
                         </label>
@@ -538,15 +412,13 @@
 
                     <div class="form-actions">
 
-                        <button
-                            type="button"
+                        <button type="button"
                             class="primary-btn"
                             id="adjustWalletButton">
                             Confirmar ajuste
                         </button>
 
-                        <button
-                            type="button"
+                        <button type="button"
                             class="secondary-btn"
                             id="closeUserDetails">
                             Fechar
@@ -554,18 +426,13 @@
 
                     </div>
 
-                    <div
-                        id="walletMessage"
-                        class="form-message">
-                    </div>
+                    <div id="walletMessage" class="form-message"></div>
 
                 </div>
 
             </section>
 
-            <!-- ==================================
-                 PEDIDOS E COMPRAS
-            =================================== -->
+            <!-- PEDIDOS E COMPRAS -->
 
             <section class="admin-section" id="orders">
 
@@ -579,29 +446,21 @@
                 <div class="panel">
 
                     <div class="panel-heading">
-
                         <div>
                             <h3>Histórico de pedidos</h3>
                             <p>Pedidos registados pelos clientes.</p>
                         </div>
 
-                        <select
-                            id="orderStatusFilter"
-                            class="search-input">
-
+                        <select id="orderStatusFilter" class="search-input">
                             <option value="all">Todos os estados</option>
                             <option value="pending">Pendentes</option>
                             <option value="completed">Concluídos</option>
                             <option value="cancelled">Cancelados</option>
-
                         </select>
-
                     </div>
 
                     <div class="table-wrap">
-
                         <table>
-
                             <thead>
                                 <tr>
                                     <th>Referência</th>
@@ -620,36 +479,28 @@
                                     </td>
                                 </tr>
                             </tbody>
-
                         </table>
-
                     </div>
 
-                    <div
-                        id="ordersMessage"
-                        class="form-message">
-                    </div>
+                    <div id="ordersMessage" class="form-message"></div>
 
                 </div>
 
             </section>
 
-            <!-- ==================================
-                 DEPÓSITOS
-            =================================== -->
+            <!-- DEPÓSITOS -->
 
             <section class="admin-section" id="deposits">
 
                 <div class="section-heading">
-                                <section class="admin-section" id="deposits">
-
-                <div class="section-heading">
                     <div>
                         <h2>Depósitos</h2>
-                        <p>Consultar e gerir os pedidos de depósito.</p>
+                        <p>
+                            Consultar e gerir os pedidos de depósito.
+                        </p>
                     </div>
 
-                    <select id="depositStatusFilter">
+                    <select id="depositStatusFilter" class="search-input">
                         <option value="all">Todos os pedidos</option>
                         <option value="pending">Pendentes</option>
                         <option value="approved">Aprovados</option>
@@ -658,6 +509,7 @@
                 </div>
 
                 <div class="panel">
+
                     <div class="table-responsive">
                         <table>
                             <thead>
@@ -671,6 +523,7 @@
                                     <th>Acções</th>
                                 </tr>
                             </thead>
+
                             <tbody id="adminDeposits">
                                 <tr>
                                     <td colspan="7">A carregar depósitos...</td>
@@ -678,19 +531,24 @@
                             </tbody>
                         </table>
                     </div>
+
                 </div>
 
             </section>
+            
+            <!-- LEVANTAMENTOS -->
 
             <section class="admin-section" id="withdrawals">
 
                 <div class="section-heading">
                     <div>
                         <h2>Levantamentos</h2>
-                        <p>Consultar e analisar os pedidos de levantamento.</p>
+                        <p>
+                            Consultar e analisar os pedidos de levantamento.
+                        </p>
                     </div>
 
-                    <select id="withdrawalStatusFilter">
+                    <select id="withdrawalStatusFilter" class="search-input">
                         <option value="all">Todos os pedidos</option>
                         <option value="pending">Pendentes</option>
                         <option value="approved">Aprovados</option>
@@ -700,6 +558,7 @@
                 </div>
 
                 <div class="panel">
+
                     <div class="table-responsive">
                         <table>
                             <thead>
@@ -713,6 +572,7 @@
                                     <th>Acções</th>
                                 </tr>
                             </thead>
+
                             <tbody id="adminWithdrawals">
                                 <tr>
                                     <td colspan="7">A carregar levantamentos...</td>
@@ -720,20 +580,36 @@
                             </tbody>
                         </table>
                     </div>
+
                 </div>
 
             </section>
+
+            <!-- REVENDAS E COMISSÕES -->
 
             <section class="admin-section" id="commissions">
 
                 <div class="section-heading">
                     <div>
-                        <h2>Comissões</h2>
-                        <p>Consultar os ganhos gerados e pagos pelas revendas.</p>
+                        <h2>Revendas e comissões</h2>
+                        <p>
+                            Acompanhe as revendas, os ganhos gerados
+                            e as comissões pagas aos clientes.
+                        </p>
                     </div>
+
+                    <select id="resaleStatusFilter" class="search-input">
+                        <option value="all">Todos os estados</option>
+                        <option value="pending">Pendentes</option>
+                        <option value="confirmed">Aprovadas</option>
+                        <option value="cancelled">Rejeitadas</option>
+                    </select>
                 </div>
 
+                <!-- INDICADORES FINANCEIROS -->
+
                 <div class="stats-grid">
+
                     <div class="stat-card">
                         <span>Total gerado</span>
                         <strong id="totalCommissions">0,00 AOA</strong>
@@ -748,56 +624,86 @@
                         <span>Total pendente</span>
                         <strong id="pendingCommissions">0,00 AOA</strong>
                     </div>
+
                 </div>
 
+                <!-- HISTÓRICO DE REVENDAS -->
+
                 <div class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Histórico de revendas</h3>
+                            <p>
+                                Consulte os clientes, produtos, ganhos
+                                e estados das operações.
+                            </p>
+                        </div>
+                    </div>
+
                     <div class="table-responsive">
                         <table>
                             <thead>
                                 <tr>
                                     <th>Cliente</th>
                                     <th>Produto</th>
-                                    <th>Valor da comissão</th>
+                                    <th>Modalidade</th>
+                                    <th>Preço do produto</th>
+                                    <th>Comissão / Ganho</th>
                                     <th>Estado</th>
-                                    <th>Data</th>
+                                    <th>Acções</th>
                                 </tr>
                             </thead>
-                            <tbody id="adminCommissions">
+
+                            <tbody id="adminResales">
                                 <tr>
-                                    <td colspan="5">A carregar comissões...</td>
+                                    <td colspan="7">A carregar revendas...</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
+
                 </div>
 
             </section>
+
+            <!-- OFERTAS -->
 
             <section class="admin-section" id="offers">
 
                 <div class="section-heading">
                     <div>
                         <h2>Ofertas</h2>
-                        <p>Gerir as ofertas disponíveis na plataforma.</p>
+                        <p>
+                            Área de gestão das ofertas da plataforma.
+                        </p>
                     </div>
                 </div>
 
                 <div class="panel">
-                    <p>Área de gestão de ofertas.</p>
+                    <p>
+                        A gestão de ofertas será integrada nesta área
+                        sem afectar os produtos e as revendas existentes.
+                    </p>
                 </div>
 
             </section>
+
+            <!-- RELATÓRIOS -->
 
             <section class="admin-section" id="reports">
 
                 <div class="section-heading">
                     <div>
                         <h2>Relatórios</h2>
-                        <p>Consultar os resultados e movimentos da plataforma.</p>
+                        <p>
+                            Consulte os resultados e movimentos da plataforma.
+                        </p>
                     </div>
                 </div>
 
                 <div class="stats-grid">
+
                     <div class="stat-card">
                         <span>Total de utilizadores</span>
                         <strong id="reportUsers">0</strong>
@@ -817,33 +723,43 @@
                         <span>Volume de vendas</span>
                         <strong id="reportSales">0,00 AOA</strong>
                     </div>
+
                 </div>
 
             </section>
+
+            <!-- CONFIGURAÇÕES -->
 
             <section class="admin-section" id="settings">
 
                 <div class="section-heading">
                     <div>
-                        <h2>Definições</h2>
-                        <p>Configurações gerais do painel administrativo.</p>
+                        <h2>Configurações</h2>
+                        <p>
+                            Configurações gerais da administração.
+                        </p>
                     </div>
                 </div>
 
                 <div class="panel">
-                    <p>Configurações administrativas.</p>
+                    <p>
+                        Área de configurações administrativas.
+                    </p>
                 </div>
 
             </section>
 
-        </main>
-    </div>
+        </div>
 
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="./admin-guard.js?v=3"></script>
-    <script src="./admin.js?v=11"></script>
+</div>
+
+<!-- BIBLIOTECAS E SCRIPTS -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin-guard.js?v=3"></script>
+<script src="./admin.js?v=12"></script>
 
 </body>
 </html>
