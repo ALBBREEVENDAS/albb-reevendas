@@ -27,9 +27,7 @@
     --radius:14px;
 }
 
-* {
-    box-sizing:border-box;
-}
+* { box-sizing:border-box; }
 
 body {
     margin:0;
@@ -38,9 +36,7 @@ body {
     font-family:Arial,Helvetica,sans-serif;
 }
 
-button,input,select {
-    font:inherit;
-}
+button,input,select { font:inherit; }
 
 .topbar {
     background:var(--navy);
@@ -53,10 +49,7 @@ button,input,select {
     flex-wrap:wrap;
 }
 
-.topbar h1 {
-    font-size:19px;
-    margin:0;
-}
+.topbar h1 { font-size:19px; margin:0; }
 
 .back {
     color:white;
@@ -72,9 +65,7 @@ button,input,select {
     margin:25px auto 45px;
 }
 
-.intro {
-    margin-bottom:20px;
-}
+.intro { margin-bottom:20px; }
 
 .intro h2 {
     font-size:23px;
@@ -169,8 +160,7 @@ button,input,select {
     flex-wrap:wrap;
 }
 
-.filters input,
-.filters select {
+.filters input,.filters select {
     border:1px solid var(--line);
     border-radius:9px;
     padding:10px 12px;
@@ -180,12 +170,9 @@ button,input,select {
     min-height:40px;
 }
 
-.filters input {
-    min-width:210px;
-}
+.filters input { min-width:210px; }
 
-.filters input:focus,
-.filters select:focus {
+.filters input:focus,.filters select:focus {
     border-color:var(--orange);
 }
 
@@ -199,9 +186,7 @@ button,input,select {
     cursor:pointer;
 }
 
-.refresh:hover {
-    background:var(--orange-dark);
-}
+.refresh:hover { background:var(--orange-dark); }
 
 .table-wrap {
     width:100%;
@@ -231,9 +216,7 @@ th {
     white-space:nowrap;
 }
 
-td strong {
-    color:var(--navy);
-}
+td strong { color:var(--navy); }
 
 .secondary {
     color:var(--muted);
@@ -257,25 +240,10 @@ td strong {
     white-space:nowrap;
 }
 
-.pending {
-    color:#946200;
-    background:#fff4d6;
-}
-
-.paid,.confirmed,.completed {
-    color:#087443;
-    background:#dff6e9;
-}
-
-.processing {
-    color:#2457a7;
-    background:#e4edff;
-}
-
-.cancelled,.refunded,.rejected {
-    color:#a52b2b;
-    background:#ffe6e6;
-}
+.pending { color:#946200; background:#fff4d6; }
+.paid,.confirmed,.completed { color:#087443; background:#dff6e9; }
+.processing { color:#2457a7; background:#e4edff; }
+.cancelled,.refunded,.rejected { color:#a52b2b; background:#ffe6e6; }
 
 .actions {
     display:flex;
@@ -294,17 +262,9 @@ td strong {
     color:white;
 }
 
-.approve {
-    background:var(--success);
-}
-
-.reject {
-    background:var(--danger);
-}
-
-.advance {
-    background:var(--navy-light);
-}
+.approve { background:var(--success); }
+.reject { background:var(--danger); }
+.advance { background:var(--navy-light); }
 
 .action:disabled {
     opacity:.55;
@@ -318,13 +278,8 @@ td strong {
     font-size:14px;
 }
 
-.error {
-    color:var(--danger);
-}
-
-.hidden {
-    display:none!important;
-}
+.error { color:var(--danger); }
+.hidden { display:none!important; }
 
 .notice {
     margin:0 18px 16px;
@@ -343,30 +298,21 @@ td strong {
     line-height:1.5;
 }
 
+#messageBox {
+    margin:0 0 15px;
+    padding:13px 15px;
+    border-radius:9px;
+    font-size:13px;
+    display:none;
+}
+
 @media(max-width:760px) {
-    .stats {
-        grid-template-columns:repeat(2,minmax(0,1fr));
-    }
-
-    .container {
-        width:94%;
-        margin-top:18px;
-    }
-
-    .intro h2 {
-        font-size:20px;
-    }
-
-    .panel-head {
-        align-items:flex-start;
-    }
-
-    .filters {
-        width:100%;
-    }
-
-    .filters input,
-    .filters select {
+    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .container { width:94%; margin-top:18px; }
+    .intro h2 { font-size:20px; }
+    .panel-head { align-items:flex-start; }
+    .filters { width:100%; }
+    .filters input,.filters select {
         width:100%;
         min-width:0;
     }
@@ -396,35 +342,28 @@ td strong {
         <span>Total de compras</span>
         <strong id="statOrders">—</strong>
     </div>
-
     <div class="stat">
         <span>Compras em processamento</span>
         <strong id="statProcessing">—</strong>
     </div>
-
     <div class="stat">
         <span>Total de revendas</span>
         <strong id="statResales">—</strong>
     </div>
-
     <div class="stat">
         <span>Revendas pendentes</span>
         <strong id="statPending">—</strong>
     </div>
 </section>
 
-<nav class="tabs">
-    <button class="tab active" data-tab="orders">
-        Compras
-    </button>
+<div id="messageBox" role="status"></div>
 
-    <button class="tab" data-tab="resales">
-        Revendas
-    </button>
+<nav class="tabs">
+    <button class="tab active" data-tab="orders">Compras</button>
+    <button class="tab" data-tab="resales">Revendas</button>
 </nav>
 
 <section class="panel" id="ordersPanel">
-
     <div class="panel-head">
         <h3>Pedidos de compra</h3>
 
@@ -441,9 +380,7 @@ td strong {
                 <option value="refunded">Reembolsados</option>
             </select>
 
-            <button class="refresh" id="refreshOrders">
-                Actualizar
-            </button>
+            <button class="refresh" id="refreshOrders">Actualizar</button>
         </div>
     </div>
 
@@ -461,12 +398,9 @@ td strong {
                     <th>Acções</th>
                 </tr>
             </thead>
-
             <tbody id="ordersBody">
                 <tr>
-                    <td colspan="8" class="loading">
-                        A carregar compras...
-                    </td>
+                    <td colspan="8" class="loading">A carregar compras...</td>
                 </tr>
             </tbody>
         </table>
@@ -474,7 +408,6 @@ td strong {
 </section>
 
 <section class="panel hidden" id="resalesPanel">
-
     <div class="panel-head">
         <h3>Pedidos de revenda</h3>
 
@@ -489,9 +422,7 @@ td strong {
                 <option value="cancelled">Canceladas</option>
             </select>
 
-            <button class="refresh" id="refreshResales">
-                Actualizar
-            </button>
+            <button class="refresh" id="refreshResales">Actualizar</button>
         </div>
     </div>
 
@@ -510,18 +441,16 @@ td strong {
                     <th>Produto</th>
                     <th>Modalidade</th>
                     <th>Valor reservado</th>
+                    <th>Taxa</th>
                     <th>Comissão / ganho</th>
                     <th>Data</th>
                     <th>Estado</th>
                     <th>Acções</th>
                 </tr>
             </thead>
-
             <tbody id="resalesBody">
                 <tr>
-                    <td colspan="9" class="loading">
-                        A carregar revendas...
-                    </td>
+                    <td colspan="10" class="loading">A carregar revendas...</td>
                 </tr>
             </tbody>
         </table>
@@ -553,6 +482,23 @@ td strong {
     let resales = [];
     let profiles = [];
     let products = [];
+
+    function showMessage(message, type = "info") {
+        const box = $("messageBox");
+
+        const colors = {
+            success:["#e1f6e9","#087443"],
+            error:["#ffe6e6","#a52b2b"],
+            info:["#e8efff","#2457a7"]
+        };
+
+        const selected = colors[type] || colors.info;
+
+        box.style.background = selected[0];
+        box.style.color = selected[1];
+        box.textContent = message;
+        box.style.display = "block";
+    }
 
     const money = value => {
         return Number(value || 0).toLocaleString("pt-PT", {
@@ -644,7 +590,7 @@ td strong {
         `;
 
         $("resalesBody").innerHTML = `
-            <tr><td colspan="9" class="loading">
+            <tr><td colspan="10" class="loading">
                 A carregar revendas...
             </td></tr>
         `;
@@ -781,34 +727,25 @@ td strong {
                         <strong>#${escapeHTML(
                             order.id.slice(0,8).toUpperCase()
                         )}</strong>
-                        <div class="secondary">
-                            ${escapeHTML(order.id)}
-                        </div>
+                        <div class="secondary">${escapeHTML(order.id)}</div>
                     </td>
-
                     <td>${customerDetails(profile)}</td>
-
                     <td>${itemHTML}</td>
-
                     <td class="money">${money(order.total)}</td>
-
                     <td>${escapeHTML(order.payment_method || "—")}</td>
-
                     <td>${dateFormat(order.created_at)}</td>
-
                     <td>${statusBadge(order.status)}</td>
-
-                    <td>
-                        <div class="actions">${actionHTML}</div>
-                    </td>
+                    <td><div class="actions">${actionHTML}</div></td>
                 </tr>
             `;
         }).join("");
-    }    function modeName(mode) {
+    }
+
+    function modeName(mode) {
         const names = {
-            catalog: "Catálogo",
-            link: "Link personalizado",
-            exclusive: "Link exclusivo"
+            catalog:"Catálogo",
+            link:"Link personalizado",
+            exclusive:"Link exclusivo"
         };
 
         return names[mode] || mode || "—";
@@ -838,7 +775,7 @@ td strong {
         if (!filtered.length) {
             $("resalesBody").innerHTML = `
                 <tr>
-                    <td colspan="9" class="empty">
+                    <td colspan="10" class="empty">
                         Nenhuma revenda encontrada.
                     </td>
                 </tr>
@@ -873,7 +810,7 @@ td strong {
                 <tr>
                     <td>
                         <strong>#${escapeHTML(
-                            resale.id.slice(0, 8).toUpperCase()
+                            resale.id.slice(0,8).toUpperCase()
                         )}</strong>
                         <div class="secondary">
                             ${escapeHTML(resale.id)}
@@ -936,18 +873,23 @@ td strong {
             const { error } = await db.rpc(
                 "admin_update_order_status",
                 {
-                    p_order_id: orderId,
-                    p_status: newStatus
+                    p_order_id:orderId,
+                    p_status:newStatus
                 }
             );
 
             if (error) throw error;
 
-            showMessage("Estado da compra actualizado com sucesso.", "success");
             await loadData();
+
+            showMessage(
+                "Estado da compra actualizado com sucesso.",
+                "success"
+            );
 
         } catch (error) {
             console.error(error);
+
             showMessage(
                 error.message || "Não foi possível actualizar a compra.",
                 "error"
@@ -970,13 +912,15 @@ td strong {
             const { error } = await db.rpc(
                 "admin_review_resale",
                 {
-                    p_resale_id: resaleId,
-                    p_decision: decision,
-                    p_idempotency_key: idempotencyKey
+                    p_resale_id:resaleId,
+                    p_decision:decision,
+                    p_idempotency_key:idempotencyKey
                 }
             );
 
             if (error) throw error;
+
+            await loadData();
 
             showMessage(
                 decision === "approve"
@@ -985,10 +929,9 @@ td strong {
                 "success"
             );
 
-            await loadData();
-
         } catch (error) {
             console.error(error);
+
             showMessage(
                 error.message || "Não foi possível analisar a revenda.",
                 "error"
@@ -996,22 +939,55 @@ td strong {
         }
     }
 
+    // Alternar entre Compras e Revendas
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+            document.querySelectorAll(".tab").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            tab.classList.add("active");
+
+            const selected = tab.dataset.tab;
+
+            $("ordersPanel").classList.toggle(
+                "hidden",
+                selected !== "orders"
+            );
+
+            $("resalesPanel").classList.toggle(
+                "hidden",
+                selected !== "resales"
+            );
+        });
+    });
+
+    // Pesquisa e filtros
     $("orderFilter").addEventListener("change", renderOrders);
     $("orderSearch").addEventListener("input", renderOrders);
 
     $("resaleFilter").addEventListener("change", renderResales);
     $("resaleSearch").addEventListener("input", renderResales);
 
-    $("reloadBtn").addEventListener("click", async () => {
+    // Actualizar dados
+    async function refreshData() {
         try {
             await loadData();
             showMessage("Dados actualizados.", "success");
         } catch (error) {
             console.error(error);
-            showMessage("Erro ao actualizar os dados.", "error");
-        }
-    });
 
+            showMessage(
+                error.message || "Erro ao actualizar os dados.",
+                "error"
+            );
+        }
+    }
+
+    $("refreshOrders").addEventListener("click", refreshData);
+    $("refreshResales").addEventListener("click", refreshData);
+
+    // Acções dos pedidos
     document.addEventListener("click", event => {
         const orderButton = event.target.closest("[data-order-action]");
 
@@ -1033,10 +1009,12 @@ td strong {
         }
     });
 
+    // Carregamento inicial
     try {
         await loadData();
     } catch (error) {
         console.error(error);
+
         showMessage(
             error.message || "Erro ao carregar os pedidos.",
             "error"
