@@ -14,13 +14,13 @@
       --dark:#101827;
       --dark2:#192438;
       --blue:#2463eb;
-      --blue-light:#eaf0ff;
       --yellow:#f5b51b;
       --text:#202b3c;
       --muted:#7b8798;
       --border:#e5e9f0;
       --green:#159b65;
       --red:#d94343;
+      --shadow:0 5px 20px rgba(16,24,39,.05);
     }
 
     * { box-sizing:border-box; }
@@ -69,15 +69,18 @@
 
     .container {
       width:90%;
-      max-width:1200px;
+      max-width:1250px;
       margin:28px auto;
     }
 
     .top-actions {
       margin-bottom:22px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
     }
 
-    .back {
+    .back, .refresh {
       display:inline-block;
       background:white;
       color:var(--text);
@@ -86,6 +89,18 @@
       border:1px solid var(--border);
       border-radius:9px;
       font-size:14px;
+      cursor:pointer;
+    }
+
+    .refresh {
+      background:var(--blue);
+      color:white;
+      border-color:var(--blue);
+    }
+
+    .refresh:disabled {
+      opacity:.6;
+      cursor:not-allowed;
     }
 
     h1 {
@@ -110,6 +125,37 @@
       margin:22px 0;
     }
 
+    .message {
+      display:none;
+      padding:13px 15px;
+      border-radius:9px;
+      margin:18px 0;
+      font-size:13px;
+      line-height:1.5;
+      overflow-wrap:anywhere;
+    }
+
+    .message.success {
+      display:block;
+      background:#e5f7ef;
+      color:#137449;
+      border:1px solid #b8e8d1;
+    }
+
+    .message.error {
+      display:block;
+      background:#ffebeb;
+      color:#a52727;
+      border:1px solid #f2c3c3;
+    }
+
+    .message.info {
+      display:block;
+      background:#eaf0ff;
+      color:#234b9b;
+      border:1px solid #cbd8ff;
+    }
+
     .stats {
       display:grid;
       grid-template-columns:repeat(4,1fr);
@@ -122,6 +168,7 @@
       padding:19px;
       border:1px solid var(--border);
       border-radius:12px;
+      box-shadow:var(--shadow);
     }
 
     .stat-card span {
@@ -140,6 +187,7 @@
       border:1px solid var(--border);
       border-radius:13px;
       padding:20px;
+      box-shadow:var(--shadow);
     }
 
     .panel h2 {
@@ -177,7 +225,7 @@
     table {
       width:100%;
       border-collapse:collapse;
-      min-width:850px;
+      min-width:1100px;
     }
 
     th, td {
@@ -185,12 +233,19 @@
       padding:14px 12px;
       border-bottom:1px solid var(--border);
       font-size:13px;
+      vertical-align:middle;
     }
 
     th {
       color:var(--muted);
       background:#f8f9fc;
       font-weight:bold;
+      white-space:nowrap;
+    }
+
+    td {
+      line-height:1.5;
+      overflow-wrap:anywhere;
     }
 
     .status {
@@ -217,6 +272,48 @@
       color:var(--red);
     }
 
+    .proof-link {
+      color:var(--blue);
+      font-weight:bold;
+      text-decoration:none;
+      white-space:nowrap;
+    }
+
+    .proof-link:hover {
+      text-decoration:underline;
+    }
+
+    .actions {
+      display:flex;
+      gap:7px;
+      flex-wrap:wrap;
+      min-width:150px;
+    }
+
+    .btn {
+      border:0;
+      border-radius:7px;
+      padding:8px 10px;
+      font-size:12px;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .btn-approve {
+      background:#e5f7ef;
+      color:#137449;
+    }
+
+    .btn-reject {
+      background:#ffebeb;
+      color:#b52c2c;
+    }
+
+    .btn:disabled {
+      opacity:.5;
+      cursor:not-allowed;
+    }
+
     .empty {
       text-align:center;
       padding:30px 12px;
@@ -231,7 +328,7 @@
       padding:25px 10px;
     }
 
-    @media(max-width:800px) {
+    @media(max-width:850px) {
       .stats { grid-template-columns:1fr 1fr; }
     }
 
@@ -261,23 +358,27 @@
   <main class="container">
 
     <div class="top-actions">
-      <a class="back" href="./admin-painel.html">← Voltar ao painel</a>
+      <a class="back" href="./admin.html">← Voltar ao painel</a>
+      <button class="refresh" id="refreshButton" type="button">
+        Actualizar
+      </button>
     </div>
 
     <div>
       <h1>Gestão de depósitos</h1>
       <p class="subtitle">
-        Acompanha os pagamentos e os comprovativos enviados pelos clientes.
+        Consulta os pedidos, verifica os comprovativos e gere os pagamentos dos clientes.
       </p>
     </div>
 
     <div class="notice">
       <strong>SEGURANÇA FINANCEIRA:</strong>
-      Esta página ainda não está ligada aos depósitos reais.
-      Nenhum saldo será creditado automaticamente nesta versão.
-      A aprovação dependerá da confirmação efectiva do pagamento
-      e de uma operação segura no servidor.
+      Antes de aprovar um depósito, confirma que o pagamento foi realmente recebido.
+      A aprovação credita o valor na carteira do cliente. A rejeição não credita saldo.
+      Os comprovativos são apresentados através de acesso temporário e privado.
     </div>
+
+    <div id="pageMessage" class="message"></div>
 
     <section class="stats">
 
@@ -312,7 +413,7 @@
         <input
           type="search"
           id="searchDeposits"
-          placeholder="Pesquisar cliente ou referência..."
+          placeholder="Pesquisar cliente, contacto ou referência..."
         >
 
         <select id="filterStatus">
@@ -330,19 +431,21 @@
           <thead>
             <tr>
               <th>CLIENTE</th>
+              <th>CONTACTO</th>
               <th>VALOR</th>
               <th>MÉTODO</th>
               <th>REFERÊNCIA</th>
               <th>COMPROVATIVO</th>
               <th>ESTADO</th>
               <th>DATA</th>
+              <th>OPERAÇÕES</th>
             </tr>
           </thead>
 
           <tbody id="depositsTable">
             <tr>
-              <td colspan="7" class="empty">
-                Aguardando integração com o Supabase.
+              <td colspan="9" class="empty">
+                A preparar ligação ao Supabase...
               </td>
             </tr>
           </tbody>
@@ -360,133 +463,438 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./admin-guard.js?v=1"></script>
 
-  <script>
-    "use strict";
+  
+<script>
+"use strict";
 
-    // Preparado para receber os depósitos reais do Supabase.
-    // Não utilizar dados fictícios para operações financeiras.
+document.addEventListener("DOMContentLoaded", async function () {
+    const $ = id => document.getElementById(id);
 
-    const deposits = [];
+    const table = $("depositsTable");
+    const searchInput = $("searchDeposits");
+    const filterStatus = $("filterStatus");
+    const refreshButton = $("refreshButton");
+    const message = $("pageMessage");
 
-    const searchInput =
-      document.getElementById("searchDeposits");
+    let db = null;
+    let deposits = [];
+    let busy = false;
 
-    const filterStatus =
-      document.getElementById("filterStatus");
+    function showMessage(text, type = "info") {
+        message.className = "message " + type;
+        message.textContent = text;
+        message.style.display = "block";
+    }
 
-    const depositsTable =
-      document.getElementById("depositsTable");
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char]));
+    }
+
+    function money(value) {
+        return Number(value || 0).toLocaleString("pt-PT", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " AOA";
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return date.toLocaleString("pt-PT");
+    }
+
+    function statusLabel(status) {
+        const labels = {
+            pending: "Pendente",
+            approved: "Aprovado",
+            rejected: "Rejeitado"
+        };
+
+        return labels[status] || status || "Desconhecido";
+    }
+
+    function methodLabel(method) {
+        const labels = {
+            unitel_money: "Unitel Money"
+        };
+
+        return labels[method] || method || "—";
+    }
 
     function updateStatistics() {
+        $("totalDeposits").textContent = deposits.length;
 
-      document.getElementById("totalDeposits").textContent =
-        deposits.length;
+        $("pendingDeposits").textContent =
+            deposits.filter(x => x.status === "pending").length;
 
-      document.getElementById("pendingDeposits").textContent =
-        deposits.filter(item => item.status === "pending").length;
+        $("approvedDeposits").textContent =
+            deposits.filter(x => x.status === "approved").length;
 
-      document.getElementById("approvedDeposits").textContent =
-        deposits.filter(item => item.status === "approved").length;
-
-      document.getElementById("rejectedDeposits").textContent =
-        deposits.filter(item => item.status === "rejected").length;
+        $("rejectedDeposits").textContent =
+            deposits.filter(x => x.status === "rejected").length;
     }
 
     function renderDeposits() {
+        const term = searchInput.value.trim().toLowerCase();
+        const selectedStatus = filterStatus.value;
 
-      const search =
-        searchInput.value.toLowerCase().trim();
+        const filtered = deposits.filter(item => {
+            const profile = item.profile || {};
 
-      const selectedStatus = filterStatus.value;
+            const searchable = [
+                profile.full_name,
+                profile.email,
+                profile.phone,
+                item.payment_method,
+                item.payment_entity,
+                item.payment_reference,
+                item.id
+            ].join(" ").toLowerCase();
 
-      const filteredDeposits = deposits.filter(item => {
+            const matchesSearch =
+                !term || searchable.includes(term);
 
-        const matchesSearch =
-          String(item.customer || "").toLowerCase().includes(search) ||
-          String(item.reference || "").toLowerCase().includes(search);
+            const matchesStatus =
+                selectedStatus === "all" ||
+                item.status === selectedStatus;
 
-        const matchesStatus =
-          selectedStatus === "all" ||
-          item.status === selectedStatus;
-
-        return matchesSearch && matchesStatus;
-      });
-
-      depositsTable.innerHTML = "";
-
-      if (filteredDeposits.length === 0) {
-
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = 7;
-        cell.className = "empty";
-
-        cell.textContent = deposits.length === 0
-          ? "Ainda não existem depósitos ligados à plataforma."
-          : "Nenhum depósito encontrado.";
-
-        row.appendChild(cell);
-        depositsTable.appendChild(row);
-
-        return;
-      }
-
-      filteredDeposits.forEach(item => {
-
-        const row = document.createElement("tr");
-
-        const values = [
-          item.customer || "—",
-          Number(item.amount || 0).toLocaleString("pt-AO") + " Kz",
-          item.method || "—",
-          item.reference || "—"
-        ];
-
-        values.forEach(value => {
-          const cell = document.createElement("td");
-          cell.textContent = value;
-          row.appendChild(cell);
+            return matchesSearch && matchesStatus;
         });
 
-        const proofCell = document.createElement("td");
-        proofCell.textContent = item.proof ? "Disponível" : "Não enviado";
-        row.appendChild(proofCell);
-
-        const statusCell = document.createElement("td");
-        const status = document.createElement("span");
-
-        status.className = "status";
-
-        if (item.status === "approved") {
-          status.classList.add("approved");
-          status.textContent = "Aprovado";
-        } else if (item.status === "rejected") {
-          status.classList.add("rejected");
-          status.textContent = "Rejeitado";
-        } else {
-          status.classList.add("pending");
-          status.textContent = "Pendente";
+        if (!filtered.length) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty">
+                        ${deposits.length
+                            ? "Nenhum depósito corresponde à pesquisa."
+                            : "Ainda não existem pedidos de depósito."}
+                    </td>
+                </tr>`;
+            return;
         }
 
-        statusCell.appendChild(status);
-        row.appendChild(statusCell);
+        table.innerHTML = filtered.map(item => {
+            const profile = item.profile || {};
 
-        const dateCell = document.createElement("td");
-        dateCell.textContent = item.date || "—";
-        row.appendChild(dateCell);
+            const customer = escapeHTML(
+                profile.full_name || "Utilizador"
+            );
 
-        depositsTable.appendChild(row);
-      });
+            const contact = [
+                profile.email,
+                profile.phone
+            ].filter(Boolean).map(escapeHTML).join("<br>") || "—";
+
+            const proof = item.proof_path
+                ? `<a href="#" class="proof-link"
+                     data-proof="${escapeHTML(item.id)}">
+                     Ver comprovativo
+                   </a>`
+                : "Não enviado";
+
+            let actions = "—";
+
+            if (item.status === "pending") {
+                actions = `
+                    <div class="actions">
+                        <button class="btn btn-approve"
+                            data-action="approve"
+                            data-id="${escapeHTML(item.id)}">
+                            Aprovar
+                        </button>
+
+                        <button class="btn btn-reject"
+                            data-action="reject"
+                            data-id="${escapeHTML(item.id)}">
+                            Rejeitar
+                        </button>
+                    </div>`;
+            }
+
+            return `
+                <tr>
+                    <td>${customer}</td>
+                    <td>${contact}</td>
+                    <td>${money(item.amount)}</td>
+                    <td>${escapeHTML(methodLabel(item.payment_method))}</td>
+                    <td>
+                        ${escapeHTML(item.payment_entity || "—")}
+                        <br>
+                        ${escapeHTML(item.payment_reference || "—")}
+                    </td>
+                    <td>${proof}</td>
+                    <td>
+                        <span class="status ${escapeHTML(item.status)}">
+                            ${escapeHTML(statusLabel(item.status))}
+                        </span>
+                    </td>
+                    <td>${escapeHTML(formatDate(item.created_at))}</td>
+                    <td>${actions}</td>
+                </tr>`;
+        }).join("");
     }
+
+    async function loadDeposits() {
+        refreshButton.disabled = true;
+        refreshButton.textContent = "A carregar...";
+
+        try {
+            const { data, error } = await db
+                .from("deposit_requests")
+                .select(`
+                    id,
+                    user_id,
+                    amount,
+                    payment_method,
+                    payment_entity,
+                    payment_reference,
+                    proof_path,
+                    status,
+                    admin_note,
+                    reviewed_by,
+                    reviewed_at,
+                    created_at
+                `)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            const requests = data || [];
+
+            const userIds = [
+                ...new Set(
+                    requests.map(item => item.user_id).filter(Boolean)
+                )
+            ];
+
+            let profiles = [];
+
+            if (userIds.length) {
+                const { data: profileData, error: profileError } = await db
+                    .from("profiles")
+                    .select("id, full_name, email, phone")
+                    .in("id", userIds);
+
+                if (profileError) throw profileError;
+
+                profiles = profileData || [];
+            }
+
+            const profileMap = new Map(
+                profiles.map(profile => [profile.id, profile])
+            );
+
+            deposits = requests.map(item => ({
+                ...item,
+                profile: profileMap.get(item.user_id) || {}
+            }));
+
+            updateStatistics();
+            renderDeposits();
+
+            showMessage(
+                "Pedidos de depósito actualizados com sucesso.",
+                "success"
+            );
+
+        } catch (error) {
+            console.error("Erro ao carregar depósitos:", error);
+
+            showMessage(
+                "Erro ao carregar depósitos: " + error.message,
+                "error"
+            );
+        } finally {
+            refreshButton.disabled = false;
+            refreshButton.textContent = "Actualizar";
+        }
+    }
+
+    async function openProof(requestId) {
+        const item = deposits.find(x => x.id === requestId);
+
+        if (!item || !item.proof_path) {
+            showMessage(
+                "Este pedido não possui comprovativo disponível.",
+                "error"
+            );
+            return;
+        }
+
+        try {
+            showMessage("A preparar acesso ao comprovativo...", "info");
+
+            const { data, error } = await db.storage
+                .from("albb-deposit-proofs")
+                .createSignedUrl(item.proof_path, 300);
+
+            if (error) throw error;
+
+            if (!data || !data.signedUrl) {
+                throw new Error("Não foi possível gerar o link seguro.");
+            }
+
+            const opened = window.open(
+                data.signedUrl,
+                "_blank",
+                "noopener,noreferrer"
+            );
+
+            if (!opened) {
+                showMessage(
+                    "O navegador bloqueou a abertura. Permite janelas para este site e tenta novamente.",
+                    "error"
+                );
+                return;
+            }
+
+            showMessage(
+                "Comprovativo aberto. O link temporário expira em 5 minutos.",
+                "success"
+            );
+
+        } catch (error) {
+            console.error("Erro ao abrir comprovativo:", error);
+
+            showMessage(
+                "Não foi possível abrir o comprovativo: " + error.message,
+                "error"
+            );
+        }
+    }
+
+    async function reviewDeposit(requestId, action) {
+        if (busy) return;
+
+        const item = deposits.find(x => x.id === requestId);
+
+        if (!item || item.status !== "pending") return;
+
+        let confirmation = "";
+        let adminNote = "";
+
+        if (action === "approve") {
+            confirmation =
+                "Confirmas que recebeste efectivamente este pagamento e desejas aprovar o depósito de " +
+                money(item.amount) +
+                "? O saldo do cliente será creditado.";
+        } else if (action === "reject") {
+            confirmation =
+                "Desejas rejeitar este pedido de depósito? O saldo do cliente não será creditado.";
+        } else {
+            return;
+        }
+
+        if (!window.confirm(confirmation)) return;
+
+        if (action === "reject") {
+            const note = window.prompt(
+                "Indica o motivo da rejeição (opcional):"
+            );
+
+            if (note === null) return;
+
+            adminNote = note.trim();
+        }
+
+        busy = true;
+        showMessage("A processar o pedido...", "info");
+
+        try {
+            const { data, error } = await db.rpc(
+                "admin_review_deposit",
+                {
+                    p_request_id: requestId,
+                    p_action: action,
+                    p_admin_note: adminNote || null
+                }
+            );
+
+            if (error) throw error;
+
+            if (data === false) {
+                throw new Error(
+                    "A operação não foi confirmada pela base de dados."
+                );
+            }
+
+            showMessage(
+                action === "approve"
+                    ? "Depósito aprovado e saldo do cliente actualizado."
+                    : "Depósito rejeitado. Nenhum saldo foi creditado.",
+                "success"
+            );
+
+            await loadDeposits();
+
+        } catch (error) {
+            console.error("Erro ao processar depósito:", error);
+
+            showMessage(
+                "Não foi possível concluir a operação: " + error.message,
+                "error"
+            );
+        } finally {
+            busy = false;
+        }
+    }
+
+    table.addEventListener("click", function(event) {
+        const proofLink = event.target.closest("a[data-proof]");
+
+        if (proofLink) {
+            event.preventDefault();
+
+            if (busy) return;
+
+            openProof(proofLink.dataset.proof);
+            return;
+        }
+
+        const button = event.target.closest("button[data-action]");
+
+        if (!button || busy) return;
+
+        reviewDeposit(
+            button.dataset.id,
+            button.dataset.action
+        );
+    });
 
     searchInput.addEventListener("input", renderDeposits);
     filterStatus.addEventListener("change", renderDeposits);
+    refreshButton.addEventListener("click", loadDeposits);
 
-    updateStatistics();
-    renderDeposits();
+    try {
+        await window.albbAdminReady;
 
-  </script>
+        db = window.albbSupabase;
 
+        if (!db) {
+            throw new Error("Acesso administrativo não autorizado.");
+        }
+
+        await loadDeposits();
+
+    } catch (error) {
+        console.error("Erro ao iniciar depósitos:", error);
+
+        showMessage(
+            "Erro ao iniciar a página: " + error.message,
+            "error"
+        );
+    }
+});
+</script>
 </body>
 </html>
