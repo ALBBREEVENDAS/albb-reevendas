@@ -991,18 +991,21 @@
 <!-- GESTÃO ADMINISTRATIVA -->
 
 <script src="./admin.js?v=11"></script>
-    <script>
-document.querySelectorAll(".menu-item[data-section]").forEach(function(botao) {
     botao.addEventListener("click", function() {
-        alert(
-            "Clique detectado: " +
-            botao.dataset.section +
-            "\nSecção encontrada: " +
-            !!document.getElementById(botao.dataset.section)
-        );
+    const target = botao.dataset.section;
+    const section = document.getElementById(target);
+
+    document.querySelectorAll(".admin-section").forEach(function(item) {
+        item.classList.remove("active");
     });
+
+    document.querySelectorAll(".menu-item").forEach(function(item) {
+        item.classList.remove("active");
+    });
+
+    section.classList.add("active");
+    botao.classList.add("active");
 });
-    </script>
 
 </body>
 </html>
