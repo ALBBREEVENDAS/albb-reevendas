@@ -2,466 +2,1048 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>Pedidos | ALBB REEVENDAS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compras e Revendas | ALBB REEVENDAS</title>
 
-  <style>
-    :root {
-      --bg:#f3f5f9;
-      --white:#fff;
-      --dark:#101827;
-      --dark2:#192438;
-      --blue:#2463eb;
-      --blue-light:#eaf0ff;
-      --yellow:#f5b51b;
-      --text:#202b3c;
-      --muted:#7b8798;
-      --border:#e5e9f0;
-      --green:#159b65;
-      --red:#d94343;
-    }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin-guard.js?v=3"></script>
 
-    * { box-sizing:border-box; }
+<style>
+:root {
+    --orange:#f36b21;
+    --orange-dark:#df5814;
+    --navy:#172b4d;
+    --navy-light:#234b76;
+    --ink:#202b3c;
+    --muted:#718096;
+    --line:#e5eaf0;
+    --bg:#f4f6fa;
+    --white:#fff;
+    --success:#168653;
+    --danger:#d93636;
+    --warning:#d99a16;
+    --shadow:0 8px 25px rgba(23,43,77,.08);
+    --radius:14px;
+}
 
-    body {
-      margin:0;
-      font-family:Arial,sans-serif;
-      background:var(--bg);
-      color:var(--text);
-    }
+* {
+    box-sizing:border-box;
+}
 
-    body.admin-page { visibility:hidden; }
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:Arial,Helvetica,sans-serif;
+}
 
-    .header {
-      background:var(--dark);
-      color:white;
-      padding:16px 5%;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      flex-wrap:wrap;
-    }
+button,input,select {
+    font:inherit;
+}
 
-    .brand {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      font-weight:bold;
-    }
+.topbar {
+    background:var(--navy);
+    color:white;
+    padding:17px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+}
 
-    .brand-icon {
-      background:var(--yellow);
-      color:var(--dark);
-      padding:10px;
-      border-radius:9px;
-    }
+.topbar h1 {
+    font-size:19px;
+    margin:0;
+}
 
-    .admin-tag {
-      background:var(--dark2);
-      padding:8px 12px;
-      border-radius:20px;
-      font-size:12px;
+.back {
+    color:white;
+    text-decoration:none;
+    font-size:13px;
+    border:1px solid rgba(255,255,255,.3);
+    padding:9px 13px;
+    border-radius:9px;
+}
+
+.container {
+    width:min(1250px,94%);
+    margin:25px auto 45px;
+}
+
+.intro {
+    margin-bottom:20px;
+}
+
+.intro h2 {
+    font-size:23px;
+    margin:0 0 7px;
+    color:var(--navy);
+}
+
+.intro p {
+    color:var(--muted);
+    font-size:14px;
+    margin:0;
+    line-height:1.5;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:13px;
+    margin-bottom:22px;
+}
+
+.stat {
+    background:white;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:17px;
+    box-shadow:var(--shadow);
+}
+
+.stat span {
+    display:block;
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:9px;
+}
+
+.stat strong {
+    font-size:23px;
+    color:var(--navy);
+}
+
+.tabs {
+    display:flex;
+    gap:8px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+.tab {
+    border:1px solid var(--line);
+    background:white;
+    color:var(--navy);
+    padding:11px 17px;
+    border-radius:9px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.tab.active {
+    background:var(--navy);
+    color:white;
+    border-color:var(--navy);
+}
+
+.panel {
+    background:white;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+}
+
+.panel-head {
+    padding:18px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.panel-head h3 {
+    margin:0;
+    color:var(--navy);
+    font-size:17px;
+}
+
+.filters {
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+}
+
+.filters input,
+.filters select {
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:10px 12px;
+    background:white;
+    color:var(--ink);
+    outline:none;
+    min-height:40px;
+}
+
+.filters input {
+    min-width:210px;
+}
+
+.filters input:focus,
+.filters select:focus {
+    border-color:var(--orange);
+}
+
+.refresh {
+    border:none;
+    background:var(--orange);
+    color:white;
+    padding:10px 14px;
+    border-radius:9px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.refresh:hover {
+    background:var(--orange-dark);
+}
+
+.table-wrap {
+    width:100%;
+    overflow-x:auto;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:950px;
+}
+
+th,td {
+    padding:14px 13px;
+    text-align:left;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+    font-size:13px;
+}
+
+th {
+    background:#f8f9fc;
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.35px;
+    white-space:nowrap;
+}
+
+td strong {
+    color:var(--navy);
+}
+
+.secondary {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:5px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.money {
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.badge {
+    display:inline-block;
+    padding:6px 9px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.pending {
+    color:#946200;
+    background:#fff4d6;
+}
+
+.paid,.confirmed,.completed {
+    color:#087443;
+    background:#dff6e9;
+}
+
+.processing {
+    color:#2457a7;
+    background:#e4edff;
+}
+
+.cancelled,.refunded,.rejected {
+    color:#a52b2b;
+    background:#ffe6e6;
+}
+
+.actions {
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    min-width:150px;
+}
+
+.action {
+    border:none;
+    border-radius:7px;
+    padding:8px 10px;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+    color:white;
+}
+
+.approve {
+    background:var(--success);
+}
+
+.reject {
+    background:var(--danger);
+}
+
+.advance {
+    background:var(--navy-light);
+}
+
+.action:disabled {
+    opacity:.55;
+    cursor:wait;
+}
+
+.empty,.loading,.error {
+    padding:35px 15px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+}
+
+.error {
+    color:var(--danger);
+}
+
+.hidden {
+    display:none!important;
+}
+
+.notice {
+    margin:0 18px 16px;
+    padding:12px 14px;
+    border-radius:9px;
+    background:#fff7e6;
+    color:#805600;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.footer-note {
+    margin-top:15px;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.5;
+}
+
+@media(max-width:760px) {
+    .stats {
+        grid-template-columns:repeat(2,minmax(0,1fr));
     }
 
     .container {
-      width:90%;
-      max-width:1200px;
-      margin:28px auto;
+        width:94%;
+        margin-top:18px;
     }
 
-    .top-actions {
-      margin-bottom:22px;
+    .intro h2 {
+        font-size:20px;
     }
 
-    .back {
-      display:inline-block;
-      background:white;
-      color:var(--text);
-      text-decoration:none;
-      padding:11px 15px;
-      border:1px solid var(--border);
-      border-radius:9px;
-      font-size:14px;
-    }
-
-    h1 {
-      font-size:25px;
-      margin:0 0 7px;
-    }
-
-    .subtitle {
-      color:var(--muted);
-      font-size:14px;
-      margin:0;
-    }
-
-    .notice {
-      background:#fff8e5;
-      border:1px solid #f4dda0;
-      color:#76530b;
-      padding:14px;
-      border-radius:10px;
-      font-size:13px;
-      line-height:1.6;
-      margin:22px 0;
-    }
-
-    .stats {
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:15px;
-      margin-bottom:22px;
-    }
-
-    .stat-card {
-      background:white;
-      padding:19px;
-      border:1px solid var(--border);
-      border-radius:12px;
-    }
-
-    .stat-card span {
-      display:block;
-      color:var(--muted);
-      font-size:13px;
-      margin-bottom:9px;
-    }
-
-    .stat-card strong {
-      font-size:25px;
-    }
-
-    .panel {
-      background:white;
-      border:1px solid var(--border);
-      border-radius:13px;
-      padding:20px;
-    }
-
-    .panel h2 {
-      margin:0 0 17px;
-      font-size:18px;
+    .panel-head {
+        align-items:flex-start;
     }
 
     .filters {
-      display:grid;
-      grid-template-columns:1fr 190px;
-      gap:12px;
-      margin-bottom:18px;
+        width:100%;
     }
 
-    input, select {
-      width:100%;
-      padding:13px;
-      border:1px solid var(--border);
-      border-radius:9px;
-      background:white;
-      color:var(--text);
-      font-size:14px;
-      outline:none;
+    .filters input,
+    .filters select {
+        width:100%;
+        min-width:0;
     }
-
-    input:focus, select:focus {
-      border-color:var(--blue);
-    }
-
-    .table-wrap {
-      width:100%;
-      overflow-x:auto;
-    }
-
-    table {
-      width:100%;
-      border-collapse:collapse;
-      min-width:850px;
-    }
-
-    th, td {
-      text-align:left;
-      padding:14px 12px;
-      border-bottom:1px solid var(--border);
-      font-size:13px;
-    }
-
-    th {
-      color:var(--muted);
-      background:#f8f9fc;
-      font-weight:bold;
-    }
-
-    .status {
-      display:inline-block;
-      padding:6px 10px;
-      border-radius:20px;
-      font-size:11px;
-      font-weight:bold;
-      white-space:nowrap;
-    }
-
-    .pending {
-      background:#fff4d8;
-      color:#946500;
-    }
-
-    .paid {
-      background:#e5f7ef;
-      color:var(--green);
-    }
-
-    .cancelled {
-      background:#ffebeb;
-      color:var(--red);
-    }
-
-    .empty {
-      text-align:center;
-      padding:30px 12px;
-      color:var(--muted);
-      font-size:14px;
-    }
-
-    .footer {
-      text-align:center;
-      color:var(--muted);
-      font-size:12px;
-      padding:25px 10px;
-    }
-
-    @media(max-width:700px) {
-      .container { width:92%; }
-      .stats { grid-template-columns:1fr 1fr; }
-      .filters { grid-template-columns:1fr; }
-      h1 { font-size:22px; }
-      .panel { padding:14px; }
-    }
-
-    @media(max-width:380px) {
-      .stats { grid-template-columns:1fr; }
-    }
-  </style>
+}
+</style>
 </head>
 
-<body class="admin-page">
+<body>
 
-  <header class="header">
-    <div class="brand">
-      <div class="brand-icon">A</div>
-      <span>ALBB REEVENDAS</span>
+<header class="topbar">
+    <h1>ALBB REEVENDAS · Gestão de pedidos</h1>
+    <a class="back" href="./admin.html">← Voltar ao painel</a>
+</header>
+
+<main class="container">
+
+<section class="intro">
+    <h2>Compras e revendas</h2>
+    <p>
+        Consulte as compras efectuadas pelos clientes e faça a análise
+        dos pedidos de revenda.
+    </p>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <span>Total de compras</span>
+        <strong id="statOrders">—</strong>
     </div>
-    <span class="admin-tag">ADMINISTRADOR</span>
-  </header>
 
-  <main class="container">
-
-    <div class="top-actions">
-      <a class="back" href="./admin-painel.html">← Voltar ao painel</a>
+    <div class="stat">
+        <span>Compras em processamento</span>
+        <strong id="statProcessing">—</strong>
     </div>
 
-    <div>
-      <h1>Compras e vendas</h1>
-      <p class="subtitle">
-        Acompanha os pedidos e as operações comerciais da plataforma.
-      </p>
+    <div class="stat">
+        <span>Total de revendas</span>
+        <strong id="statResales">—</strong>
+    </div>
+
+    <div class="stat">
+        <span>Revendas pendentes</span>
+        <strong id="statPending">—</strong>
+    </div>
+</section>
+
+<nav class="tabs">
+    <button class="tab active" data-tab="orders">
+        Compras
+    </button>
+
+    <button class="tab" data-tab="resales">
+        Revendas
+    </button>
+</nav>
+
+<section class="panel" id="ordersPanel">
+
+    <div class="panel-head">
+        <h3>Pedidos de compra</h3>
+
+        <div class="filters">
+            <input id="orderSearch" type="search"
+                placeholder="Pesquisar cliente ou produto...">
+
+            <select id="orderFilter">
+                <option value="all">Todos os estados</option>
+                <option value="paid">Pagos</option>
+                <option value="processing">Em processamento</option>
+                <option value="completed">Concluídos</option>
+                <option value="cancelled">Cancelados</option>
+                <option value="refunded">Reembolsados</option>
+            </select>
+
+            <button class="refresh" id="refreshOrders">
+                Actualizar
+            </button>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Produtos</th>
+                    <th>Valor total</th>
+                    <th>Pagamento</th>
+                    <th>Data</th>
+                    <th>Estado</th>
+                    <th>Acções</th>
+                </tr>
+            </thead>
+
+            <tbody id="ordersBody">
+                <tr>
+                    <td colspan="8" class="loading">
+                        A carregar compras...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel hidden" id="resalesPanel">
+
+    <div class="panel-head">
+        <h3>Pedidos de revenda</h3>
+
+        <div class="filters">
+            <input id="resaleSearch" type="search"
+                placeholder="Pesquisar cliente ou produto...">
+
+            <select id="resaleFilter">
+                <option value="all">Todos os estados</option>
+                <option value="pending">Pendentes</option>
+                <option value="confirmed">Confirmadas</option>
+                <option value="cancelled">Canceladas</option>
+            </select>
+
+            <button class="refresh" id="refreshResales">
+                Actualizar
+            </button>
+        </div>
     </div>
 
     <div class="notice">
-      <strong>INTEGRAÇÃO PENDENTE:</strong>
-      Os pedidos ainda não estão ligados à base de dados.
-      A consulta e a gestão de pedidos reais serão implementadas
-      após a configuração das tabelas e das regras de segurança do Supabase.
+        A aprovação ou rejeição de uma revenda é processada pelo
+        sistema financeiro do Supabase. Não altere manualmente
+        saldos, reservas ou comissões.
     </div>
 
-    <section class="stats">
-
-      <div class="stat-card">
-        <span>Total de pedidos</span>
-        <strong id="totalOrders">0</strong>
-      </div>
-
-      <div class="stat-card">
-        <span>Pedidos pendentes</span>
-        <strong id="pendingOrders">0</strong>
-      </div>
-
-      <div class="stat-card">
-        <span>Pedidos concluídos</span>
-        <strong id="completedOrders">0</strong>
-      </div>
-
-    </section>
-
-    <section class="panel">
-
-      <h2>Lista de pedidos</h2>
-
-      <div class="filters">
-
-        <input
-          type="search"
-          id="searchOrders"
-          placeholder="Pesquisar número do pedido ou cliente..."
-        >
-
-        <select id="filterStatus">
-          <option value="all">Todos os estados</option>
-          <option value="pending">Pendentes</option>
-          <option value="paid">Pagos / concluídos</option>
-          <option value="cancelled">Cancelados</option>
-        </select>
-
-      </div>
-
-      <div class="table-wrap">
-
+    <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>N.º PEDIDO</th>
-              <th>CLIENTE</th>
-              <th>PRODUTO</th>
-              <th>VALOR</th>
-              <th>PAGAMENTO</th>
-              <th>DATA</th>
-            </tr>
-          </thead>
+            <thead>
+                <tr>
+                    <th>Revenda</th>
+                    <th>Cliente</th>
+                    <th>Produto</th>
+                    <th>Modalidade</th>
+                    <th>Valor reservado</th>
+                    <th>Comissão / ganho</th>
+                    <th>Data</th>
+                    <th>Estado</th>
+                    <th>Acções</th>
+                </tr>
+            </thead>
 
-          <tbody id="ordersTable">
-            <tr>
-              <td colspan="6" class="empty">
-                Aguardando integração com o Supabase.
-              </td>
-            </tr>
-          </tbody>
+            <tbody id="resalesBody">
+                <tr>
+                    <td colspan="9" class="loading">
+                        A carregar revendas...
+                    </td>
+                </tr>
+            </tbody>
         </table>
-
-      </div>
-    </section>
-
-    <div class="footer">
-      ALBB REEVENDAS — Painel de gestão administrativa
     </div>
+</section>
 
-  </main>
+<p class="footer-note">
+    Os dados apresentados são consultados directamente no Supabase.
+    As operações administrativas são executadas através das funções
+    seguras da plataforma.
+</p>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./admin-guard.js?v=1"></script>
+</main>
 
-  <script>
+<script>
+(async function () {
     "use strict";
 
-    // Preparado para receber pedidos reais do Supabase.
-    // Nenhum pedido fictício é apresentado.
+    const db = await window.albbAdminReady.then(
+        () => window.albbSupabase
+    );
 
-    const orders = [];
+    if (!db) return;
 
-    const searchInput = document.getElementById("searchOrders");
-    const filterStatus = document.getElementById("filterStatus");
-    const ordersTable = document.getElementById("ordersTable");
+    const $ = id => document.getElementById(id);
 
-    function updateStatistics() {
+    let orders = [];
+    let orderItems = [];
+    let resales = [];
+    let profiles = [];
+    let products = [];
 
-      document.getElementById("totalOrders").textContent =
-        orders.length;
+    const money = value => {
+        return Number(value || 0).toLocaleString("pt-PT", {
+            minimumFractionDigits:2,
+            maximumFractionDigits:2
+        }) + " AOA";
+    };
 
-      document.getElementById("pendingOrders").textContent =
-        orders.filter(order => order.status === "pending").length;
+    const dateFormat = value => {
+        if (!value) return "—";
 
-      document.getElementById("completedOrders").textContent =
-        orders.filter(order => order.status === "paid").length;
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return date.toLocaleString("pt-PT", {
+            day:"2-digit",
+            month:"2-digit",
+            year:"numeric",
+            hour:"2-digit",
+            minute:"2-digit"
+        });
+    };
+
+    const escapeHTML = value => {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#039;"
+        })[char]);
+    };
+
+    const statusNames = {
+        pending:"Pendente",
+        paid:"Pago",
+        processing:"Em processamento",
+        completed:"Concluído",
+        cancelled:"Cancelado",
+        refunded:"Reembolsado",
+        confirmed:"Confirmada"
+    };
+
+    const statusBadge = status => {
+        const label = statusNames[status] || status || "Desconhecido";
+
+        return `
+            <span class="badge ${escapeHTML(status)}">
+                ${escapeHTML(label)}
+            </span>
+        `;
+    };
+
+    const profileById = id =>
+        profiles.find(profile => profile.id === id) || {};
+
+    const productById = id =>
+        products.find(product => product.id === id) || {};
+
+    const customerName = profile =>
+        profile.full_name || profile.name || "Cliente sem nome";
+
+    const customerDetails = profile => `
+        <strong>${escapeHTML(customerName(profile))}</strong>
+        <div class="secondary">
+            ${escapeHTML(profile.email || "Sem e-mail")}<br>
+            ${escapeHTML(profile.phone || "Sem telefone")}
+        </div>
+    `;
+
+    function updateStats() {
+        $("statOrders").textContent = orders.length;
+
+        $("statProcessing").textContent =
+            orders.filter(order => order.status === "processing").length;
+
+        $("statResales").textContent = resales.length;
+
+        $("statPending").textContent =
+            resales.filter(resale => resale.status === "pending").length;
+    }
+
+    async function loadData() {
+        $("ordersBody").innerHTML = `
+            <tr><td colspan="8" class="loading">
+                A carregar compras...
+            </td></tr>
+        `;
+
+        $("resalesBody").innerHTML = `
+            <tr><td colspan="9" class="loading">
+                A carregar revendas...
+            </td></tr>
+        `;
+
+        const results = await Promise.all([
+            db.from("orders").select("*")
+                .order("created_at",{ascending:false}).limit(500),
+
+            db.from("order_items").select("*").limit(2000),
+
+            db.from("resales").select("*")
+                .order("created_at",{ascending:false}).limit(500),
+
+            db.from("profiles").select("*").limit(2000),
+
+            db.from("products").select("*").limit(2000)
+        ]);
+
+        const names = [
+            "Compras",
+            "Itens das compras",
+            "Revendas",
+            "Perfis",
+            "Produtos"
+        ];
+
+        for (let i=0;i<results.length;i++) {
+            if (results[i].error) {
+                console.error("Erro ao carregar "+names[i],results[i].error);
+
+                throw new Error(
+                    "Não foi possível carregar "+names[i]+": "+
+                    results[i].error.message
+                );
+            }
+        }
+
+        orders = results[0].data || [];
+        orderItems = results[1].data || [];
+        resales = results[2].data || [];
+        profiles = results[3].data || [];
+        products = results[4].data || [];
+
+        updateStats();
+        renderOrders();
+        renderResales();
+    }
+
+    function itemsForOrder(orderId) {
+        return orderItems.filter(item => item.order_id === orderId);
     }
 
     function renderOrders() {
+        const filter = $("orderFilter").value;
+        const search = $("orderSearch").value.trim().toLowerCase();
 
-      const search = searchInput.value.toLowerCase().trim();
-      const selectedStatus = filterStatus.value;
+        const filtered = orders.filter(order => {
+            if (filter !== "all" && order.status !== filter) {
+                return false;
+            }
 
-      const filteredOrders = orders.filter(order => {
+            const profile = profileById(order.buyer_id);
+            const items = itemsForOrder(order.id);
 
-        const matchesSearch =
-          String(order.id || "").toLowerCase().includes(search) ||
-          String(order.customer || "").toLowerCase().includes(search);
+            const itemNames = items.map(item =>
+                item.product_name ||
+                productById(item.product_id).name || ""
+            ).join(" ");
 
-        const matchesStatus =
-          selectedStatus === "all" ||
-          order.status === selectedStatus;
+            const text = [
+                order.id,
+                customerName(profile),
+                profile.email,
+                profile.phone,
+                itemNames
+            ].join(" ").toLowerCase();
 
-        return matchesSearch && matchesStatus;
-      });
-
-      ordersTable.innerHTML = "";
-
-      if (filteredOrders.length === 0) {
-
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = 6;
-        cell.className = "empty";
-
-        cell.textContent = orders.length === 0
-          ? "Ainda não existem pedidos ligados à plataforma."
-          : "Nenhum pedido encontrado.";
-
-        row.appendChild(cell);
-        ordersTable.appendChild(row);
-
-        return;
-      }
-
-      filteredOrders.forEach(order => {
-
-        const row = document.createElement("tr");
-
-        const values = [
-          order.id || "—",
-          order.customer || "—",
-          order.product || "—",
-          Number(order.amount || 0).toLocaleString("pt-AO") + " Kz"
-        ];
-
-        values.forEach(value => {
-          const cell = document.createElement("td");
-          cell.textContent = value;
-          row.appendChild(cell);
+            return !search || text.includes(search);
         });
 
-        const statusCell = document.createElement("td");
-        const status = document.createElement("span");
-
-        status.className = "status";
-
-        if (order.status === "paid") {
-          status.classList.add("paid");
-          status.textContent = "Pago / concluído";
-        } else if (order.status === "cancelled") {
-          status.classList.add("cancelled");
-          status.textContent = "Cancelado";
-        } else {
-          status.classList.add("pending");
-          status.textContent = "Pendente";
+        if (!filtered.length) {
+            $("ordersBody").innerHTML = `
+                <tr><td colspan="8" class="empty">
+                    Nenhuma compra encontrada.
+                </td></tr>
+            `;
+            return;
         }
 
-        statusCell.appendChild(status);
-        row.appendChild(statusCell);
+        $("ordersBody").innerHTML = filtered.map(order => {
+            const profile = profileById(order.buyer_id);
+            const items = itemsForOrder(order.id);
 
-        const dateCell = document.createElement("td");
-        dateCell.textContent = order.date || "—";
-        row.appendChild(dateCell);
+            const itemHTML = items.length
+                ? items.map(item => `
+                    <div>
+                        <strong>${escapeHTML(
+                            item.product_name ||
+                            productById(item.product_id).name ||
+                            "Produto"
+                        )}</strong>
+                        <div class="secondary">
+                            Quantidade: ${Number(item.quantity || 1)}
+                        </div>
+                    </div>
+                `).join("<hr style='border:0;border-top:1px solid #eee'>")
+                : "Sem detalhes dos produtos";
 
-        ordersTable.appendChild(row);
-      });
+            let actionHTML = `
+                <span class="secondary">Sem acções disponíveis</span>
+            `;
+
+            if (order.status === "paid") {
+                actionHTML = `
+                    <button class="action advance"
+                        data-order-action="processing"
+                        data-id="${escapeHTML(order.id)}">
+                        Processar
+                    </button>
+                `;
+            } else if (order.status === "processing") {
+                actionHTML = `
+                    <button class="action approve"
+                        data-order-action="completed"
+                        data-id="${escapeHTML(order.id)}">
+                        Concluir
+                    </button>
+                `;
+            }
+
+            return `
+                <tr>
+                    <td>
+                        <strong>#${escapeHTML(
+                            order.id.slice(0,8).toUpperCase()
+                        )}</strong>
+                        <div class="secondary">
+                            ${escapeHTML(order.id)}
+                        </div>
+                    </td>
+
+                    <td>${customerDetails(profile)}</td>
+
+                    <td>${itemHTML}</td>
+
+                    <td class="money">${money(order.total)}</td>
+
+                    <td>${escapeHTML(order.payment_method || "—")}</td>
+
+                    <td>${dateFormat(order.created_at)}</td>
+
+                    <td>${statusBadge(order.status)}</td>
+
+                    <td>
+                        <div class="actions">${actionHTML}</div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }    function modeName(mode) {
+        const names = {
+            catalog: "Catálogo",
+            link: "Link personalizado",
+            exclusive: "Link exclusivo"
+        };
+
+        return names[mode] || mode || "—";
     }
 
-    searchInput.addEventListener("input", renderOrders);
-    filterStatus.addEventListener("change", renderOrders);
+    function renderResales() {
+        const filter = $("resaleFilter").value;
+        const search = $("resaleSearch").value.trim().toLowerCase();
 
-    updateStatistics();
-    renderOrders();
+        const filtered = resales.filter(resale => {
+            if (filter !== "all" && resale.status !== filter) {
+                return false;
+            }
 
-  </script>
+            const text = [
+                resale.id,
+                resale.full_name,
+                resale.email,
+                resale.phone,
+                resale.product_name,
+                modeName(resale.mode)
+            ].join(" ").toLowerCase();
 
+            return !search || text.includes(search);
+        });
+
+        if (!filtered.length) {
+            $("resalesBody").innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty">
+                        Nenhuma revenda encontrada.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        $("resalesBody").innerHTML = filtered.map(resale => {
+            let actionHTML = `
+                <span class="secondary">Sem acções disponíveis</span>
+            `;
+
+            if (resale.status === "pending") {
+                actionHTML = `
+                    <div class="actions">
+                        <button class="action approve"
+                            data-resale-action="approve"
+                            data-id="${escapeHTML(resale.id)}">
+                            Aprovar
+                        </button>
+
+                        <button class="action reject"
+                            data-resale-action="reject"
+                            data-id="${escapeHTML(resale.id)}">
+                            Rejeitar
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <tr>
+                    <td>
+                        <strong>#${escapeHTML(
+                            resale.id.slice(0, 8).toUpperCase()
+                        )}</strong>
+                        <div class="secondary">
+                            ${escapeHTML(resale.id)}
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong>${escapeHTML(
+                            resale.full_name || "Sem nome"
+                        )}</strong>
+                        <div class="secondary">
+                            ${escapeHTML(resale.email || "—")}
+                        </div>
+                        <div class="secondary">
+                            ${escapeHTML(resale.phone || "—")}
+                        </div>
+                    </td>
+
+                    <td>${escapeHTML(
+                        resale.product_name || "Produto"
+                    )}</td>
+
+                    <td>${escapeHTML(modeName(resale.mode))}</td>
+
+                    <td class="money">
+                        ${money(resale.product_price)}
+                    </td>
+
+                    <td>
+                        ${Number(resale.commission_rate || 0)
+                            .toLocaleString("pt-PT")}%
+                    </td>
+
+                    <td class="money">
+                        ${money(resale.commission_amount)}
+                    </td>
+
+                    <td>${dateFormat(resale.created_at)}</td>
+
+                    <td>${statusBadge(resale.status)}</td>
+
+                    <td>
+                        <div class="actions">${actionHTML}</div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+        const confirmation = newStatus === "processing"
+            ? "Deseja iniciar o processamento desta compra?"
+            : "Deseja marcar esta compra como concluída?";
+
+        if (!confirm(confirmation)) return;
+
+        try {
+            showMessage("A actualizar compra...", "info");
+
+            const { error } = await db.rpc(
+                "admin_update_order_status",
+                {
+                    p_order_id: orderId,
+                    p_status: newStatus
+                }
+            );
+
+            if (error) throw error;
+
+            showMessage("Estado da compra actualizado com sucesso.", "success");
+            await loadData();
+
+        } catch (error) {
+            console.error(error);
+            showMessage(
+                error.message || "Não foi possível actualizar a compra.",
+                "error"
+            );
+        }
+    }
+
+    async function reviewResale(resaleId, decision) {
+        const message = decision === "approve"
+            ? "Tem a certeza de que pretende aprovar esta revenda?"
+            : "Tem a certeza de que pretende rejeitar esta revenda?";
+
+        if (!confirm(message)) return;
+
+        try {
+            showMessage("A processar decisão da revenda...", "info");
+
+            const idempotencyKey = crypto.randomUUID();
+
+            const { error } = await db.rpc(
+                "admin_review_resale",
+                {
+                    p_resale_id: resaleId,
+                    p_decision: decision,
+                    p_idempotency_key: idempotencyKey
+                }
+            );
+
+            if (error) throw error;
+
+            showMessage(
+                decision === "approve"
+                    ? "Revenda aprovada com sucesso."
+                    : "Revenda rejeitada com sucesso.",
+                "success"
+            );
+
+            await loadData();
+
+        } catch (error) {
+            console.error(error);
+            showMessage(
+                error.message || "Não foi possível analisar a revenda.",
+                "error"
+            );
+        }
+    }
+
+    $("orderFilter").addEventListener("change", renderOrders);
+    $("orderSearch").addEventListener("input", renderOrders);
+
+    $("resaleFilter").addEventListener("change", renderResales);
+    $("resaleSearch").addEventListener("input", renderResales);
+
+    $("reloadBtn").addEventListener("click", async () => {
+        try {
+            await loadData();
+            showMessage("Dados actualizados.", "success");
+        } catch (error) {
+            console.error(error);
+            showMessage("Erro ao actualizar os dados.", "error");
+        }
+    });
+
+    document.addEventListener("click", event => {
+        const orderButton = event.target.closest("[data-order-action]");
+
+        if (orderButton) {
+            updateOrderStatus(
+                orderButton.dataset.id,
+                orderButton.dataset.orderAction
+            );
+            return;
+        }
+
+        const resaleButton = event.target.closest("[data-resale-action]");
+
+        if (resaleButton) {
+            reviewResale(
+                resaleButton.dataset.id,
+                resaleButton.dataset.resaleAction
+            );
+        }
+    });
+
+    try {
+        await loadData();
+    } catch (error) {
+        console.error(error);
+        showMessage(
+            error.message || "Erro ao carregar os pedidos.",
+            "error"
+        );
+    }
+
+})();
+</script>
 </body>
 </html>
