@@ -991,9 +991,19 @@
 <!-- GESTÃO ADMINISTRATIVA -->
 
 <script src="./admin.js?v=11"></script>
-    botao.addEventListener("click", function() {
-    const target = botao.dataset.section;
-    const section = document.getElementById(target);
+    <script>
+document.addEventListener("click", function(event) {
+    const botao = event.target.closest(".menu-item[data-section]");
+
+    if (!botao) return;
+
+    const id = botao.dataset.section;
+    const secao = document.getElementById(id);
+
+    if (!secao) {
+        alert("Secção não encontrada: " + id);
+        return;
+    }
 
     document.querySelectorAll(".admin-section").forEach(function(item) {
         item.classList.remove("active");
@@ -1003,9 +1013,11 @@
         item.classList.remove("active");
     });
 
-    section.classList.add("active");
+    secao.classList.add("active");
     botao.classList.add("active");
-});
 
+    alert("Navegação executada: " + id);
+}, true);
+    </script>
 </body>
 </html>
