@@ -2,508 +2,831 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>Comissões | ALBB REEVENDAS</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comissões | ALBB REEVENDAS</title>
 
-  <style>
-    :root {
-      --bg:#f3f5f9;
-      --white:#fff;
-      --dark:#101827;
-      --dark2:#192438;
-      --blue:#2463eb;
-      --blue-light:#eaf0ff;
-      --yellow:#f5b51b;
-      --text:#202b3c;
-      --muted:#7b8798;
-      --border:#e5e9f0;
-      --green:#159b65;
-      --red:#d94343;
-    }
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./admin-guard.js?v=1"></script>
 
-    * { box-sizing:border-box; }
+    <style>
+        :root {
+            --orange: #f36b21;
+            --orange-dark: #df5814;
+            --navy: #172b4d;
+            --navy-light: #234b76;
+            --ink: #202b3c;
+            --muted: #718096;
+            --line: #e5eaf0;
+            --bg: #f4f6fa;
+            --white: #ffffff;
+            --success: #168653;
+            --danger: #d93636;
+            --warning: #d99a16;
+            --shadow: 0 8px 25px rgba(23,43,77,.08);
+            --radius: 14px;
+        }
 
-    body {
-      margin:0;
-      font-family:Arial,sans-serif;
-      background:var(--bg);
-      color:var(--text);
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    body.admin-page { visibility:hidden; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Arial, sans-serif;
+            visibility: hidden;
+        }
 
-    .header {
-      background:var(--dark);
-      color:white;
-      padding:16px 5%;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      flex-wrap:wrap;
-    }
+        .topbar {
+            background: var(--navy);
+            color: white;
+            padding: 17px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
 
-    .brand {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      font-weight:bold;
-    }
+        .topbar h1 {
+            margin: 0;
+            font-size: 20px;
+        }
 
-    .brand-icon {
-      background:var(--yellow);
-      color:var(--dark);
-      padding:10px;
-      border-radius:9px;
-      font-weight:bold;
-    }
+        .back-link {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,.12);
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+        }
 
-    .admin-tag {
-      background:var(--dark2);
-      padding:8px 12px;
-      border-radius:20px;
-      font-size:12px;
-    }
+        .container {
+            width: min(1200px, 100%);
+            margin: auto;
+            padding: 20px;
+        }
 
-    .container {
-      width:90%;
-      max-width:1200px;
-      margin:28px auto;
-    }
+        .page-heading {
+            margin-bottom: 20px;
+        }
 
-    .top-actions {
-      margin-bottom:22px;
-    }
+        .page-heading h2 {
+            margin: 0 0 7px;
+            font-size: 22px;
+        }
 
-    .back {
-      display:inline-block;
-      background:white;
-      color:var(--text);
-      text-decoration:none;
-      padding:11px 15px;
-      border:1px solid var(--border);
-      border-radius:9px;
-      font-size:14px;
-    }
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0;
+            line-height: 1.5;
+        }
 
-    h1 {
-      font-size:25px;
-      margin:0 0 7px;
-    }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
 
-    .subtitle {
-      color:var(--muted);
-      font-size:14px;
-      margin:0;
-    }
+        .stat-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 17px;
+            box-shadow: var(--shadow);
+        }
 
-    .notice {
-      background:#fff8e5;
-      border:1px solid #f4dda0;
-      color:#76530b;
-      padding:14px;
-      border-radius:10px;
-      font-size:13px;
-      line-height:1.6;
-      margin:22px 0;
-    }
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
 
-    .stats {
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      gap:15px;
-      margin-bottom:22px;
-    }
+        .stat-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--navy);
+            overflow-wrap: anywhere;
+        }
 
-    .stat-card {
-      background:white;
-      padding:19px;
-      border:1px solid var(--border);
-      border-radius:12px;
-    }
+        .stat-detail {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
 
-    .stat-card span {
-      display:block;
-      color:var(--muted);
-      font-size:13px;
-      margin-bottom:9px;
-    }
+        .toolbar {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
 
-    .stat-card strong {
-      font-size:23px;
-    }
+        .toolbar input,
+        .toolbar select {
+            min-height: 43px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 0 12px;
+            font-size: 13px;
+            background: white;
+            color: var(--ink);
+            outline: none;
+        }
 
-    .panel {
-      background:white;
-      border:1px solid var(--border);
-      border-radius:13px;
-      padding:20px;
-      margin-bottom:20px;
-    }
+        .toolbar input {
+            flex: 1;
+            min-width: 190px;
+        }
 
-    .panel h2 {
-      margin:0 0 17px;
-      font-size:18px;
-    }
+        .toolbar select {
+            min-width: 165px;
+        }
 
-    .filters {
-      display:grid;
-      grid-template-columns:1fr 200px;
-      gap:12px;
-      margin-bottom:18px;
-    }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 15px;
+            font-weight: 700;
+            font-size: 13px;
+        }
 
-    input, select {
-      width:100%;
-      padding:13px;
-      border:1px solid var(--border);
-      border-radius:9px;
-      background:white;
-      color:var(--text);
-      font-size:14px;
-      outline:none;
-    }
+        .btn-refresh {
+            background: var(--orange);
+            color: white;
+        }
 
-    input:focus, select:focus {
-      border-color:var(--blue);
-    }
+        .btn-refresh:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
 
-    .table-wrap {
-      width:100%;
-      overflow-x:auto;
-    }
+        .table-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
 
-    table {
-      width:100%;
-      border-collapse:collapse;
-      min-width:900px;
-    }
+        .table-heading {
+            padding: 17px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-    th, td {
-      text-align:left;
-      padding:14px 12px;
-      border-bottom:1px solid var(--border);
-      font-size:13px;
-    }
+        .table-heading h3 {
+            margin: 0;
+            font-size: 16px;
+        }
 
-    th {
-      color:var(--muted);
-      background:#f8f9fc;
-      font-weight:bold;
-    }
+        .result-count {
+            color: var(--muted);
+            font-size: 12px;
+        }
 
-    .status {
-      display:inline-block;
-      padding:6px 10px;
-      border-radius:20px;
-      font-size:11px;
-      font-weight:bold;
-      white-space:nowrap;
-    }
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
 
-    .pending {
-      background:#fff4d8;
-      color:#946500;
-    }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
 
-    .confirmed {
-      background:#e5f7ef;
-      color:var(--green);
-    }
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+            font-size: 12px;
+            vertical-align: middle;
+        }
 
-    .cancelled {
-      background:#ffebeb;
-      color:var(--red);
-    }
+        th {
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
 
-    .empty {
-      text-align:center;
-      padding:30px 12px;
-      color:var(--muted);
-      font-size:14px;
-    }
+        td {
+            color: var(--ink);
+        }
 
-    .footer {
-      text-align:center;
-      color:var(--muted);
-      font-size:12px;
-      padding:25px 10px;
-    }
+        .main-text {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+        }
 
-    @media(max-width:850px) {
-      .stats { grid-template-columns:1fr 1fr; }
-    }
+        .sub-text {
+            color: var(--muted);
+            font-size: 11px;
+            display: block;
+        }
 
-    @media(max-width:700px) {
-      .container { width:92%; }
-      .filters { grid-template-columns:1fr; }
-      h1 { font-size:22px; }
-      .panel { padding:14px; }
-    }
+        .money {
+            font-weight: 800;
+            white-space: nowrap;
+        }
 
-    @media(max-width:380px) {
-      .stats { grid-template-columns:1fr; }
-    }
-  </style>
+        .status {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-paid {
+            color: var(--success);
+            background: #e8f7ef;
+        }
+
+        .status-pending {
+            color: #986600;
+            background: #fff5d9;
+        }
+
+        .status-cancelled {
+            color: var(--danger);
+            background: #fdecec;
+        }
+
+        .status-confirmed {
+            color: var(--success);
+            background: #e8f7ef;
+        }
+
+        .status-unknown {
+            color: var(--muted);
+            background: #edf0f4;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .message {
+            display: none;
+            padding: 13px;
+            margin-bottom: 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            display: block;
+            color: #9b2525;
+            background: #fdecec;
+        }
+
+        .message.info {
+            display: block;
+            color: var(--navy);
+            background: #eaf1fa;
+        }
+
+        .footer-note {
+            color: var(--muted);
+            font-size: 11px;
+            text-align: center;
+            padding: 20px 5px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 850px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 13px;
+            }
+
+            .stats {
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-value {
+                font-size: 18px;
+            }
+
+            .page-heading h2 {
+                font-size: 19px;
+            }
+
+            .topbar {
+                padding: 14px;
+            }
+        }
+    </style>
 </head>
 
-<body class="admin-page">
+<body>
 
-  <header class="header">
-    <div class="brand">
-      <div class="brand-icon">A</div>
-      <span>ALBB REEVENDAS</span>
-    </div>
-    <span class="admin-tag">ADMINISTRADOR</span>
-  </header>
+<header class="topbar">
+    <h1>ALBB REEVENDAS</h1>
+    <a class="back-link" href="./admin.html">← Voltar ao painel</a>
+</header>
 
-  <main class="container">
+<main class="container">
 
-    <div class="top-actions">
-      <a class="back" href="./admin-painel.html">← Voltar ao painel</a>
-    </div>
+    <section class="page-heading">
+        <h2>Gestão de comissões</h2>
+        <p>
+            Consulte as comissões registadas, os valores pagos
+            e o histórico das operações de revenda.
+        </p>
+    </section>
 
-    <div>
-      <h1>Gestão de comissões</h1>
-      <p class="subtitle">
-        Consulta e acompanha as comissões geradas pelas operações da plataforma.
-      </p>
-    </div>
-
-    <div class="notice">
-      <strong>INTEGRAÇÃO PENDENTE:</strong>
-      Os valores apresentados serão calculados a partir das operações
-      reais da plataforma depois da integração com o Supabase.
-      A percentagem de comissão deverá ser definida nas configurações
-      e aplicada através de operações seguras no servidor.
-    </div>
+    <div id="pageMessage" class="message"></div>
 
     <section class="stats">
 
-      <div class="stat-card">
-        <span>Total de comissões</span>
-        <strong id="totalCommissions">0 Kz</strong>
-      </div>
+        <div class="stat-card">
+            <div class="stat-label">Total de comissões pagas</div>
+            <div class="stat-value" id="totalCommissions">0,00 AOA</div>
+            <div class="stat-detail">Valor financeiro registado</div>
+        </div>
 
-      <div class="stat-card">
-        <span>Comissões pendentes</span>
-        <strong id="pendingCommissions">0 Kz</strong>
-      </div>
+        <div class="stat-card">
+            <div class="stat-label">Comissões pagas</div>
+            <div class="stat-value" id="paidCommissions">0</div>
+            <div class="stat-detail">Registos com estado paid</div>
+        </div>
 
-      <div class="stat-card">
-        <span>Comissões confirmadas</span>
-        <strong id="confirmedCommissions">0 Kz</strong>
-      </div>
+        <div class="stat-card">
+            <div class="stat-label">Revendas pendentes</div>
+            <div class="stat-value" id="pendingCommissions">0</div>
+            <div class="stat-detail">Aguardam análise administrativa</div>
+        </div>
 
-      <div class="stat-card">
-        <span>Operações registadas</span>
-        <strong id="totalOperations">0</strong>
-      </div>
+        <div class="stat-card">
+            <div class="stat-label">Revendas canceladas</div>
+            <div class="stat-value" id="cancelledCommissions">0</div>
+            <div class="stat-detail">Operações rejeitadas ou canceladas</div>
+        </div>
 
     </section>
 
-    <section class="panel">
-
-      <h2>Histórico de comissões</h2>
-
-      <div class="filters">
+    <section class="toolbar">
 
         <input
-          type="search"
-          id="searchCommissions"
-          placeholder="Pesquisar utilizador ou referência..."
+            type="search"
+            id="searchCommissions"
+            placeholder="Pesquisar cliente, produto ou referência..."
         >
 
         <select id="filterStatus">
-          <option value="all">Todos os estados</option>
-          <option value="pending">Pendentes</option>
-          <option value="confirmed">Confirmadas</option>
-          <option value="cancelled">Canceladas</option>
+            <option value="all">Todos os estados</option>
+            <option value="paid">Comissão paga</option>
+            <option value="pending">Revenda pendente</option>
+            <option value="confirmed">Revenda confirmada</option>
+            <option value="cancelled">Revenda cancelada</option>
         </select>
 
-      </div>
+        <button class="btn-refresh" id="refreshButton">
+            Actualizar dados
+        </button>
 
-      <div class="table-wrap">
-
-        <table>
-          <thead>
-            <tr>
-              <th>UTILIZADOR</th>
-              <th>REFERÊNCIA</th>
-              <th>VALOR DA OPERAÇÃO</th>
-              <th>TAXA</th>
-              <th>COMISSÃO</th>
-              <th>ESTADO</th>
-              <th>DATA</th>
-            </tr>
-          </thead>
-
-          <tbody id="commissionsTable">
-            <tr>
-              <td colspan="7" class="empty">
-                Aguardando integração com o Supabase.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-      </div>
     </section>
 
-    <div class="footer">
-      ALBB REEVENDAS — Painel de gestão administrativa
+    <section class="table-card">
+
+        <div class="table-heading">
+            <h3>Histórico de comissões e revendas</h3>
+            <span class="result-count" id="resultCount">
+                0 registos
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Produto</th>
+                        <th>Referência</th>
+                        <th>Preço da operação</th>
+                        <th>Taxa</th>
+                        <th>Comissão</th>
+                        <th>Estado</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+
+                <tbody id="commissionsTable">
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            A preparar consulta...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <div class="footer-note">
+        ALBB REEVENDAS — Gestão administrativa de comissões.<br>
+        Os pagamentos e liquidações são processados pelas funções
+        financeiras já existentes.
     </div>
 
-  </main>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./admin-guard.js?v=1"></script>
+    const tableBody = document.getElementById("commissionsTable");
+    const searchInput = document.getElementById("searchCommissions");
+    const filterStatus = document.getElementById("filterStatus");
+    const refreshButton = document.getElementById("refreshButton");
+    const pageMessage = document.getElementById("pageMessage");
 
-  <script>
-    "use strict";
-
-    // Preparado para receber comissões reais do Supabase.
-    // Não utilizar dados fictícios para cálculos financeiros.
-
-    const commissions = [];
-
-    const searchInput =
-      document.getElementById("searchCommissions");
-
-    const filterStatus =
-      document.getElementById("filterStatus");
-
-    const commissionsTable =
-      document.getElementById("commissionsTable");
+    let db = null;
+    let allRows = [];
 
     function formatMoney(value) {
-      return Number(value || 0).toLocaleString("pt-AO") + " Kz";
+        return Number(value || 0).toLocaleString("pt-PT", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " AOA";
     }
 
-    function updateStatistics() {
+    function formatDate(value) {
+        if (!value) return "—";
 
-      const total = commissions.reduce(
-        (sum, item) => sum + Number(item.commission || 0), 0
-      );
+        const date = new Date(value);
 
-      const pending = commissions
-        .filter(item => item.status === "pending")
-        .reduce((sum, item) => sum + Number(item.commission || 0), 0);
+        if (Number.isNaN(date.getTime())) return "—";
 
-      const confirmed = commissions
-        .filter(item => item.status === "confirmed")
-        .reduce((sum, item) => sum + Number(item.commission || 0), 0);
-
-      document.getElementById("totalCommissions").textContent =
-        formatMoney(total);
-
-      document.getElementById("pendingCommissions").textContent =
-        formatMoney(pending);
-
-      document.getElementById("confirmedCommissions").textContent =
-        formatMoney(confirmed);
-
-      document.getElementById("totalOperations").textContent =
-        commissions.length;
+        return date.toLocaleString("pt-PT", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
     }
 
-    function renderCommissions() {
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
 
-      const search =
-        searchInput.value.toLowerCase().trim();
+    function showMessage(message, type) {
+        pageMessage.textContent = message;
+        pageMessage.className = "message " + type;
+    }
 
-      const selectedStatus = filterStatus.value;
+    function hideMessage() {
+        pageMessage.textContent = "";
+        pageMessage.className = "message";
+    }
 
-      const filteredCommissions = commissions.filter(item => {
+    function getStatusLabel(status) {
+        const labels = {
+            paid: "Comissão paga",
+            pending: "Pendente",
+            confirmed: "Confirmada",
+            cancelled: "Cancelada"
+        };
 
-        const matchesSearch =
-          String(item.user || "").toLowerCase().includes(search) ||
-          String(item.reference || "").toLowerCase().includes(search);
+        return labels[status] || status || "Desconhecido";
+    }
 
-        const matchesStatus =
-          selectedStatus === "all" ||
-          item.status === selectedStatus;
+    function getStatusClass(status) {
+        const classes = {
+            paid: "status-paid",
+            pending: "status-pending",
+            confirmed: "status-confirmed",
+            cancelled: "status-cancelled"
+        };
 
-        return matchesSearch && matchesStatus;
-      });
+        return classes[status] || "status-unknown";
+    }
 
-      commissionsTable.innerHTML = "";
+    function renderStatistics() {
 
-      if (filteredCommissions.length === 0) {
+        const paidRows = allRows.filter(row =>
+            row.commission && row.commission.status === "paid"
+        );
 
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
+        const paidTotal = paidRows.reduce((sum, row) =>
+            sum + Number(row.commission.amount || 0), 0
+        );
 
-        cell.colSpan = 7;
-        cell.className = "empty";
+        const pending = allRows.filter(row =>
+            row.resale.status === "pending"
+        ).length;
 
-        cell.textContent = commissions.length === 0
-          ? "Ainda não existem comissões ligadas à plataforma."
-          : "Nenhuma comissão encontrada.";
+        const cancelled = allRows.filter(row =>
+            row.resale.status === "cancelled"
+        ).length;
 
-        row.appendChild(cell);
-        commissionsTable.appendChild(row);
+        document.getElementById("totalCommissions").textContent =
+            formatMoney(paidTotal);
 
-        return;
-      }
+        document.getElementById("paidCommissions").textContent =
+            paidRows.length;
 
-      filteredCommissions.forEach(item => {
+        document.getElementById("pendingCommissions").textContent =
+            pending;
 
-        const row = document.createElement("tr");
+        document.getElementById("cancelledCommissions").textContent =
+            cancelled;
+    }
 
-        const values = [
-          item.user || "—",
-          item.reference || "—",
-          formatMoney(item.operationAmount),
-          Number(item.rate || 0) + "%"
-        ];
+    function renderTable() {
 
-        values.forEach(value => {
-          const cell = document.createElement("td");
-          cell.textContent = value;
-          row.appendChild(cell);
+        const search = searchInput.value.trim().toLowerCase();
+        const selectedStatus = filterStatus.value;
+
+        const filtered = allRows.filter(row => {
+
+            const commissionStatus = row.commission?.status || "";
+            const resaleStatus = row.resale.status || "";
+
+            const matchesStatus =
+                selectedStatus === "all" ||
+                commissionStatus === selectedStatus ||
+                resaleStatus === selectedStatus;
+
+            const searchable = [
+                row.profile?.full_name,
+                row.profile?.email,
+                row.profile?.phone,
+                row.product?.name,
+                row.resale.id,
+                row.commission?.id
+            ].join(" ").toLowerCase();
+
+            return matchesStatus && searchable.includes(search);
         });
 
-        const commissionCell = document.createElement("td");
-        commissionCell.textContent = formatMoney(item.commission);
-        row.appendChild(commissionCell);
+        document.getElementById("resultCount").textContent =
+            filtered.length + (filtered.length === 1 ? " registo" : " registos");
 
-        const statusCell = document.createElement("td");
-        const status = document.createElement("span");
-
-        status.className = "status";
-
-        if (item.status === "confirmed") {
-          status.classList.add("confirmed");
-          status.textContent = "Confirmada";
-        } else if (item.status === "cancelled") {
-          status.classList.add("cancelled");
-          status.textContent = "Cancelada";
-        } else {
-          status.classList.add("pending");
-          status.textContent = "Pendente";
+        if (!filtered.length) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        Nenhum registo encontrado.
+                    </td>
+                </tr>
+            `;
+            return;
         }
 
-        statusCell.appendChild(status);
-        row.appendChild(statusCell);
+        tableBody.innerHTML = filtered.map(row => {
 
-        const dateCell = document.createElement("td");
-        dateCell.textContent = item.date || "—";
-        row.appendChild(dateCell);
+            const commission = row.commission;
+            const resale = row.resale;
 
-        commissionsTable.appendChild(row);
-      });
+            const status = commission?.status === "paid"
+                ? "paid"
+                : resale.status;
+
+            const commissionAmount = commission
+                ? Number(commission.amount || 0)
+                : Number(resale.commission_amount || 0);
+
+            const commissionDate = commission
+                ? commission.paid_at || commission.created_at
+                : resale.created_at;
+
+            return `
+                <tr>
+                    <td>
+                        <span class="main-text">
+                            ${escapeHTML(row.profile?.full_name || "Cliente sem nome")}
+                        </span>
+                        <span class="sub-text">
+                            ${escapeHTML(row.profile?.email || row.profile?.phone || "Contacto indisponível")}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="main-text">
+                            ${escapeHTML(row.product?.name || "Produto indisponível")}
+                        </span>
+                        <span class="sub-text">
+                            ${escapeHTML(resale.mode || "—")}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="sub-text">
+                            ${escapeHTML(resale.id)}
+                        </span>
+                    </td>
+
+                    <td class="money">
+                        ${formatMoney(resale.product_price)}
+                    </td>
+
+                    <td>
+                        ${Number(resale.commission_rate || 0).toLocaleString("pt-PT", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        })}%
+                    </td>
+
+                    <td class="money">
+                        ${formatMoney(commissionAmount)}
+                    </td>
+
+                    <td>
+                        <span class="status ${getStatusClass(status)}">
+                            ${escapeHTML(getStatusLabel(status))}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${formatDate(commissionDate)}
+                    </td>
+                </tr>
+            `;
+
+        }).join("");
     }
 
-    searchInput.addEventListener("input", renderCommissions);
-    filterStatus.addEventListener("change", renderCommissions);
+    async function loadCommissions() {
 
-    updateStatistics();
-    renderCommissions();
+        refreshButton.disabled = true;
+        refreshButton.textContent = "A carregar...";
+        hideMessage();
 
-  </script>
+        try {
 
+            await window.albbAdminReady;
+
+            db = window.albbSupabase;
+
+            if (!db) {
+                throw new Error("Não foi possível inicializar a ligação ao servidor.");
+            }
+
+            // 1. Consultar comissões
+            const { data: commissions, error: commissionsError } =
+                await db
+                    .from("commissions")
+                    .select("id, resale_id, user_id, amount, status, created_at, paid_at")
+                    .order("created_at", { ascending: false });
+
+            if (commissionsError) throw commissionsError;
+
+            // 2. Consultar revendas
+            const { data: resales, error: resalesError } =
+                await db
+                    .from("resales")
+                    .select("id, seller_id, product_id, mode, product_price, sale_price, commission_rate, commission_amount, status, created_at, confirmed_at")
+                    .order("created_at", { ascending: false });
+
+            if (resalesError) throw resalesError;
+
+            const commissionList = commissions || [];
+            const resaleList = resales || [];
+
+            const profileIds = [
+                ...new Set([
+                    ...commissionList.map(item => item.user_id),
+                    ...resaleList.map(item => item.seller_id)
+                ].filter(Boolean))
+            ];
+
+            const productIds = [
+                ...new Set(resaleList.map(item => item.product_id).filter(Boolean))
+            ];
+
+            // 3. Consultar clientes
+            let profiles = [];
+
+            if (profileIds.length) {
+                const { data, error } = await db
+                    .from("profiles")
+                    .select("id, full_name, email, phone")
+                    .in("id", profileIds);
+
+                if (error) throw error;
+                profiles = data || [];
+            }
+
+            // 4. Consultar produtos
+            let products = [];
+
+            if (productIds.length) {
+                const { data, error } = await db
+                    .from("products")
+                    .select("id, name, price")
+                    .in("id", productIds);
+
+                if (error) throw error;
+                products = data || [];
+            }
+
+            const profileMap = new Map(
+                profiles.map(profile => [profile.id, profile])
+            );
+
+            const productMap = new Map(
+                products.map(product => [product.id, product])
+            );
+
+            const commissionMap = new Map(
+                commissionList.map(item => [item.resale_id, item])
+            );
+
+            // 5. Construir histórico sem duplicar revendas
+            allRows = resaleList.map(resale => {
+
+                const commission = commissionMap.get(resale.id) || null;
+
+                const userId = commission?.user_id || resale.seller_id;
+
+                return {
+                    resale,
+                    commission,
+                    profile: profileMap.get(userId) || null,
+                    product: productMap.get(resale.product_id) || null
+                };
+
+            });
+
+            renderStatistics();
+            renderTable();
+
+            console.log("Comissões carregadas:", commissionList.length);
+            console.log("Revendas carregadas:", resaleList.length);
+
+        } catch (error) {
+
+            console.error("Erro ao carregar comissões:", error);
+
+            showMessage(
+                error.message || "Não foi possível carregar os dados.",
+                "error"
+            );
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        Erro ao consultar os dados. Verifique a ligação e as permissões.
+                    </td>
+                </tr>
+            `;
+
+        } finally {
+
+            refreshButton.disabled = false;
+            refreshButton.textContent = "Actualizar dados";
+
+        }
+    }
+
+    searchInput.addEventListener("input", renderTable);
+    filterStatus.addEventListener("change", renderTable);
+    refreshButton.addEventListener("click", loadCommissions);
+
+    await loadCommissions();
+
+});
+</script>
 </body>
 </html>
