@@ -5,445 +5,523 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
-
   <title>Gestão de Produtos | ALBB REEVENDAS</title>
 
-  <link rel="stylesheet" href="./admin.css?v=5">
+  <link rel="stylesheet" href="./admin.css?v=6">
 
   <style>
     :root {
-      --bg: #f3f5f9;
-      --white: #fff;
-      --dark: #101827;
-      --blue: #2463eb;
-      --blue-light: #eaf0ff;
-      --yellow: #f5b51b;
-      --text: #202b3c;
-      --muted: #7b8798;
-      --border: #e5e9f0;
-      --green: #159b65;
-      --red: #d94343;
+      --bg:#f3f5f9;
+      --white:#fff;
+      --dark:#101827;
+      --blue:#2463eb;
+      --blue-light:#eaf0ff;
+      --yellow:#f5b51b;
+      --text:#202b3c;
+      --muted:#7b8798;
+      --border:#e5e9f0;
+      --green:#159b65;
+      --red:#d94343;
     }
 
     * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
     }
 
     body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family:Arial,Helvetica,sans-serif;
+      background:var(--bg);
+      color:var(--text);
     }
 
     body.admin-page {
-      visibility: hidden;
+      visibility:hidden;
     }
 
     .page-header {
-      background: var(--dark);
-      color: white;
-      padding: 17px 25px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
+      background:var(--dark);
+      color:white;
+      padding:17px 25px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      display:flex;
+      align-items:center;
+      gap:12px;
     }
 
     .brand-logo {
-      width: 43px;
-      height: 43px;
-      background: var(--yellow);
-      color: var(--dark);
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      font-weight: 900;
+      width:43px;
+      height:43px;
+      background:var(--yellow);
+      color:var(--dark);
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      font-size:24px;
+      font-weight:900;
     }
 
     .brand strong {
-      font-size: 14px;
-      display: block;
+      font-size:14px;
+      display:block;
     }
 
     .brand small {
-      display: block;
-      color: #a9b5c8;
-      font-size: 9px;
-      margin-top: 5px;
+      display:block;
+      color:#a9b5c8;
+      font-size:9px;
+      margin-top:5px;
     }
 
     .admin-tag {
-      color: var(--yellow);
-      background: #253957;
-      padding: 9px 12px;
-      border-radius: 20px;
-      font-size: 10px;
+      color:var(--yellow);
+      background:#253957;
+      padding:9px 12px;
+      border-radius:20px;
+      font-size:10px;
     }
 
     .page-content {
-      max-width: 1250px;
-      margin: auto;
-      padding: 25px;
+      max-width:1250px;
+      margin:auto;
+      padding:25px;
     }
 
     .page-navigation {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:22px;
     }
 
     .back-button {
-      text-decoration: none;
-      color: var(--blue);
-      background: var(--blue-light);
-      padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: bold;
+      text-decoration:none;
+      color:var(--blue);
+      background:var(--blue-light);
+      padding:11px 14px;
+      border-radius:8px;
+      font-size:12px;
+      font-weight:bold;
     }
 
     .page-heading {
-      margin-bottom: 23px;
+      margin-bottom:23px;
     }
 
     .page-heading h1 {
-      color: var(--dark);
-      font-size: 23px;
-      margin-bottom: 8px;
+      color:var(--dark);
+      font-size:23px;
+      margin-bottom:8px;
     }
 
     .page-heading p {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.6;
     }
 
     .panel {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px;
-      margin-bottom: 22px;
+      background:var(--white);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:22px;
+      margin-bottom:22px;
     }
 
     .panel h2 {
-      color: var(--dark);
-      font-size: 16px;
-      margin-bottom: 18px;
+      color:var(--dark);
+      font-size:16px;
+      margin-bottom:18px;
     }
 
     .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 17px;
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:17px;
     }
 
     .form-grid label {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: bold;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      font-size:12px;
+      font-weight:bold;
     }
 
     .form-grid input,
-    .form-grid textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      background: white;
-      color: var(--text);
-      font-size: 12px;
-      outline: none;
+    .form-grid textarea,
+    .form-grid select {
+      width:100%;
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:12px;
+      background:white;
+      color:var(--text);
+      font-size:12px;
+      outline:none;
     }
 
     .form-grid input:focus,
-    .form-grid textarea:focus {
-      border-color: var(--blue);
+    .form-grid textarea:focus,
+    .form-grid select:focus {
+      border-color:var(--blue);
     }
 
     .full-width {
-      grid-column: 1 / -1;
+      grid-column:1/-1;
     }
 
     .checkbox-label {
-      flex-direction: row !important;
-      align-items: center;
-      font-weight: normal !important;
+      flex-direction:row !important;
+      align-items:center;
+      font-weight:normal !important;
     }
 
     .checkbox-label input {
-      width: auto;
+      width:auto;
     }
 
     .image-preview {
-      margin-top: 15px;
-      display: none;
+      margin-top:15px;
+      display:none;
     }
 
     .image-preview img {
-      max-width: 180px;
-      max-height: 160px;
-      object-fit: contain;
-      border-radius: 8px;
+      max-width:180px;
+      max-height:160px;
+      object-fit:contain;
+      border-radius:8px;
     }
 
     .form-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 20px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:20px;
     }
 
     .primary-btn,
     .secondary-btn {
-      padding: 12px 18px;
-      border: 0;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
+      padding:12px 18px;
+      border:0;
+      border-radius:8px;
+      font-size:12px;
+      font-weight:bold;
+      cursor:pointer;
     }
 
     .primary-btn {
-      background: var(--blue);
-      color: white;
+      background:var(--blue);
+      color:white;
     }
 
     .primary-btn:hover {
-      background: #174fc9;
+      background:#174fc9;
     }
 
     .secondary-btn {
-      background: #edf0f5;
-      color: var(--text);
+      background:#edf0f5;
+      color:var(--text);
+    }
+
+    button:disabled {
+      opacity:.6;
+      cursor:not-allowed;
     }
 
     .form-message {
-      margin-top: 12px;
-      font-size: 12px;
+      margin-top:12px;
+      font-size:12px;
+      line-height:1.6;
     }
 
     .form-message.success {
-      color: var(--green);
+      color:var(--green);
     }
 
     .form-message.error {
-      color: var(--red);
+      color:var(--red);
     }
 
     .notice {
-      background: #fff8e8;
-      color: #785b17;
-      border-left: 4px solid var(--yellow);
-      border-radius: 7px;
-      padding: 13px;
-      font-size: 11px;
-      line-height: 1.7;
-      margin-bottom: 20px;
+      background:#fff8e8;
+      color:#785b17;
+      border-left:4px solid var(--yellow);
+      border-radius:7px;
+      padding:13px;
+      font-size:11px;
+      line-height:1.7;
+      margin-bottom:20px;
+    }
+
+    .margin-box {
+      background:#f0faf5;
+      border:1px solid #ccebd9;
+      border-radius:9px;
+      padding:13px;
+    }
+
+    .margin-box label {
+      color:#176b47;
+    }
+
+    .estimated-gain {
+      margin-top:9px;
+      color:var(--green);
+      font-size:12px;
+      font-weight:bold;
+    }
+
+    .exclusive-link-panel {
+      display:none;
+      margin-top:20px;
+      padding:16px;
+      background:var(--blue-light);
+      border-radius:10px;
+      border:1px solid #d5e0ff;
+    }
+
+    .exclusive-link-panel h3 {
+      font-size:14px;
+      margin-bottom:9px;
+      color:var(--dark);
+    }
+
+    .exclusive-link-panel p {
+      font-size:11px;
+      line-height:1.6;
+      margin-bottom:12px;
+    }
+
+    .link-output {
+      width:100%;
+      padding:12px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      margin-bottom:10px;
+      font-size:12px;
+      background:white;
     }
 
     .products-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
     }
 
     .search-input {
-      width: 100%;
-      max-width: 280px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 12px;
-      outline: none;
+      width:100%;
+      max-width:280px;
+      padding:12px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      font-size:12px;
+      outline:none;
     }
 
     .products-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 15px;
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:15px;
     }
 
     .admin-product-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      min-width: 0;
+      background:white;
+      border:1px solid var(--border);
+      border-radius:10px;
+      overflow:hidden;
+      min-width:0;
     }
 
     .admin-product-card > img,
     .product-placeholder {
-      width: 100%;
-      height: 155px;
-      object-fit: cover;
-      background: #edf0f5;
+      width:100%;
+      height:155px;
+      object-fit:cover;
+      background:#edf0f5;
     }
 
     .product-placeholder {
-      display: grid;
-      place-items: center;
-      color: var(--muted);
-      font-size: 12px;
+      display:grid;
+      place-items:center;
+      color:var(--muted);
+      font-size:12px;
     }
 
     .product-info {
-      padding: 13px;
+      padding:13px;
     }
 
     .product-info h3 {
-      font-size: 13px;
-      margin-bottom: 8px;
-      overflow-wrap: anywhere;
+      font-size:13px;
+      margin-bottom:8px;
+      overflow-wrap:anywhere;
     }
 
     .product-price {
-      color: var(--blue);
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 10px;
+      color:var(--blue);
+      font-size:13px;
+      font-weight:bold;
+      margin:9px 0;
     }
 
     .product-description {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-      margin-bottom: 10px;
+      color:var(--muted);
+      font-size:11px;
+      line-height:1.5;
+      margin-bottom:10px;
+      overflow-wrap:anywhere;
+    }
+
+    .product-type {
+      display:inline-block;
+      padding:5px 9px;
+      border-radius:15px;
+      font-size:10px;
+      margin:0 4px 9px 0;
+      background:#edf0f5;
+      color:#475569;
+    }
+
+    .product-type.exclusive {
+      background:#fff4d8;
+      color:#8a5a00;
     }
 
     .status {
-      display: inline-block;
-      padding: 5px 9px;
-      border-radius: 15px;
-      font-size: 10px;
-      margin-bottom: 12px;
+      display:inline-block;
+      padding:5px 9px;
+      border-radius:15px;
+      font-size:10px;
+      margin-bottom:12px;
     }
 
     .status.active {
-      background: #e7f8ef;
-      color: var(--green);
+      background:#e7f8ef;
+      color:var(--green);
     }
 
     .status.inactive {
-      background: #fff0f0;
-      color: var(--red);
+      background:#fff0f0;
+      color:var(--red);
     }
 
     .product-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
     }
 
     .product-actions button {
-      border: 0;
-      padding: 8px;
-      border-radius: 6px;
-      background: #edf2ff;
-      color: var(--blue);
-      font-size: 10px;
+      border:0;
+      padding:8px;
+      border-radius:6px;
+      background:#edf2ff;
+      color:var(--blue);
+      font-size:10px;
+      cursor:pointer;
     }
 
     .product-actions .delete-btn {
-      background: #fff0f0;
-      color: var(--red);
+      background:#fff0f0;
+      color:var(--red);
+    }
+
+    .product-actions .exclusive-btn {
+      background:#fff4d8;
+      color:#8a5a00;
     }
 
     .empty-state {
-      color: var(--muted);
-      font-size: 12px;
-      padding: 25px;
-      text-align: center;
-      grid-column: 1 / -1;
+      color:var(--muted);
+      font-size:12px;
+      padding:25px;
+      text-align:center;
+      grid-column:1/-1;
     }
 
     .page-footer {
-      text-align: center;
-      padding: 20px;
-      color: var(--muted);
-      font-size: 11px;
-      border-top: 1px solid var(--border);
+      text-align:center;
+      padding:20px;
+      color:var(--muted);
+      font-size:11px;
+      border-top:1px solid var(--border);
     }
 
-    @media (max-width: 800px) {
+    @media(max-width:800px) {
       .products-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns:repeat(2,minmax(0,1fr));
       }
     }
 
-    @media (max-width: 480px) {
+    @media(max-width:480px) {
       .page-header {
-        padding: 14px;
+        padding:14px;
       }
 
       .page-content {
-        padding: 15px 12px;
+        padding:15px 12px;
       }
 
       .page-heading h1 {
-        font-size: 19px;
+        font-size:19px;
       }
 
       .panel {
-        padding: 15px;
+        padding:15px;
       }
 
       .form-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns:1fr;
       }
 
       .full-width {
-        grid-column: auto;
+        grid-column:auto;
       }
 
       .products-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:9px;
       }
 
       .admin-product-card > img,
       .product-placeholder {
-        height: 115px;
+        height:115px;
       }
 
       .product-info {
-        padding: 10px;
+        padding:10px;
       }
 
       .search-input {
-        max-width: none;
+        max-width:none;
       }
 
       .form-actions {
-        flex-direction: column;
+        flex-direction:column;
       }
 
       .primary-btn,
       .secondary-btn {
-        width: 100%;
+        width:100%;
       }
     }
 
-    @media (max-width: 340px) {
+    @media(max-width:340px) {
       .products-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns:1fr;
       }
     }
   </style>
@@ -452,10 +530,8 @@
 <body class="admin-page">
 
   <header class="page-header">
-
     <div class="brand">
       <div class="brand-logo">A</div>
-
       <div>
         <strong>ALBB REEVENDAS</strong>
         <small>GESTÃO DE PRODUTOS</small>
@@ -463,13 +539,12 @@
     </div>
 
     <span class="admin-tag">● ADMINISTRADOR</span>
-
   </header>
 
   <main class="page-content">
 
     <div class="page-navigation">
-      <a href="./admin-painel.html" class="back-button">
+      <a href="./admin.html" class="back-button">
         ← Voltar ao painel
       </a>
     </div>
@@ -477,19 +552,17 @@
     <div class="page-heading">
       <h1>Gestão de produtos</h1>
       <p>
-        Adicione, edite, pesquise e controle os produtos
-        disponibilizados na ALBB REEVENDAS.
+        Crie, edite, pesquise e administre produtos de catálogo
+        e produtos exclusivos da ALBB REEVENDAS.
       </p>
     </div>
 
     <div class="notice">
-      Atenção: nesta primeira fase, o sistema de produtos utiliza
-      o armazenamento local do navegador. Os dados ainda não estão
-      sincronizados entre diferentes utilizadores. A integração
-      definitiva com Supabase será feita na próxima fase.
+      Os produtos são guardados directamente no Supabase.
+      Os produtos exclusivos permitem definir uma margem de ganho
+      e gerar um link público de revenda com validade de 12 horas.
+      A validade é controlada pela base de dados.
     </div>
-
-    <!-- FORMULÁRIO -->
 
     <section class="panel">
 
@@ -507,6 +580,7 @@
               type="text"
               id="productName"
               placeholder="Ex.: Telefone Samsung"
+              maxlength="180"
               required
             >
           </label>
@@ -517,9 +591,8 @@
               type="number"
               id="productPrice"
               placeholder="Ex.: 25000"
-              min="120"
-              max="500000000"
-              step="1"
+              min="1"
+              step="0.01"
               required
             >
           </label>
@@ -543,11 +616,41 @@
           </label>
 
           <label>
+            Tipo de produto
+            <select id="productType" required>
+              <option value="catalog">Produto de catálogo</option>
+              <option value="exclusive">Produto exclusivo</option>
+            </select>
+          </label>
+
+          <div
+            id="marginGroup"
+            class="margin-box"
+            style="display:none"
+          >
+            <label>
+              Margem de ganho (%)
+              <input
+                type="number"
+                id="marginRate"
+                min="0.01"
+                max="100"
+                step="0.01"
+                placeholder="Ex.: 15"
+              >
+            </label>
+
+            <p id="estimatedGain" class="estimated-gain">
+              Ganho estimado: 0 AOA
+            </p>
+          </div>
+
+          <label>
             Fotografia do produto
             <input
               type="file"
               id="productImage"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
             >
           </label>
 
@@ -588,9 +691,34 @@
 
       </form>
 
-    </section>
+      <div id="exclusiveLinkPanel" class="exclusive-link-panel">
 
-    <!-- LISTA DE PRODUTOS -->
+        <h3>Link público do produto exclusivo</h3>
+
+        <p>
+          Partilhe este endereço com os clientes.
+          O link fica sujeito ao prazo de validade de 12 horas
+          contado a partir da criação do produto.
+        </p>
+
+        <input
+          type="text"
+          id="exclusiveLinkOutput"
+          class="link-output"
+          readonly
+        >
+
+        <button
+          type="button"
+          id="copyExclusiveLink"
+          class="primary-btn"
+        >
+          Copiar link
+        </button>
+
+      </div>
+
+    </section>
 
     <section class="panel">
 
@@ -613,11 +741,7 @@
       </div>
 
       <div id="adminProducts" class="products-grid">
-
-        <p class="empty-state">
-          A carregar produtos...
-        </p>
-
+        <p class="empty-state">A carregar produtos...</p>
       </div>
 
     </section>
@@ -628,10 +752,9 @@
     ALBB REEVENDAS © 2026 — Administração de Produtos
   </footer>
 
-  <!-- AUTENTICAÇÃO E GESTÃO DE PRODUTOS -->
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./admin-guard.js?v=1"></script>
-<script src="./admin-produtos.js?v=1"></script>
+  <script src="./admin-guard.js?v=3"></script>
+  <script src="./admin-produtos.js?v=2"></script>
+
 </body>
 </html>
